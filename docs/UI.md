@@ -2,8 +2,8 @@
 
 The app exists twice while it moves from Spec to Toplo, page by page:
 
-- **The new look** (Toplo): `FSToploApplication open`, or `FSToploApplication demo` on made-up data. A navigation on the left and one page on the right. It has the Summary, Charts, Movements, Exchange, Plan and Loan pages so far.
-- **The Spec app**: `FSApplication open` and `FSApplication demo`, with every page, until the last one has moved.
+- **The new look** (Toplo): `FSToploApplication open`, or `FSToploApplication demo` on made-up data. A navigation on the left and one page on the right, with every page: Summary, Charts, Movements, Exchange, Plan, Loan and Settings.
+- **The Spec app**: `FSApplication open` and `FSApplication demo`, with the same pages, until the new look replaces it.
 
 All four are in the World menu, under **FinancesSimulator**: *Open*, *Open the demo (made-up data)*, *Open the new look*, *Open the new look on the demo (made-up data)*.
 
@@ -23,6 +23,7 @@ Every page redraws itself after each change of the finances.
 - **Sections**: a bold heading and a grey line saying what the part shows.
 - **Tables**: one line per row, amounts right-aligned under a right-aligned header.
 - **Warnings** (`FSWarningSkin`): an amber box with dark brown text (at least 12:1, `FSThemeTest`), each warning in bold with its explanation below; the rows they are about carry a small amber mark.
+- **Long text** (`FSLabel>>#beWrapped`): explanations, hints and sources go on to the next line at the edge of their card, instead of being cut.
 - **Forms**: a caption above each field (`ToTextField`, or a `ToSingleSelectElement` to choose), the button on the line of the fields, and a message below, in red only for an error.
 - **Charts** (`FSBarChartElement`, Bloc Plotter): bars with a tooltip under the mouse, like `Dec 2026 · 4,400 BOB`.
 
@@ -91,17 +92,19 @@ How the home could be paid with a Bolivian home loan.
 - **Your home**: the price and the down payment (in dollars) start from the plan, the apartment goal and what is saved for it; the monthly income (in bolivianos, after taxes) must be typed, and until it is, the page says so instead of showing offers. The term is 5, 10, 15 or 20 years; choosing another one simulates again. *A year of rent can be proven* is explained beside it: for social housing, the bank asks for less income when a year of rent paid can be shown (2.50 times the payment instead of 2.85, for example). **Simulate** shows the offers, or says in red which value cannot be read.
 - Three cards: what is borrowed (the price less the down payment), what the home is worth in bolivianos and UFV, and whether it can be social housing (`Yes, at 6.00 %`, or `No` when it is worth more than 400,000 UFV).
 - **Offers over 10 years**: one row per social housing offer, when the home is cheap enough, and one per commercial offer and path of the TRE. Each row has the bank and the kind of loan in bold, the rate below (`12.25 % for 12 months, then TRE + 12.25 %`) with the path of the TRE in grey (`TRE rises 0.5 points a year, up to 8 %`), each warning on its own line in amber, and on the right the first and the highest monthly payment (insurance included), the total interest and the total to pay.
-- **Sources**: where every number comes from, with its date. Rates change: check them again before deciding.
+- **Sources**: where every number comes from, with its date. Rates change: check them again before deciding. They are folded under *Show the sources*, so the offers have the room.
 
 The rules are in [MODEL.md](MODEL.md#loans) and the researched values in [LOANS.md](LOANS.md). The Spec app's Loan page has the same parts as a form, a line and a table.
 
-The pages below are still only in the Spec app.
-
 ## Settings
 
-Two columns: the accounts with their opening balance and today's balance, and the exchange rates entered by hand (BOB for one unit of USD or EUR, more than zero). An account that a movement uses cannot be removed. The official rates printed on the invoices are used too; they are on the Exchange page.
+Two cards side by side, then the data.
 
-**Export to CSV** writes every account, movement, invoice, rate and planned payment to `export/` inside the data folder.
+- **Accounts**: named as in Money Manager, with their opening balance (what they held before the first movement) and today's balance. *Remove selected* removes the chosen account, only when no movement uses it. Below, **Add an account**: name, currency (BOB, EUR or USD) and opening balance; the message says the account was added, or in red what is wrong.
+- **Exchange rates**: the bolivianos for one dollar or euro, typed by hand, by date (`1 USD = 11.96 BOB`). The official rates printed on the invoices are used too; they are on the Exchange page. Below, **Add a rate**: date, currency (USD or EUR) and BOB for one unit, more than zero.
+- **Your data**: where the data is saved (the demo says nothing is saved), and **Export to CSV**, which writes every account, movement, invoice, rate and planned payment to `export/` inside the data folder, and says where. The demo cannot export.
+
+The Spec app's Settings page has the same two columns as plain tables and fields.
 
 ## Typed values
 

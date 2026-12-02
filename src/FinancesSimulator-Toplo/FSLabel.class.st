@@ -58,6 +58,14 @@ FSLabel class >> text: aString size: aNumber colorToken: aSymbol [
 		  yourself
 ]
 
+{ #category : 'configuring' }
+FSLabel >> beWrapped [
+	"As wide as my parent, my words going on to the next line when they reach its edge"
+
+	self hMatchParent.
+	self restoreTextAfter: [ self innerElement: FSWrappingLabelInnerElement new ]
+]
+
 { #category : 'accessing' }
 FSLabel >> bold [
 	"Kept, so that my skin makes me bold again after the theme sets the font weight"

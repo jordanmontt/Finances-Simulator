@@ -17,6 +17,34 @@ FSToploPatchTest >> filterProcesses [
 ]
 
 { #category : 'tests' }
+FSToploPatchTest >> testAMultiLineLabelStillDoesNotBreakItsLines [
+	"Its text stays on one line, cut at the label's edge. FSWrappingLabelInnerElement exists because of this. See docs/PATCHES.md"
+
+	| label column space |
+	label := ToLabel new text: (String new: 40 withAll: $x) , ' and then many more words, enough to need a second line'.
+	label
+		beMultiLine;
+		hMatchParent.
+	column := ToElement new
+		          layout: BlLinearLayout vertical;
+		          constraintsDo: [ :c |
+			          c horizontal exact: 200.
+			          c vertical fitContent ];
+		          addChild: label;
+		          yourself.
+	space := BlSpace new
+		         host: BlHeadlessHost default;
+		         extent: 400 @ 400;
+		         yourself.
+	space root addChild: column.
+	[
+		space
+			show;
+			settle.
+		self assert: label innerElement width > 200 ] ensure: [ space close ]
+]
+
+{ #category : 'tests' }
 FSToploPatchTest >> testASelectStillStartsAFilterProcess [
 	"Toplo v0.12.1 forks a filter process for every select, even one that cannot be filtered, and never stops it: FSMovementsPage>>#stopListening uninstalls the filters. When this fails, Toplo no longer does it: remove that patch and this test"
 

@@ -31,6 +31,12 @@ FSToploDemoApplication >> savesData [
 	^ false
 ]
 
+{ #category : 'accessing' }
+FSToploDemoApplication >> storageDescription [
+
+	^ 'Demo: made-up data, nothing is saved'
+]
+
 { #category : 'running' }
 FSToploDemoApplication >> windowClosed [
 	"Stop redrawing, and forget the data"

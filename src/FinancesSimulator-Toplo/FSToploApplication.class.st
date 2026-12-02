@@ -53,7 +53,7 @@ FSToploApplication class >> worldMenuOn: aBuilder [
 		parent: #FinancesSimulator;
 		label: 'Open the new look';
 		order: 3;
-		help: 'Open the app drawn with Toplo on your data: Summary and Charts so far';
+		help: 'Open the app drawn with Toplo on your data';
 		action: [ self open ].
 	(aBuilder item: #FinancesSimulatorToploDemo)
 		parent: #FinancesSimulator;
@@ -67,6 +67,12 @@ FSToploApplication class >> worldMenuOn: aBuilder [
 FSToploApplication >> close [
 
 	space isOpened ifTrue: [ space close ]
+]
+
+{ #category : 'accessing' }
+FSToploApplication >> exportFolder [
+
+	^ store folder / 'export'
 ]
 
 { #category : 'accessing' }
@@ -105,7 +111,7 @@ FSToploApplication >> isOpen [
 { #category : 'running' }
 FSToploApplication >> openWindow [
 
-	main := FSMainElement on: finances.
+	main := FSMainElement on: finances in: self.
 	space
 		title: self windowTitle;
 		extent: 1240 @ 860;
@@ -134,6 +140,12 @@ FSToploApplication >> savesData [
 FSToploApplication >> setStore: aStore [
 
 	store := aStore
+]
+
+{ #category : 'accessing' }
+FSToploApplication >> storageDescription [
+
+	^ 'Your data is saved in ' , store folder fullName
 ]
 
 { #category : 'running' }

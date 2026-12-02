@@ -18,7 +18,9 @@ Class {
 		'cards',
 		'offersTitle',
 		'list',
-		'rows'
+		'rows',
+		'sourcesButton',
+		'sourcesBox'
 	],
 	#category : 'FinancesSimulator-Toplo-Pages',
 	#package : 'FinancesSimulator-Toplo',
@@ -154,8 +156,7 @@ FSLoanPage >> newHomeCard [
 			   addChildren: {
 				   provenRentCheckbox.
 				   ((FSLabel detail: self provenRentHint)
-					    beMultiLine;
-					    constraintsDo: [ :c | c horizontal matchParent ];
+					    beWrapped;
 					    yourself).
 				   simulateButton };
 			   yourself).
@@ -170,8 +171,7 @@ FSLoanPage >> newOffersCard [
 		   offersTitle.
 		   ((FSLabel detail:
 			     'Payments include the insurance. A commercial rate is the bank''s first rate for a year, then each year''s TRE plus the bank''s spread: each offer is shown for three paths of the TRE.')
-			    beMultiLine;
-			    constraintsDo: [ :c | c horizontal matchParent ];
+			    beWrapped;
 			    yourself).
 		   (self
 			    rowWith: (FSLabel caption: 'Bank and rate')
@@ -196,8 +196,7 @@ FSLoanPage >> newRowOf: aScenario [
 	rateLines allButFirstDo: [ :each | lines add: (FSLabel detail: each) ].
 	(self warningLinesOf: aScenario) do: [ :each |
 		lines add: ((FSLabel text: '! ' , each size: 12 colorToken: #'fs-color-warning-text')
-			 beMultiLine;
-			 constraintsDo: [ :c | c horizontal matchParent ];
+			 beWrapped;
 			 yourself) ].
 	^ self
 		  rowWith: (ToElement new
@@ -210,14 +209,42 @@ FSLoanPage >> newRowOf: aScenario [
 
 { #category : 'initialization' }
 FSLoanPage >> newSourcesCard [
+	"Folded: the offers need the room, and the sources are for checking, not for every visit"
 
+	sourcesButton := ToButton new
+		                 labelText: self showSourcesText;
+		                 clickAction: [ self toggleSources ];
+		                 yourself.
+	sourcesBox := ToElement new
+		              layout: (BlLinearLayout vertical interspace: 8);
+		              constraintsDo: [ :c |
+			              c horizontal matchParent.
+			              c vertical fitContent ];
+		              addChildren: (self sourceTexts collect: [ :each |
+			               (FSLabel detail: each)
+				               beWrapped;
+				               yourself ]);
+		              visibility: BlVisibility gone;
+		              yourself.
 	^ self cardWith: {
-		  (FSLabel heading: 'Sources').
-		  (FSLabel detail: 'Rates change: check them again before deciding.') } , (self sourceTexts collect: [ :each |
-			   (FSLabel detail: each)
-				   beMultiLine;
-				   constraintsDo: [ :c | c horizontal matchParent ];
-				   yourself ])
+		  (ToElement new
+			   layout: BlLinearLayout horizontal alignCenterLeft;
+			   constraintsDo: [ :c |
+				   c horizontal matchParent.
+				   c vertical fitContent ];
+			   addChildren: {
+				   (ToElement new
+					    layout: (BlLinearLayout vertical interspace: 2);
+					    constraintsDo: [ :c |
+						    c horizontal matchParent.
+						    c vertical fitContent ];
+					    addChildren: {
+						    (FSLabel heading: 'Sources').
+						    (FSLabel detail: 'Where every number comes from, with its date. Rates change: check them again before deciding.') };
+					    yourself).
+				   sourcesButton };
+			   yourself).
+		  sourcesBox }
 ]
 
 { #category : 'initialization' }
@@ -247,6 +274,12 @@ FSLoanPage >> offersTitleText [
 FSLoanPage >> pressSimulate [
 
 	self press: simulateButton
+]
+
+{ #category : 'sources' }
+FSLoanPage >> pressSources [
+
+	self press: sourcesButton
 ]
 
 { #category : 'texts' }
@@ -339,6 +372,12 @@ FSLoanPage >> showRows: someScenarios [
 	offersTitle text: 'Offers over ' , (self termNameOf: self term)
 ]
 
+{ #category : 'sources' }
+FSLoanPage >> showSourcesText [
+
+	^ 'Show the sources'
+]
+
 { #category : 'simulating' }
 FSLoanPage >> simulate [
 	"Show the offers for the typed home and income, or say what is missing or cannot be read"
@@ -382,6 +421,18 @@ FSLoanPage >> sourceTexts [
 	^ lines asArray
 ]
 
+{ #category : 'sources' }
+FSLoanPage >> sourcesAreShown [
+
+	^ sourcesBox visibility isVisible
+]
+
+{ #category : 'sources' }
+FSLoanPage >> sourcesButtonText [
+
+	^ sourcesButton labelText asString
+]
+
 { #category : 'updating' }
 FSLoanPage >> stopListening [
 
@@ -399,6 +450,17 @@ FSLoanPage >> term [
 FSLoanPage >> termNameOf: years [
 
 	^ years printString , ' years'
+]
+
+{ #category : 'sources' }
+FSLoanPage >> toggleSources [
+
+	sourcesBox visibility: (self sourcesAreShown
+		 ifTrue: [ BlVisibility gone ]
+		 ifFalse: [ BlVisibility visible ]).
+	sourcesButton labelText: (self sourcesAreShown
+		 ifTrue: [ 'Hide the sources' ]
+		 ifFalse: [ self showSourcesText ])
 ]
 
 { #category : 'simulating' }

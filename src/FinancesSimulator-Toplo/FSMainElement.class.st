@@ -17,14 +17,14 @@ Class {
 }
 
 { #category : 'instance creation' }
-FSMainElement class >> on: aFinances [
+FSMainElement class >> on: aFinances in: anApplication [
 
-	^ self new setFinances: aFinances
+	^ self new setFinances: aFinances application: anApplication
 ]
 
 { #category : 'instance creation' }
 FSMainElement class >> pageClasses [
-	"The pages, in the order of the navigation; the others move here from the Spec app one by one"
+	"The pages, in the order of the navigation"
 
 	^ {
 		  FSSummaryPage.
@@ -32,7 +32,8 @@ FSMainElement class >> pageClasses [
 		  FSMovementsPage.
 		  FSExchangePage.
 		  FSPlanPage.
-		  FSLoanPage }
+		  FSLoanPage.
+		  FSSettingsPage }
 ]
 
 { #category : 'pages' }
@@ -100,10 +101,10 @@ FSMainElement >> pageTitles [
 ]
 
 { #category : 'initialization' }
-FSMainElement >> setFinances: aFinances [
+FSMainElement >> setFinances: aFinances application: anApplication [
 
 	finances := aFinances.
-	pages := self class pageClasses collect: [ :each | each on: finances ].
+	pages := self class pageClasses collect: [ :each | each on: finances in: anApplication ].
 	navigationButtons := pages collect: [ :each | self newNavigationButtonFor: each ].
 	ToCheckableGroup new registerAll: navigationButtons.
 	content := ToElement new

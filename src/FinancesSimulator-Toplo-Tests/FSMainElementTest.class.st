@@ -15,7 +15,7 @@ Class {
 FSMainElementTest >> setUp [
 
 	super setUp.
-	main := FSMainElement on: finances
+	main := FSMainElement on: finances in: (FSToploApplication onFolder: FileSystem memory root / 'data')
 ]
 
 { #category : 'tests' }
@@ -62,7 +62,7 @@ FSMainElementTest >> testGoesToAPage [
 { #category : 'tests' }
 FSMainElementTest >> testShowsTheSummaryFirst [
 
-	self assert: main pageTitles equals: #( 'Summary' 'Charts' 'Movements' 'Exchange' 'Plan' 'Loan' ).
+	self assert: main pageTitles equals: #( 'Summary' 'Charts' 'Movements' 'Exchange' 'Plan' 'Loan' 'Settings' ).
 	self assert: main currentPageTitle equals: 'Summary'.
 	self assert: main shownPage class equals: FSSummaryPage
 ]

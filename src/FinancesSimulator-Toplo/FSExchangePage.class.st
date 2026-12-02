@@ -404,8 +404,7 @@ FSExchangePage >> newWarningOf: aTitleAndExplanation [
 				   bold;
 				   yourself).
 			  ((FSLabel text: aTitleAndExplanation value size: 13 colorToken: #'fs-color-warning-text')
-				   beMultiLine;
-				   constraintsDo: [ :c | c horizontal matchParent ];
+				   beWrapped;
 				   yourself) };
 		  yourself
 ]

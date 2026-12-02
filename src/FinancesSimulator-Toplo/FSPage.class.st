@@ -21,6 +21,13 @@ FSPage class >> on: aFinances [
 ]
 
 { #category : 'instance creation' }
+FSPage class >> on: aFinances in: anApplication [
+	"A page of anApplication's window; only the pages that show something of the application itself keep it"
+
+	^ self on: aFinances
+]
+
+{ #category : 'instance creation' }
 FSPage class >> title [
 	"The page's name in the navigation"
 
@@ -208,6 +215,12 @@ FSPage >> monthNameOf: aMonth [
 { #category : 'building' }
 FSPage >> newCurrencySelect [
 
+	^ self newCurrencySelectOf: self currencies
+]
+
+{ #category : 'building' }
+FSPage >> newCurrencySelectOf: someCurrencies [
+
 	| select |
 	select := ToSingleSelectElement new.
 	select
@@ -215,7 +228,7 @@ FSPage >> newCurrencySelect [
 		dataViewBuilder: [ :view :currency | view addChild: (ToLabel text: currency printString) ];
 		constraintsDo: [ :c | c horizontal matchParent ].
 	select popupListElement nodeBuilder: [ :node :currency :holder | node addChild: (ToLabel text: currency printString) ].
-	select popupListElement dataAccessor addAll: self currencies.
+	select popupListElement dataAccessor addAll: someCurrencies.
 	select selecter selectIndex: 1.
 	^ select
 ]
@@ -304,7 +317,9 @@ FSPage >> section: aTitle explained: anExplanationLabel with: anElement [
 { #category : 'building' }
 FSPage >> selectCurrencyNamed: aString in: aSelect [
 
-	aSelect selecter selectIndex: (self currencies findFirst: [ :each | each printString = aString ])
+	| data |
+	data := aSelect popupListElement dataAccessor.
+	aSelect selecter selectIndex: ((1 to: data size) detect: [ :index | (data at: index) printString = aString ])
 ]
 
 { #category : 'initialization' }

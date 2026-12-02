@@ -9,8 +9,8 @@ Code, tests, docs, commit messages and the app's UI texts are in English. The us
 ## Architecture
 
 - `FinancesSimulator-Model` never knows the UI. It announces `FSFinancesChanged` after every change; the UI and the store subscribe.
-- The app is moving from Spec to Toplo, page by page. `FinancesSimulator-Toplo` is the new app (`FSToploApplication`): Toplo widgets and Bloc elements, no Spec and no Morphic. Its pages are `FSPage` subclasses listed in `FSMainElement class>>#pageClasses`. Its look is a Toplo theme, `FSTheme` (the app's colours as tokens), read by the skins of the app's elements (`FSLabelSkin`, `FSCardSkin`, ...): set colours through tokens and skins, not on the elements. Charts are Bloc Plotter in `FSBarChartElement`.
-- `FinancesSimulator-UI` is the Spec app (Morphic backend), kept until every page has moved; then it goes. Do not add features to it. Spec-Toplo was not used: it has no release for Bloc 3.1. See [docs/UI.md](docs/UI.md#look).
+- The app has moved from Spec to Toplo: every page is in `FinancesSimulator-Toplo`, the new app (`FSToploApplication`): Toplo widgets and Bloc elements, no Spec and no Morphic. Its pages are `FSPage` subclasses listed in `FSMainElement class>>#pageClasses`, each made with `on:in:` (the finances and the application, which only Settings uses). Its look is a Toplo theme, `FSTheme` (the app's colours as tokens), read by the skins of the app's elements (`FSLabelSkin`, `FSCardSkin`, ...): set colours through tokens and skins, not on the elements. Charts are Bloc Plotter in `FSBarChartElement`.
+- `FinancesSimulator-UI` is the Spec app (Morphic backend), kept until the Toplo app replaces it; then it goes. Do not add features to it. Spec-Toplo was not used: it has no release for Bloc 3.1. See [docs/UI.md](docs/UI.md#look).
 - Private data never goes into this repository. It lives in `~/Documents/FinancesSimulator-data/` (configurable): `data.ston`, `import/`, `export/`.
 - Classes use the `FS` prefix.
 

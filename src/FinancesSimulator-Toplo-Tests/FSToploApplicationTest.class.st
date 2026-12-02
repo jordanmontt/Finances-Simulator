@@ -65,6 +65,13 @@ FSToploApplicationTest >> testOpenAndCloseLeaveNothingBehind [
 ]
 
 { #category : 'tests' }
+FSToploApplicationTest >> testSaysWhereTheDataIsSaved [
+
+	self assert: application storageDescription equals: 'Your data is saved in /data'.
+	self assert: application exportFolder equals: folder / 'export'
+]
+
+{ #category : 'tests' }
 FSToploApplicationTest >> testTheDemoMakesItsDataUpAndForgetsIt [
 
 	| finances |
@@ -80,6 +87,12 @@ FSToploApplicationTest >> testTheDemoMakesItsDataUpAndForgetsIt [
 	application close.
 	self waitFor: [ finances hasListeners not ].
 	self assert: application finances movements isEmpty
+]
+
+{ #category : 'tests' }
+FSToploApplicationTest >> testTheDemoSaysItSavesNothing [
+
+	self assert: FSToploDemoApplication new storageDescription equals: 'Demo: made-up data, nothing is saved'
 ]
 
 { #category : 'tests' }

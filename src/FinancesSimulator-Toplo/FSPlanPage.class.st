@@ -195,8 +195,7 @@ FSPlanPage >> newPlanCard [
 	fields := (1 to: planInputs size) collect: [ :index |
 		          (self field: (self planCaptions at: index) with: (planInputs at: index))
 			          addChild: ((FSLabel detail: (self planHints at: index))
-				           beMultiLine;
-				           constraintsDo: [ :c | c horizontal matchParent ];
+				           beWrapped;
 				           yourself);
 			          yourself ].
 	^ self cardWith: {
@@ -210,8 +209,7 @@ FSPlanPage >> newPlanCard [
 				   addChildren: {
 					   saveButton.
 					   ((FSLabel detail: self saveHint)
-						    beMultiLine;
-						    constraintsDo: [ :c | c horizontal matchParent ];
+						    beWrapped;
 						    yourself) };
 				   yourself).
 			  planMessage }

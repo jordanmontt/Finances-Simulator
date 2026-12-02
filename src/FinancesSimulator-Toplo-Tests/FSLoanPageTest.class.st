@@ -150,6 +150,18 @@ FSLoanPageTest >> testTheRentCheckboxIsExplained [
 ]
 
 { #category : 'tests' }
+FSLoanPageTest >> testTheSourcesShowOnlyWhenAsked [
+
+	self deny: loan sourcesAreShown.
+	self assert: loan sourcesButtonText equals: 'Show the sources'.
+	self inWindow: [ loan pressSources ].
+	self assert: loan sourcesAreShown.
+	self assert: loan sourcesButtonText equals: 'Hide the sources'.
+	self inWindow: [ loan pressSources ].
+	self deny: loan sourcesAreShown
+]
+
+{ #category : 'tests' }
 FSLoanPageTest >> testTooExpensiveForSocialHousingIsSaid [
 
 	self simulatePrice: '120000' income: '30000'.
