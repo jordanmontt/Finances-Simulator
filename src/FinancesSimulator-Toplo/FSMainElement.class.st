@@ -31,7 +31,8 @@ FSMainElement class >> pageClasses [
 		  FSChartsPage.
 		  FSMovementsPage.
 		  FSExchangePage.
-		  FSPlanPage }
+		  FSPlanPage.
+		  FSLoanPage }
 ]
 
 { #category : 'pages' }

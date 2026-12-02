@@ -62,7 +62,7 @@ FSMainElementTest >> testGoesToAPage [
 { #category : 'tests' }
 FSMainElementTest >> testShowsTheSummaryFirst [
 
-	self assert: main pageTitles equals: #( 'Summary' 'Charts' 'Movements' 'Exchange' 'Plan' ).
+	self assert: main pageTitles equals: #( 'Summary' 'Charts' 'Movements' 'Exchange' 'Plan' 'Loan' ).
 	self assert: main currentPageTitle equals: 'Summary'.
 	self assert: main shownPage class equals: FSSummaryPage
 ]

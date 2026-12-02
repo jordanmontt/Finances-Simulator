@@ -2,7 +2,7 @@
 
 The app exists twice while it moves from Spec to Toplo, page by page:
 
-- **The new look** (Toplo): `FSToploApplication open`, or `FSToploApplication demo` on made-up data. A navigation on the left and one page on the right. It has the Summary, Charts, Movements, Exchange and Plan pages so far.
+- **The new look** (Toplo): `FSToploApplication open`, or `FSToploApplication demo` on made-up data. A navigation on the left and one page on the right. It has the Summary, Charts, Movements, Exchange, Plan and Loan pages so far.
 - **The Spec app**: `FSApplication open` and `FSApplication demo`, with every page, until the last one has moved.
 
 All four are in the World menu, under **FinancesSimulator**: *Open*, *Open the demo (made-up data)*, *Open the new look*, *Open the new look on the demo (made-up data)*.
@@ -84,13 +84,18 @@ Two cards side by side.
 
 The Spec app's Plan page has the same two columns as plain tables and fields.
 
-The pages below are still only in the Spec app.
-
 ## Loan
 
-How the home could be paid with a Bolivian home loan. The price and the down payment (in dollars) start from the apartment goal and what is saved for it; the monthly income (in bolivianos) must be typed. For the chosen term (5, 10, 15 or 20 years), the table has one row per social housing offer, when the home is cheap enough, and one per commercial offer and TRE path: the rate, the first and the highest monthly payment (insurance included), the total interest and the warnings.
+How the home could be paid with a Bolivian home loan.
 
-Above the table: what is borrowed, what the home is worth in bolivianos and UFV, and whether it can be social housing. Below it: the source and date of every number. The rules are in [MODEL.md](MODEL.md#loans) and the researched values in [LOANS.md](LOANS.md).
+- **Your home**: the price and the down payment (in dollars) start from the plan, the apartment goal and what is saved for it; the monthly income (in bolivianos, after taxes) must be typed, and until it is, the page says so instead of showing offers. The term is 5, 10, 15 or 20 years; choosing another one simulates again. *A year of rent can be proven* is explained beside it: for social housing, the bank asks for less income when a year of rent paid can be shown (2.50 times the payment instead of 2.85, for example). **Simulate** shows the offers, or says in red which value cannot be read.
+- Three cards: what is borrowed (the price less the down payment), what the home is worth in bolivianos and UFV, and whether it can be social housing (`Yes, at 6.00 %`, or `No` when it is worth more than 400,000 UFV).
+- **Offers over 10 years**: one row per social housing offer, when the home is cheap enough, and one per commercial offer and path of the TRE. Each row has the bank and the kind of loan in bold, the rate below (`12.25 % for 12 months, then TRE + 12.25 %`) with the path of the TRE in grey (`TRE rises 0.5 points a year, up to 8 %`), each warning on its own line in amber, and on the right the first and the highest monthly payment (insurance included), the total interest and the total to pay.
+- **Sources**: where every number comes from, with its date. Rates change: check them again before deciding.
+
+The rules are in [MODEL.md](MODEL.md#loans) and the researched values in [LOANS.md](LOANS.md). The Spec app's Loan page has the same parts as a form, a line and a table.
+
+The pages below are still only in the Spec app.
 
 ## Settings
 

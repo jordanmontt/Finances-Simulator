@@ -11,6 +11,6 @@ A personal finance app written in Pharo, with a Spec UI. It answers:
 
 Movements come from [Money Manager](https://realbyteapps.com) exports; bank invoices, rates and planned payments are entered in the app. Everything can be exported to CSV.
 
-Open it with `FSApplication open`, or try it on made-up data with `FSApplication demo`. A new look drawn with Toplo is on its way, page by page: `FSToploApplication open` and `FSToploApplication demo` (Summary, Charts, Movements, Exchange and Plan so far). All are in the World menu, under FinancesSimulator. The data stays in `~/Documents/FinancesSimulator-data/`, outside this repository.
+Open it with `FSApplication open`, or try it on made-up data with `FSApplication demo`. A new look drawn with Toplo is on its way, page by page: `FSToploApplication open` and `FSToploApplication demo` (Summary, Charts, Movements, Exchange, Plan and Loan so far). All are in the World menu, under FinancesSimulator. The data stays in `~/Documents/FinancesSimulator-data/`, outside this repository.
 
 See [docs/UI.md](docs/UI.md) for the app's pages, [docs/MODEL.md](docs/MODEL.md) for how each number is computed, [docs/REBUILD.md](docs/REBUILD.md) to load it, and [AGENTS.md](AGENTS.md) for the project's rules.
