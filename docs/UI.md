@@ -18,7 +18,7 @@ Every page redraws itself after each change of the finances.
 **The new look** is a Toplo theme, `FSTheme`: Toplo's raw theme plus the app's colours as tokens (`fs-color-card`, `fs-color-navigation`, `fs-color-text-secondary`, `fs-color-gain`, `fs-color-loss`, `fs-color-goal`, `fs-color-goal-reached`). The app's elements have skins that read them:
 
 - **Cards** (`FSCardElement`, `FSCardSkin`): a small grey caption, a large bold number and a grey detail line, on a light card with rounded corners. Charts and tables sit on the same cards.
-- **Text** (`FSLabel`): captions, key numbers, headings, details and plain text, each with its size, weight and colour token. Money saved is green with a plus, money lost red. Captions and details are a dark grey (`fs-color-text-secondary`), not Toplo's lighter `color-text-secondary`: it keeps at least 8.5:1 contrast (WCAG) on the page, the cards and the navigation, which `FSThemeTest` checks.
+- **Text** (`FSLabel`): captions, key numbers, headings, details and plain text, each with its size, weight and colour token. Money saved is green with a plus, money lost red. Captions and details are a dark grey (`fs-color-text-secondary`), not Toplo's lighter `color-text-secondary`: it keeps at least 12:1 contrast (WCAG) on the page, the cards and the navigation, which `FSThemeTest` checks.
 - **Goals** (`FSGoalElement`): the goal and how far it is, a bar (`FSProgressBar`) that fills in green once the goal is reached, what is saved and missing, and when it will be reached.
 - **Sections**: a bold heading and a grey line saying what the part shows.
 - **Tables**: one line per row, amounts right-aligned under a right-aligned header.
