@@ -22,13 +22,13 @@ FSLabel class >> body: aString [
 { #category : 'instance creation' }
 FSLabel class >> caption: aString [
 
-	^ self text: aString size: 12 colorToken: #'color-text-secondary'
+	^ self text: aString size: 12 colorToken: #'fs-color-text-secondary'
 ]
 
 { #category : 'instance creation' }
 FSLabel class >> detail: aString [
 
-	^ self text: aString size: 12 colorToken: #'color-text-secondary'
+	^ self text: aString size: 12 colorToken: #'fs-color-text-secondary'
 ]
 
 { #category : 'instance creation' }
@@ -74,7 +74,7 @@ FSLabel >> colorToken [
 
 { #category : 'accessing' }
 FSLabel >> colorToken: aSymbol [
-	"The theme token of my colour, like #'color-text-secondary'"
+	"The theme token of my colour, like #'fs-color-text-secondary'"
 
 	colorToken = aSymbol ifTrue: [ ^ self ].
 	colorToken := aSymbol.

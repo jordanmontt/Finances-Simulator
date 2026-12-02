@@ -24,6 +24,7 @@ FSTheme class >> defaultTokenProperties [
 		  (ToTokenProperty name: #'background-color' value: (Color fromHexString: 'FFFFFF')).
 		  (ToTokenProperty name: #'fs-color-card' value: (Color fromHexString: 'F3F5F8')).
 		  (ToTokenProperty name: #'fs-color-navigation' value: (Color fromHexString: 'EEF1F5')).
+		  (ToTokenProperty name: #'fs-color-text-secondary' value: (Color fromHexString: '4B5563')).
 		  (ToTokenProperty name: #'fs-color-gain' value: (Color fromHexString: '1E8449')).
 		  (ToTokenProperty name: #'fs-color-loss' value: (Color fromHexString: 'C0392B')).
 		  (ToTokenProperty name: #'fs-color-goal' value: (Color fromHexString: '2E7D9A')).
