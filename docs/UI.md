@@ -1,0 +1,42 @@
+# The app's pages
+
+Open the app with `FSApplication open`. It loads `~/Documents/FinancesSimulator-data/data.ston` (an empty file of finances the first time), saves after every change while the window is open, and stops saving when it closes. Another data folder is opened with `(FSApplication onFolder: aFileReference) run`.
+
+The window has one tab per page. Every page redraws itself after each change of the finances.
+
+## Summary
+
+Net worth (in BOB and USD), this month, the average spend, what the bank kept, the emergency fund and the apartment goal with their progress, the projections, and the months by living expenses. A number that needs an exchange rate not entered yet says so instead.
+
+## Movements
+
+The movements imported from Money Manager, newest first, filtered by month, type and category. The footer adds up what is shown.
+
+## Exchange
+
+The bank's invoices ("Compra Moneda Extranjera"), newest first, with what the bank kept on each, in total and per year, and the bolivianos it paid per euro (the effective rate). An invoice is copied from the paper by hand: date, currency, amount, official rate, bank rate, total and discounts. Numbers can be typed as on the invoice (`138.084,00`, `13,01027`) or with a dot (`11.507`).
+
+Two warnings:
+
+- an invoice whose income is not among the movements (same date, same total): the Money Manager import is missing it or has it with another amount;
+- an invoice that does not add up: the amount at the bank rate, less the discounts, is not the total, to the cent. It is kept as typed; check the paper.
+
+## Plan
+
+The contract payments still to come (date, amount, whether they are invoiced and so pay taxes), and the plan values: months of the emergency fund, the apartment goal in dollars, the tax rate of invoiced payments, the tax categories, the adaptation months and the projection dates. The plan values are filled once when the page opens, so a change elsewhere never overwrites what is being typed; **Save plan** checks every value and changes them all at once, or says which one cannot be read. At least one projection date is needed.
+
+## Settings
+
+The accounts with their opening balance and today's balance, and the exchange rates entered by hand (BOB for one unit of USD or EUR, more than zero). An account that a movement uses cannot be removed. The official rates printed on the invoices are used too; they are on the Exchange page.
+
+**Export to CSV** writes every account, movement, invoice, rate and planned payment to `export/` inside the data folder.
+
+## Typed values
+
+Dates are `2026-11-30` or `30/11/2026`; months `2026-10` or `10/2026`; lists are separated by commas. A value that cannot be read is shown in red under the form, and nothing changes.
+
+## Not built yet
+
+- The Charts tab (Bloc Plotter): waits for approval to load Bloc and Bloc Plotter.
+- The Money Manager import: waits for an export file.
+- The loan simulator: its design questions are still open.

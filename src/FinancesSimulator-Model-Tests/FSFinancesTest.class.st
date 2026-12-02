@@ -65,6 +65,35 @@ FSFinancesTest >> spend: aNumber on: aDate category: aString [
 		   category: aString)
 ]
 
+{ #category : 'tests - changes' }
+FSFinancesTest >> testAccountNamesAreKnown [
+
+	self assert: (finances hasAccountNamed: 'BISA').
+	self deny: (finances hasAccountNamed: 'Cash')
+]
+
+{ #category : 'tests - changes' }
+FSFinancesTest >> testAccountWithMovementsIsInUse [
+
+	| cash |
+	cash := finances addAccount: (FSAccount named: 'Cash' openingBalance: (FSMoney bob: 0)).
+	self deny: (finances isInUse: cash).
+	finances addMovement: (FSTransfer
+		 on: (Date year: 2026 month: 11 day: 20)
+		 from: bisa
+		 to: cash
+		 amount: (FSMoney bob: 100)).
+	self assert: (finances isInUse: cash).
+	self assert: (finances isInUse: bisa).
+	self deny: (finances isInUse: euros).
+	finances addMovement: (FSExpense
+		 on: (Date year: 2026 month: 11 day: 20)
+		 account: euros
+		 amount: (FSMoney eur: 10)
+		 category: 'Food').
+	self assert: (finances isInUse: euros)
+]
+
 { #category : 'tests - planning' }
 FSFinancesTest >> testApartmentGoalCountsNetWorthBeyondTheEmergencyFund [
 
@@ -156,6 +185,20 @@ FSFinancesTest >> testChangesAreAnnounced [
 	self assert: count equals: 2
 ]
 
+{ #category : 'tests - changes' }
+FSFinancesTest >> testChangingSettingsIsAnnouncedOnce [
+
+	| count |
+	count := 0.
+	finances whenChangedDo: [ count := count + 1 ] for: self.
+	finances changeSettings: [ :settings |
+		settings emergencyFundMonths: 3.
+		settings apartmentGoal: (FSMoney usd: 60000) ].
+	self assert: count equals: 1.
+	self assert: finances settings emergencyFundMonths equals: 3.
+	finances unsubscribe: self
+]
+
 { #category : 'tests - exchange' }
 FSFinancesTest >> testConversionsWithoutMatchingIncomeAreReported [
 
@@ -228,6 +271,16 @@ FSFinancesTest >> testIncomeExpensesTaxesAndSavingsOfAMonth [
 	self assert: (finances taxesIn: november) equals: (FSMoney bob: 500).
 	self assert: (finances livingExpensesIn: november) equals: (FSMoney bob: 3000).
 	self assert: (finances savingsIn: november) equals: (FSMoney bob: 138084 - 3500)
+]
+
+{ #category : 'tests - changes' }
+FSFinancesTest >> testKnowsWhetherAnyoneListens [
+
+	self deny: finances hasListeners.
+	finances whenChangedDo: [ ] for: self.
+	self assert: finances hasListeners.
+	finances unsubscribe: self.
+	self deny: finances hasListeners
 ]
 
 { #category : 'tests - months' }

@@ -58,6 +58,19 @@ FSBankConversionTest >> testEffectiveRate [
 ]
 
 { #category : 'tests' }
+FSBankConversionTest >> testExpectedTotalIsTheAmountAtTheBankRateLessDiscounts [
+
+	conversion := FSBankConversion
+		              on: (Date year: 2026 month: 11 day: 30)
+		              foreignAmount: (FSMoney eur: 12000)
+		              officialRate: 13.01027s5
+		              bankRate: 11.507s3
+		              total: (FSMoney bob: 100000)
+		              discounts: (FSMoney bob: 84).
+	self assert: conversion expectedTotal equals: (FSMoney bob: 138000)
+]
+
+{ #category : 'tests' }
 FSBankConversionTest >> testMatchesTheIncomeOfTheSameDateAndAmount [
 
 	| account |

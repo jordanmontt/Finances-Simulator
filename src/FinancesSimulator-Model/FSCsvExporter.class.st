@@ -123,11 +123,8 @@ FSCsvExporter >> quoted: aString [
 
 { #category : 'formatting' }
 FSCsvExporter >> rateOf: aNumber [
-	"Keep the decimals the rate was typed with"
 
-	aNumber isInteger ifTrue: [ ^ aNumber printString ].
-	aNumber class = ScaledDecimal ifTrue: [ ^ aNumber printShowingDecimalPlaces: aNumber scale ].
-	^ aNumber printShowingDecimalPlaces: 6
+	^ FSRate stringOf: aNumber
 ]
 
 { #category : 'initialization' }

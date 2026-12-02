@@ -63,6 +63,12 @@ FSCategorizedMovement >> initialize [
 	subcategory := ''
 ]
 
+{ #category : 'testing' }
+FSCategorizedMovement >> involves: anAccount [
+
+	^ account = anAccount
+]
+
 { #category : 'initialization' }
 FSCategorizedMovement >> setDate: aDate account: anAccount amount: aMoney category: aString [
 

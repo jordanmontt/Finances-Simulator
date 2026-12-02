@@ -70,6 +70,12 @@ FSTransfer >> fromAccount [
 ]
 
 { #category : 'testing' }
+FSTransfer >> involves: anAccount [
+
+	^ fromAccount = anAccount or: [ toAccount = anAccount ]
+]
+
+{ #category : 'testing' }
 FSTransfer >> isTransfer [
 
 	^ true

@@ -149,6 +149,14 @@ FSFinances >> bolivianosOf: someMovements [
 	^ someMovements inject: (FSMoney zero: bob) into: [ :sum :each | sum + (book convert: each amount to: bob on: each date) ]
 ]
 
+{ #category : 'settings' }
+FSFinances >> changeSettings: aBlock [
+	"Change the settings in aBlock, then announce one change"
+
+	aBlock value: settings.
+	self announceChange
+]
+
 { #category : 'exchange' }
 FSFinances >> conversions [
 
@@ -194,6 +202,19 @@ FSFinances >> expensesIn: aMonth [
 	^ self bolivianosOf: ((self movementsIn: aMonth) select: [ :each | each isExpense ])
 ]
 
+{ #category : 'accounts' }
+FSFinances >> hasAccountNamed: aString [
+
+	^ accounts anySatisfy: [ :each | each name = aString ]
+]
+
+{ #category : 'announcements' }
+FSFinances >> hasListeners [
+	"Answer whether something still listens to my changes, such as an open window or a store"
+
+	^ announcer numberOfSubscriptions > 0
+]
+
 { #category : 'months' }
 FSFinances >> incomeIn: aMonth [
 
@@ -212,6 +233,13 @@ FSFinances >> initialize [
 	settings := FSSettings new.
 	clock := FSClock new.
 	announcer := Announcer new
+]
+
+{ #category : 'accounts' }
+FSFinances >> isInUse: anAccount [
+	"Answer whether a movement takes money in or out of anAccount"
+
+	^ movements anySatisfy: [ :each | each involves: anAccount ]
 ]
 
 { #category : 'testing' }

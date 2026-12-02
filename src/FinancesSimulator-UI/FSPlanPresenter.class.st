@@ -1,0 +1,292 @@
+"
+I am the Plan page: the contract payments still to come, and the values the plan uses (months of the emergency fund, the apartment goal, the tax rate of invoiced payments, the tax categories, the adaptation months and the projection dates).
+
+The plan values are filled from the settings once, so a change elsewhere never overwrites what the user is typing; Save checks every value and changes the settings in one go.
+"
+Class {
+	#name : 'FSPlanPresenter',
+	#superclass : 'FSPresenter',
+	#instVars : [
+		'paymentsTable',
+		'paymentDateInput',
+		'paymentCurrencyList',
+		'paymentAmountInput',
+		'invoicedCheckBox',
+		'addPaymentButton',
+		'removePaymentButton',
+		'emergencyMonthsInput',
+		'goalInput',
+		'taxRateInput',
+		'taxCategoriesInput',
+		'adaptationMonthsInput',
+		'projectionDatesInput',
+		'saveButton',
+		'messageLabel'
+	],
+	#category : 'FinancesSimulator-UI-Presenters',
+	#package : 'FinancesSimulator-UI',
+	#tag : 'Presenters'
+}
+
+{ #category : 'actions' }
+FSPlanPresenter >> addPayment [
+	"Add the payment typed in the form, or say which value cannot be read"
+
+	| parser payment |
+	parser := FSInputParser new.
+	payment := [
+		           FSPlannedPayment
+			           on: (parser dateFrom: paymentDateInput text)
+			           amount: (FSMoney amount: (parser decimalFrom: paymentAmountInput text) currency: paymentCurrencyList selectedItem)
+			           invoiced: invoicedCheckBox state ]
+		           on: FSInvalidInput
+		           do: [ :error | ^ messageLabel label: error messageText ].
+	messageLabel label: ''.
+	paymentDateInput text: ''.
+	paymentAmountInput text: ''.
+	finances addPlannedPayment: payment
+]
+
+{ #category : 'testing' }
+FSPlanPresenter >> canRemovePayment [
+
+	^ removePaymentButton isEnabled
+]
+
+{ #category : 'accessing' }
+FSPlanPresenter >> cellsOf: aPlannedPayment [
+
+	^ {
+		  aPlannedPayment date yyyymmdd.
+		  aPlannedPayment amount printString.
+		  (aPlannedPayment isInvoiced
+			   ifTrue: [ 'Yes' ]
+			   ifFalse: [ 'No' ]) }
+]
+
+{ #category : 'initialization' }
+FSPlanPresenter >> connectPresenters [
+
+	paymentsTable whenSelectionChangedDo: [ self updateRemovePaymentButton ].
+	super connectPresenters
+]
+
+{ #category : 'layout' }
+FSPlanPresenter >> defaultLayout [
+
+	^ SpBoxLayout newTopToBottom
+		  borderWidth: 12;
+		  spacing: 8;
+		  add: (self section: 'Payments still to come' with: paymentsTable);
+		  add: (SpBoxLayout newLeftToRight
+			   spacing: 4;
+			   add: paymentDateInput;
+			   add: paymentCurrencyList width: 70;
+			   add: paymentAmountInput;
+			   add: invoicedCheckBox expand: false;
+			   add: addPaymentButton expand: false;
+			   add: removePaymentButton expand: false;
+			   yourself)
+		  expand: false;
+		  add: (self titleLabel: 'Plan') expand: false;
+		  add: (self row: 'Emergency fund, months of spending' with: emergencyMonthsInput) expand: false;
+		  add: (self row: 'Apartment goal, USD' with: goalInput) expand: false;
+		  add: (self row: 'Taxes on invoiced payments, %' with: taxRateInput) expand: false;
+		  add: (self row: 'Tax categories' with: taxCategoriesInput) expand: false;
+		  add: (self row: 'Adaptation months' with: adaptationMonthsInput) expand: false;
+		  add: (self row: 'Projection dates' with: projectionDatesInput) expand: false;
+		  add: (SpBoxLayout newLeftToRight
+			   add: saveButton expand: false;
+			   yourself)
+		  expand: false;
+		  add: messageLabel expand: false;
+		  yourself
+]
+
+{ #category : 'updating' }
+FSPlanPresenter >> fillPlanInputs [
+	"Show the plan values of the settings, in the form Save reads back"
+
+	| settings |
+	settings := finances settings.
+	emergencyMonthsInput text: settings emergencyFundMonths printString.
+	goalInput text: (settings apartmentGoal amount printShowingDecimalPlaces: 2).
+	taxRateInput text: (settings maximumTaxRate * 100 printShowingDecimalPlaces: 2).
+	taxCategoriesInput text: (', ' join: settings taxCategories).
+	adaptationMonthsInput text: (', ' join: (settings adaptationMonths collect: [ :each | each asDate yyyymmdd first: 7 ])).
+	projectionDatesInput text: (', ' join: (settings projectionDates collect: [ :each | each yyyymmdd ]))
+]
+
+{ #category : 'initialization' }
+FSPlanPresenter >> initializePresenters [
+
+	paymentsTable := self newTable.
+	#( 'Date' 'Amount' 'Invoiced' ) withIndexDo: [ :title :index |
+		paymentsTable addColumn: (SpStringTableColumn title: title evaluated: [ :each | (self cellsOf: each) at: index ]) ].
+	paymentDateInput := self newTextInput
+		                    placeholder: 'Date, 28/02/2027';
+		                    yourself.
+	paymentCurrencyList := self newDropList
+		                       display: [ :each | each printString ];
+		                       items: {
+			                       FSCurrency eur.
+			                       FSCurrency usd };
+		                       yourself.
+	paymentAmountInput := self newTextInput
+		                      placeholder: 'Amount';
+		                      yourself.
+	invoicedCheckBox := self newCheckBox
+		                    label: 'Invoiced (pays taxes)';
+		                    state: true;
+		                    yourself.
+	addPaymentButton := self newButton
+		                    label: 'Add payment';
+		                    action: [ self addPayment ];
+		                    yourself.
+	removePaymentButton := self newButton
+		                       label: 'Remove selected';
+		                       help: 'Remove the selected payment';
+		                       action: [ self removeSelectedPayment ];
+		                       yourself.
+	emergencyMonthsInput := self newTextInput.
+	goalInput := self newTextInput.
+	taxRateInput := self newTextInput.
+	taxCategoriesInput := self newTextInput.
+	adaptationMonthsInput := self newTextInput.
+	projectionDatesInput := self newTextInput.
+	saveButton := self newButton
+		              label: 'Save plan';
+		              action: [ self savePlan ];
+		              yourself.
+	messageLabel := self newLabel
+		                displayColor: [ :text | Color red darker ];
+		                yourself.
+	self fillPlanInputs
+]
+
+{ #category : 'accessing' }
+FSPlanPresenter >> messageText [
+
+	^ messageLabel label
+]
+
+{ #category : 'accessing' }
+FSPlanPresenter >> paymentRows [
+
+	^ paymentsTable items
+]
+
+{ #category : 'accessing' }
+FSPlanPresenter >> planTexts [
+
+	^ {
+		  emergencyMonthsInput.
+		  goalInput.
+		  taxRateInput.
+		  taxCategoriesInput.
+		  adaptationMonthsInput.
+		  projectionDatesInput } collect: [ :each | each text asString ]
+]
+
+{ #category : 'simulating' }
+FSPlanPresenter >> pressAddPayment [
+
+	addPaymentButton click
+]
+
+{ #category : 'simulating' }
+FSPlanPresenter >> pressRemovePayment [
+
+	removePaymentButton click
+]
+
+{ #category : 'simulating' }
+FSPlanPresenter >> pressSave [
+
+	saveButton click
+]
+
+{ #category : 'updating' }
+FSPlanPresenter >> refresh [
+
+	paymentsTable items: finances plannedPayments.
+	self updateRemovePaymentButton
+]
+
+{ #category : 'actions' }
+FSPlanPresenter >> removeSelectedPayment [
+
+	finances removePlannedPayment: paymentsTable selectedItem
+]
+
+{ #category : 'layout' }
+FSPlanPresenter >> row: aTitle with: anInput [
+
+	^ SpBoxLayout newLeftToRight
+		  spacing: 8;
+		  vAlignCenter;
+		  add: (self newLabel
+			   label: aTitle;
+			   yourself)
+		  width: 240;
+		  add: anInput;
+		  yourself
+]
+
+{ #category : 'actions' }
+FSPlanPresenter >> savePlan [
+	"Check every plan value, then change the settings in one go; or say which value cannot be read"
+
+	| parser months goal taxRate categories adaptationMonths dates |
+	parser := FSInputParser new.
+	[
+		months := parser wholeNumberFrom: emergencyMonthsInput text.
+		goal := FSMoney usd: (parser decimalFrom: goalInput text).
+		taxRate := (parser decimalFrom: taxRateInput text) / 100.
+		categories := parser listFrom: taxCategoriesInput text.
+		adaptationMonths := (parser listFrom: adaptationMonthsInput text) collect: [ :each | parser monthFrom: each ].
+		dates := (parser listFrom: projectionDatesInput text) collect: [ :each | parser dateFrom: each ].
+		dates ifEmpty: [ FSInvalidInput signal: 'Give at least one projection date' ] ]
+		on: FSInvalidInput
+		do: [ :error | ^ messageLabel label: error messageText ].
+	finances changeSettings: [ :settings |
+		settings
+			emergencyFundMonths: months;
+			apartmentGoal: goal;
+			maximumTaxRate: taxRate;
+			taxCategories: categories;
+			adaptationMonths: adaptationMonths;
+			projectionDates: dates ].
+	messageLabel label: 'Plan saved.'
+]
+
+{ #category : 'simulating' }
+FSPlanPresenter >> selectPaymentAt: anIndex [
+
+	paymentsTable selectIndex: anIndex
+]
+
+{ #category : 'simulating' }
+FSPlanPresenter >> typeEmergencyMonths: months goal: goal taxRate: taxRate taxCategories: categories adaptationMonths: adaptationMonths projectionDates: dates [
+
+	emergencyMonthsInput text: months.
+	goalInput text: goal.
+	taxRateInput text: taxRate.
+	taxCategoriesInput text: categories.
+	adaptationMonthsInput text: adaptationMonths.
+	projectionDatesInput text: dates
+]
+
+{ #category : 'simulating' }
+FSPlanPresenter >> typePaymentDate: aDate amount: anAmount invoiced: aBoolean [
+
+	paymentDateInput text: aDate.
+	paymentAmountInput text: anAmount.
+	invoicedCheckBox state: aBoolean
+]
+
+{ #category : 'updating' }
+FSPlanPresenter >> updateRemovePaymentButton [
+
+	removePaymentButton enabled: paymentsTable selectedItem isNotNil
+]

@@ -4,10 +4,11 @@
 
 ## Data
 
-- **Accounts** hold one currency each (BOB, EUR, later USD) and start from an opening balance.
+- **Accounts** hold one currency each (BOB, EUR, later USD) and start from an opening balance. Their names are unique; an account a movement uses is in use and the app does not remove it.
+- **Settings** hold the plan values (see [UI.md](UI.md), Plan). `changeSettings:` changes several of them and announces one change.
 - **Movements** come from Money Manager: incomes, expenses and transfers, with its columns (date, account, category, subcategory, note, amount). A new import replaces every movement; nothing else is touched.
 - **Exchange rates** are entered by hand (for example the official BCB rate of the dollar). The official rate printed on each bank invoice is used too. For a date, the rate closest in time is used, the earlier one on a tie; a pair with no rate of its own goes through bolivianos.
-- **Bank conversions** are copied from the bank's invoices ("Compra Moneda Extranjera"): date, foreign amount, official rate, bank rate, total in bolivianos, discounts. They are the detail of an income already imported from Money Manager, never extra income. A conversion whose income cannot be found (same date, same total) is reported.
+- **Bank conversions** are copied from the bank's invoices ("Compra Moneda Extranjera"): date, foreign amount, official rate, bank rate, total in bolivianos, discounts. They are the detail of an income already imported from Money Manager, never extra income. A conversion whose income cannot be found (same date, same total) is reported, and so is one whose total is not the foreign amount at the bank rate less the discounts, to the cent (its expected total).
 - **Planned payments** are the contract payments still to come, in euros, invoiced or not.
 
 ## Rules

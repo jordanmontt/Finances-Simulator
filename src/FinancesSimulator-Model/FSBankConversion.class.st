@@ -74,6 +74,13 @@ FSBankConversion >> effectiveRate [
 	^ total amount / foreignAmount amount
 ]
 
+{ #category : 'analysis' }
+FSBankConversion >> expectedTotal [
+	"Answer what the bank should have paid: the foreign amount at the bank rate, less the discounts"
+
+	^ (FSMoney bob: foreignAmount amount * bankRate) - discounts
+]
+
 { #category : 'accessing' }
 FSBankConversion >> foreignAmount [
 
@@ -84,7 +91,7 @@ FSBankConversion >> foreignAmount [
 FSBankConversion >> isConsistent [
 	"Answer whether the total is the foreign amount at the bank rate, less the discounts, to the cent"
 
-	^ (foreignAmount amount * bankRate - discounts amount - total amount) abs <= (1 / 100)
+	^ (self expectedTotal - total) amount abs <= (1 / 100)
 ]
 
 { #category : 'testing' }

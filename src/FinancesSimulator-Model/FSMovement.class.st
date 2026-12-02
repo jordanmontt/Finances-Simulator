@@ -40,6 +40,12 @@ FSMovement >> initialize [
 ]
 
 { #category : 'testing' }
+FSMovement >> involves: anAccount [
+
+	^ self subclassResponsibility
+]
+
+{ #category : 'testing' }
 FSMovement >> isExpense [
 
 	^ false

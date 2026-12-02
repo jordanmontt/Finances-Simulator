@@ -16,9 +16,13 @@ BaselineOfFinancesSimulator >> baseline: spec [
 		spec
 			package: 'FinancesSimulator-Model';
 			package: 'FinancesSimulator-Model-Tests' with: [ spec requires: #( 'FinancesSimulator-Model' ) ];
-			package: 'FinancesSimulator-Model-AcceptanceTests' with: [ spec requires: #( 'FinancesSimulator-Model-Tests' ) ].
+			package: 'FinancesSimulator-Model-AcceptanceTests' with: [ spec requires: #( 'FinancesSimulator-Model-Tests' ) ];
+			package: 'FinancesSimulator-UI' with: [ spec requires: #( 'FinancesSimulator-Model' ) ];
+			package: 'FinancesSimulator-UI-Tests' with: [ spec requires: #( 'FinancesSimulator-UI' 'FinancesSimulator-Model-Tests' ) ].
 		spec
 			group: 'Core' with: #( 'FinancesSimulator-Model' );
-			group: 'Tests' with: #( 'FinancesSimulator-Model-Tests' 'FinancesSimulator-Model-AcceptanceTests' );
-			group: 'default' with: #( 'Core' 'Tests' ) ]
+			group: 'UI' with: #( 'FinancesSimulator-UI' );
+			group: 'Tests'
+			with: #( 'FinancesSimulator-Model-Tests' 'FinancesSimulator-Model-AcceptanceTests' 'FinancesSimulator-UI-Tests' );
+			group: 'default' with: #( 'Core' 'UI' 'Tests' ) ]
 ]

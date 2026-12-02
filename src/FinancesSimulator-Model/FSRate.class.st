@@ -25,6 +25,15 @@ FSRate class >> on: aDate from: aCurrency to: anotherCurrency value: aNumber [
 		  value: aNumber
 ]
 
+{ #category : 'printing' }
+FSRate class >> stringOf: aNumber [
+	"Print a rate value with the decimals it was typed with"
+
+	aNumber isInteger ifTrue: [ ^ aNumber printString ].
+	aNumber class = ScaledDecimal ifTrue: [ ^ aNumber printShowingDecimalPlaces: aNumber scale ].
+	^ aNumber printShowingDecimalPlaces: 6
+]
+
 { #category : 'converting' }
 FSRate >> convert: aMoney [
 	"Convert aMoney, in either of my two currencies, to the other one"
