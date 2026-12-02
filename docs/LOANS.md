@@ -3,7 +3,7 @@
 ## The simulator's design (decided on 2 December 2026)
 
 - **Two kinds of loan, side by side:** social housing (VIS), at its band's rate cap, fixed for the whole term; and commercial, at each bank's first rate for 12 months, then TRE + the bank's spread. Terms of 5, 10, 15 and 20 years.
-- **Three TRE paths** for the commercial loans: it stays at 3.83 %; it rises 0.5 points a year (as in 2026); it rises 1 point a year. Assumption, not verified: the variable rate changes once a year, with the TRE of that year.
+- **Three TRE paths** for the commercial loans: it stays at 3.83 %; it rises 0.5 points a year (as in 2026); it rises 1 point a year. Both rising paths stop at **8 %**, the low end of what new term deposits pay (8–10 %, BCB, November 2026): the TRE is an average of what banks pay on all their deposits, savings accounts at about 2 % included, so it should stay below that. Without a ceiling, the TRE would reach 22.8 % in 20 years and BCP's rate 32.8 %, which is not realistic. Assumption, not verified: the variable rate changes once a year, with the TRE of that year.
 - **Fixed payment (French system).** When the rate changes, the payment is recomputed for the balance and the months left. Interest and payments are rounded to the cent every month; the last payment pays off what is left.
 - **Insurance is in the payment:** desgravamen on the balance still owed, property insurance on the appraised value.
 - **Warnings:** a payment above the VIS income limit for the band, a term longer than the bank gives today, and a home too expensive to be social housing.

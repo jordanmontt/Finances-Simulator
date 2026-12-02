@@ -13,7 +13,9 @@ Class {
 		'rules',
 		'offers',
 		'trePaths',
-		'treSource'
+		'treSource',
+		'treCeiling',
+		'treCeilingSource'
 	],
 	#category : 'FinancesSimulator-Model-Loans',
 	#package : 'FinancesSimulator-Model',
@@ -69,7 +71,7 @@ FSLoanMarket >> rules [
 { #category : 'initialization' }
 FSLoanMarket >> setDecember2026 [
 
-	| checked bisa bcp union ganadero |
+	| checked bisa bcp union ganadero tre |
 	checked := Date year: 2026 month: 12 day: 2.
 	bisa := FSSource url: 'https://sjoven.bisa.com/assets/upload/files/TARIFARIO%20ACTUALIZADO.pdf' checkedOn: checked.
 	bcp := FSSource url: 'https://www.bcp.com.bo/Tarifario/Tasas_Activas_Tarifario' checkedOn: checked.
@@ -81,13 +83,31 @@ FSLoanMarket >> setDecember2026 [
 	treSource := FSSource
 		             url: 'https://www.bcb.gob.bo/webdocs/tasas_interes/otras_tasas/NUEVA%20TRE%20GESTION-2026.pdf'
 		             checkedOn: checked.
+	treCeiling := 8 / 100.
+	treCeilingSource := FSSource
+		                    url:
+		                    'https://www.bcb.gob.bo/webdocs/tasas_interes/PUBLICACION%202026%2011%2016%20TASAS%20ACT%20Y%20PAS.xlsx'
+		                    checkedOn: checked.
 	propertyInsuranceRate := 235 / 100000.
 	propertyInsuranceSource := bcp.
 	rules := FSSocialHousingRules new.
+	tre := 383 / 10000.
 	trePaths := {
-		            (FSTrePath named: 'TRE stays at 3.83 %' startingAt: 383 / 10000 risingEveryYear: 0).
-		            (FSTrePath named: 'TRE rises 0.5 points a year' startingAt: 383 / 10000 risingEveryYear: 5 / 1000).
-		            (FSTrePath named: 'TRE rises 1 point a year' startingAt: 383 / 10000 risingEveryYear: 1 / 100) }.
+		            (FSTrePath
+			             named: 'TRE stays at 3.83 %'
+			             startingAt: tre
+			             risingEveryYear: 0
+			             upTo: tre).
+		            (FSTrePath
+			             named: 'TRE rises 0.5 points a year, up to 8 %'
+			             startingAt: tre
+			             risingEveryYear: 5 / 1000
+			             upTo: treCeiling).
+		            (FSTrePath
+			             named: 'TRE rises 1 point a year, up to 8 %'
+			             startingAt: tre
+			             risingEveryYear: 1 / 100
+			             upTo: treCeiling) }.
 	offers := {
 		          (FSSocialHousingOffer
 			           bank: 'BISA'
@@ -124,6 +144,19 @@ FSLoanMarket >> setDecember2026 [
 			            longestTerm: 25
 			            desgravamen: 96 / 10000
 			            source: union) firstRate: 850 / 10000 forMonths: 12 thenTrePlus: 850 / 10000) }
+]
+
+{ #category : 'accessing' }
+FSLoanMarket >> treCeiling [
+	"The highest the TRE paths go: the low end of what new term deposits pay. The TRE is an average of what banks pay on all their deposits, savings accounts at about 2 % included, so it should stay below that"
+
+	^ treCeiling
+]
+
+{ #category : 'accessing' }
+FSLoanMarket >> treCeilingSource [
+
+	^ treCeilingSource
 ]
 
 { #category : 'accessing' }

@@ -42,6 +42,8 @@ FSLoanPresenterTest >> testEverySourceIsShown [
 	sources := loan sourcesText.
 	self assert: (sources includesSubstring:
 		 'TRE: https://www.bcb.gob.bo/webdocs/tasas_interes/otras_tasas/NUEVA%20TRE%20GESTION-2026.pdf (checked 2026-12-02)').
+	self assert: (sources includesSubstring:
+		 'TRE ceiling (8.00 %, the low end of what new term deposits pay): https://www.bcb.gob.bo/webdocs/tasas_interes/PUBLICACION%202026%2011%2016%20TASAS%20ACT%20Y%20PAS.xlsx (checked 2026-12-02)').
 	self assert:
 		(sources includesSubstring: 'BISA: https://sjoven.bisa.com/assets/upload/files/TARIFARIO%20ACTUALIZADO.pdf (checked 2026-12-02)').
 	self assert: (sources includesSubstring: 'Banco Ganadero: ').

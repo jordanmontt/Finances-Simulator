@@ -207,6 +207,9 @@ FSLoanPresenter >> sourcesDescription [
 			 stream << 'Dollar rate (' << (FSRate stringOf: market exchangeRate) << ' BOB) and UFV (' << (FSRate stringOf: market ufv)
 			 << ' BOB): ' << market referenceSource printString ]);
 		add: 'TRE: ' , market treSource printString;
+		add: (String streamContents: [ :stream |
+			 stream << 'TRE ceiling (' << (FSRate percentStringOf: market treCeiling) << ', the low end of what new term deposits pay): '
+			 << market treCeilingSource printString ]);
 		add: 'Social housing rules: ' , market rules source printString;
 		add: 'Property insurance: ' , market propertyInsuranceSource printString.
 	(market offers collect: [ :each | each bank , ': ' , each source printString ]) do: [ :each |

@@ -59,7 +59,7 @@ FSLoanOffer >> longestTerm [
 { #category : 'printing' }
 FSLoanOffer >> percentText: aRate [
 
-	^ (aRate * 100 printShowingDecimalPlaces: 2) , ' %'
+	^ FSRate percentStringOf: aRate
 ]
 
 { #category : 'simulating' }

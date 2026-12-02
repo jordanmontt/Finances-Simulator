@@ -15,7 +15,7 @@ Terms of this project, one plain line each. Proposed by the agent; rename any of
 - **Social housing (VIS):** vivienda de interés social, a home loan with a capped, fixed rate for a home worth at most 400,000 UFV (an apartment).
 - **UFV:** Unidad de Fomento de Vivienda, a Bolivian unit that follows inflation; social housing limits are set in it.
 - **TRE:** tasa de referencia, the BCB's reference rate that commercial home loans follow after their first year.
-- **TRE path:** one guess of how the TRE moves in the coming years (stays, rises 0.5 or 1 point a year).
+- **TRE path:** one guess of how the TRE moves in the coming years (stays, rises 0.5 or 1 point a year, up to a ceiling of 8 %).
 - **Desgravamen:** life cover a loan requires, charged on the balance still owed.
 - **Loan market:** the rates, rules and offers researched on one date, each with its source.
 - **Scenario:** one way to pay the home: an offer, a term and a TRE path, with its payments and warnings.

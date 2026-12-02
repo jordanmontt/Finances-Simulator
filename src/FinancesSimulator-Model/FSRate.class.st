@@ -26,6 +26,12 @@ FSRate class >> on: aDate from: aCurrency to: anotherCurrency value: aNumber [
 ]
 
 { #category : 'printing' }
+FSRate class >> percentStringOf: aRate [
+
+	^ (aRate * 100 printShowingDecimalPlaces: 2) , ' %'
+]
+
+{ #category : 'printing' }
 FSRate class >> stringOf: aNumber [
 	"Print a rate value with the decimals it was typed with"
 

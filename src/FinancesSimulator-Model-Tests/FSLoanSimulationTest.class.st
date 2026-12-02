@@ -38,15 +38,17 @@ FSLoanSimulationTest >> simulationOf: aPrice income: anIncome [
 
 { #category : 'tests' }
 FSLoanSimulationTest >> testCommercialScenarioFollowsTheTre [
+	"With the TRE rising 1 point a year, BCP's rate goes from 11.50 % to 18 %, when the TRE reaches its ceiling of 8 %"
 
 	| scenarios rising |
 	scenarios := ((self simulationOf: 80000 income: 30000) scenariosFor: 20) select: [ :each |
 		             each bank = 'BCP' and: [ each isSocialHousing not ] ].
 	self assert: scenarios size equals: 3.
-	rising := scenarios detect: [ :each | each rateText endsWith: '1 point a year' ].
-	self assert: rising rateText equals: '11.50 % for 12 months, then TRE + 10.00 % · TRE rises 1 point a year'.
+	rising := scenarios detect: [ :each | each rateText endsWith: '1 point a year, up to 8 %' ].
+	self assert: rising rateText equals: '11.50 % for 12 months, then TRE + 10.00 % · TRE rises 1 point a year, up to 8 %'.
 	self assert: rising loan firstPayment equals: (FSMoney bob: 8527.77s2).
-	self assert: rising loan highestPayment equals: (FSMoney bob: 16431.63s2)
+	self assert: rising loan highestPayment equals: (FSMoney bob: 11737.31s2).
+	self assert: (rising loan schedule collect: [ :each | each annualRate ]) max equals: 18 / 100
 ]
 
 { #category : 'tests' }
@@ -57,7 +59,8 @@ FSLoanSimulationTest >> testEveryNumberSaysWhereItComesFrom [
 	self assert: (market offers allSatisfy: [ :each | each source checkedOn = december ]).
 	self assert: market referenceSource checkedOn equals: december.
 	self assert: market propertyInsuranceSource checkedOn equals: december.
-	self assert: market treSource checkedOn equals: december
+	self assert: market treSource checkedOn equals: december.
+	self assert: market treCeilingSource checkedOn equals: december
 ]
 
 { #category : 'tests' }

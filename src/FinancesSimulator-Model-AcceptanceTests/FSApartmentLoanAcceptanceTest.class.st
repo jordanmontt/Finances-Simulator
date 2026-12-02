@@ -31,12 +31,14 @@ FSApartmentLoanAcceptanceTest >> setUp [
 
 { #category : 'tests' }
 FSApartmentLoanAcceptanceTest >> testCommercialLoanWhenTheTreRisesHalfAPoint [
+	"The TRE reaches its ceiling of 8 % in the tenth year, so the last year costs 16.50 % instead of 16.83 %"
 
 	| scenario |
-	scenario := self scenarioOf: 'Banco Unión' years: 10 rateTextEndingWith: 'TRE rises 0.5 points a year'.
+	scenario := self scenarioOf: 'Banco Unión' years: 10 rateTextEndingWith: 'TRE rises 0.5 points a year, up to 8 %'.
 	self assert: scenario loan firstPayment equals: (FSMoney bob: 9658.66s2).
 	self assert: scenario loan highestPayment equals: (FSMoney bob: 11713.08s2).
-	self assert: scenario loan totalPaid equals: (FSMoney bob: 1361016.60s2)
+	self assert: scenario loan schedule last annualRate equals: 165 / 1000.
+	self assert: scenario loan totalPaid equals: (FSMoney bob: 1360782.35s2)
 ]
 
 { #category : 'tests' }
