@@ -43,6 +43,7 @@ FSMovementsPageTest >> testAMissingRateIsExplainedInsteadOfANumber [
 { #category : 'tests' }
 FSMovementsPageTest >> testAllMovementsNewestFirst [
 
+	movements selectMonthNamed: 'All months'.
 	self assert: movements rows size equals: 8.
 	self assert: movements rows first date equals: (Date year: 2027 month: 1 day: 5).
 	self assert: movements rows last date equals: (Date year: 2026 month: 10 day: 1).
@@ -53,6 +54,7 @@ FSMovementsPageTest >> testAllMovementsNewestFirst [
 { #category : 'tests' }
 FSMovementsPageTest >> testCardsAddUpTheShownMovements [
 
+	movements selectMonthNamed: 'All months'.
 	self assert: movements cardCaptions equals: #( 'Income' 'Spent' 'Transfers' ).
 	self assert: movements cardValues equals: #( '+138,084 BOB' '11,600 BOB' '0' ).
 	self assert: movements cardDetails equals: #( '1 income' '7 expenses' 'Between your accounts' ).
@@ -64,14 +66,17 @@ FSMovementsPageTest >> testCardsAddUpTheShownMovements [
 { #category : 'tests' }
 FSMovementsPageTest >> testCategoryChartFollowsTheMonth [
 
-	self assert: movements categoryChart barLabels equals: #( 'Rent' 'Food' ).
+	self assert: movements categoryChart barLabels equals: #( 'Food' ).
 	movements selectMonthNamed: 'December 2026'.
-	self assert: movements categoryChart barLabels equals: #( 'Food' 'Rent' )
+	self assert: movements categoryChart barLabels equals: #( 'Food' 'Rent' ).
+	movements selectMonthNamed: 'All months'.
+	self assert: movements categoryChart barLabels equals: #( 'Rent' 'Food' )
 ]
 
 { #category : 'tests' }
 FSMovementsPageTest >> testClickingACategoryShowsItsMovements [
 
+	movements selectMonthNamed: 'All months'.
 	movements categoryChart clickBarAt: 2.
 	self assert: movements selectedCategoryName equals: 'Food'.
 	self assert: movements rows size equals: 4
@@ -100,6 +105,7 @@ FSMovementsPageTest >> testExpenseRowJoinsTheSubcategoryAndTheNote [
 { #category : 'tests' }
 FSMovementsPageTest >> testFilterByCategory [
 
+	movements selectMonthNamed: 'All months'.
 	self assert: movements categoryFilterNames equals: #( 'All categories' 'Food' 'Rent' 'Salary' ).
 	movements selectCategoryNamed: 'Food'.
 	self assert: movements rows size equals: 4
@@ -120,6 +126,7 @@ FSMovementsPageTest >> testFilterByMonth [
 { #category : 'tests' }
 FSMovementsPageTest >> testFilterByType [
 
+	movements selectMonthNamed: 'All months'.
 	self assert: movements typeFilterNames equals: #( 'All types' 'Incomes' 'Expenses' 'Transfers' ).
 	movements selectTypeNamed: 'Expenses'.
 	self assert: movements rows size equals: 7.
@@ -149,12 +156,21 @@ FSMovementsPageTest >> testFiltersSurviveAChange [
 FSMovementsPageTest >> testIncomeIsGreenAndBold [
 
 	| income amount |
+	movements selectMonthNamed: 'All months'.
 	movements selectTypeNamed: 'Incomes'.
 	income := movements rows first.
 	self assert: (movements cellsOf: income) equals: #( '30 Nov 2026' 'Salary' 'BISA' '+138,084.00 BOB' ).
 	amount := movements newAmountLabelOf: income.
 	self assert: amount colorToken equals: #'fs-color-gain'.
 	self assert: amount isBold
+]
+
+{ #category : 'tests' }
+FSMovementsPageTest >> testShowsTheLatestMonthFirst [
+
+	self assert: movements monthFilterNames first equals: 'All months'.
+	self assert: movements selectedMonthName equals: 'January 2027'.
+	self assert: movements rows size equals: 1
 ]
 
 { #category : 'tests' }
@@ -174,7 +190,7 @@ FSMovementsPageTest >> testStopsListeningWhenAsked [
 	page := FSMovementsPage on: finances.
 	page stopListening.
 	self spend: 300 in: 'Food' on: (Date year: 2027 month: 1 day: 10).
-	self assert: page rows size equals: 8
+	self assert: page rows size equals: 1
 ]
 
 { #category : 'tests' }

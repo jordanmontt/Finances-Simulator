@@ -50,7 +50,7 @@ When an exchange rate is missing, the net worth chart stays empty and its title 
 
 ## Movements
 
-The movements imported from Money Manager, newest first, filtered by month, type and category; the number they let through is on the right of the filters.
+The movements imported from Money Manager, newest first, filtered by month, type and category; the number they let through is on the right of the filters. The page opens on the latest month; *All months* is the first option of the month filter.
 
 - Three cards add up what is shown: the income (in bolivianos, green with a plus), what was spent, and how many transfers between accounts.
 - Each movement shows its date, what it is (`Food · Groceries` with its subcategory, `Transfer` for a transfer), below it in grey the account (`BISA → Cash` for a transfer) and the note, and on the right the amount: an income reads `+138,084.00 BOB` in bold green, an expense `-94.00 BOB`, and a transfer its amount in grey (`1,300.00 BOB → 100.00 EUR` between currencies).

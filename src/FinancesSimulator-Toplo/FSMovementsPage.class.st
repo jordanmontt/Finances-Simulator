@@ -300,13 +300,13 @@ FSMovementsPage >> optionsOf: aFilter [
 ]
 
 { #category : 'filters' }
-FSMovementsPage >> refill: aFilter with: someOptions [
-	"Keep the option with the same label chosen, when there still is one"
+FSMovementsPage >> refill: aFilter with: someOptions choosingFirst: anIndex [
+	"Keep the option with the same label chosen, when there still is one; the first time, choose the one at anIndex"
 
 	| previous data |
 	previous := (self hasChoice: aFilter)
 		            ifTrue: [ (self choiceOf: aFilter) key ]
-		            ifFalse: [ someOptions first key ].
+		            ifFalse: [ (someOptions at: (anIndex min: someOptions size)) key ].
 	data := aFilter popupListElement dataAccessor.
 	data removeAll.
 	data addAll: someOptions.
@@ -315,9 +315,10 @@ FSMovementsPage >> refill: aFilter with: someOptions [
 
 { #category : 'updating' }
 FSMovementsPage >> refresh [
+	"The latest month is shown first; All months stays the first option"
 
-	self refill: monthFilter with: self monthOptions.
-	self refill: categoryFilter with: self categoryOptions.
+	self refill: monthFilter with: self monthOptions choosingFirst: 2.
+	self refill: categoryFilter with: self categoryOptions choosingFirst: 1.
 	self updateRows
 ]
 
