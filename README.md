@@ -1,0 +1,13 @@
+# FinancesSimulator
+
+A personal finance app written in Pharo, with a Spec UI. It answers:
+
+- how much I spend, per month and per category, and which months cost the most;
+- how much I save each month, and what I own (net worth) in bolivianos and dollars;
+- how much the bank keeps when it buys my euros, per payment and per year;
+- how much I will have at the end of the year and when my contract ends;
+- how my emergency fund (six months of spending) and my apartment goal are doing.
+
+Movements come from [Money Manager](https://realbyteapps.com) exports; bank invoices, rates and planned payments are entered in the app. Everything can be exported to CSV.
+
+See [docs/MODEL.md](docs/MODEL.md) for how each number is computed, [docs/REBUILD.md](docs/REBUILD.md) to load it, and [AGENTS.md](AGENTS.md) for the project's rules.
