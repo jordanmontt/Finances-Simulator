@@ -178,6 +178,13 @@ FSMovementsPageTest >> testStopsListeningWhenAsked [
 ]
 
 { #category : 'tests' }
+FSMovementsPageTest >> testTheListHasAScrollBar [
+	"A Toplo list shows none unless asked"
+
+	self assert: movements listHasScrollBar
+]
+
+{ #category : 'tests' }
 FSMovementsPageTest >> testTransferInOneCurrencyShowsOneAmount [
 
 	| cash |

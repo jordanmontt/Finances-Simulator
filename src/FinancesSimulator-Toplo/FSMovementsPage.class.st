@@ -164,6 +164,7 @@ FSMovementsPage >> initializeParts [
 	countLabel := FSLabel detail: ''.
 	cards := (1 to: 3) collect: [ :each | FSCardElement new ].
 	list := ToListElement new
+		        useScrollbar: true;
 		        nodeBuilder: [ :node :movement :holder | node addChild: (self newRowOf: movement) ];
 		        yourself.
 	categoryChart := FSBarChartElement new
@@ -178,6 +179,12 @@ FSMovementsPage >> initializeParts [
 		(self fillingRowOf: {
 			 self newListCard.
 			 (self fillingCardOf: categoryChart weight: 1) }) }
+]
+
+{ #category : 'accessing' }
+FSMovementsPage >> listHasScrollBar [
+
+	^ list useScrollbar
 ]
 
 { #category : 'accessing' }
