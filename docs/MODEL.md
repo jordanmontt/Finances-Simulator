@@ -25,5 +25,5 @@
 ## Not built yet
 
 - The Money Manager importer: waits for an export file.
-- The loan simulator: its design questions are still open.
+- The loan simulator: its design questions are still open. The Bolivian rules and bank rates it will use are in [LOANS.md](LOANS.md), with their sources and dates.
 - The charts tab: waits for approval to load Bloc and Bloc Plotter.
