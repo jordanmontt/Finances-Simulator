@@ -49,10 +49,10 @@ FSExchangePage >> addInvoice [
 			              total: (FSMoney bob: (parser decimalFrom: totalInput text asString))
 			              discounts: (FSMoney bob: (parser decimalFrom: discountsInput text asString)) ]
 		              on: FSInvalidInput
-		              do: [ :error | ^ self say: error messageText isError: true ].
+		              do: [ :error | ^ self say: error messageText on: messageLabel isError: true ].
 	self clearForm.
 	finances addConversion: conversion.
-	self say: 'Invoice of ' , (self dayNameOf: conversion date) , ' added.' isError: false
+	self say: 'Invoice of ' , (self dayNameOf: conversion date) , ' added.' on: messageLabel isError: false
 ]
 
 { #category : 'accessing' }
@@ -77,23 +77,6 @@ FSExchangePage >> cardDetails [
 FSExchangePage >> cardValues [
 
 	^ cards collect: [ :each | each valueText ]
-]
-
-{ #category : 'rows' }
-FSExchangePage >> cellOf: aLabel width: aNumber alignedRight: aBoolean [
-
-	| cellLayout |
-	cellLayout := BlLinearLayout horizontal.
-	aBoolean
-		ifTrue: [ cellLayout alignCenterRight ]
-		ifFalse: [ cellLayout alignCenterLeft ].
-	^ ToElement new
-		  layout: cellLayout;
-		  constraintsDo: [ :c |
-			  c horizontal exact: aNumber.
-			  c vertical fitContent ];
-		  addChild: aLabel;
-		  yourself
 ]
 
 { #category : 'rows' }
@@ -123,14 +106,6 @@ FSExchangePage >> columnWidths [
 	^ #( 96 116 84 74 128 112 )
 ]
 
-{ #category : 'form' }
-FSExchangePage >> currencies [
-
-	^ {
-		  FSCurrency eur.
-		  FSCurrency usd }
-]
-
 { #category : 'texts' }
 FSExchangePage >> cutPerYearDescription [
 	"Like in 2026: 18,039 BOB · in 2027: 14,630 BOB"
@@ -150,20 +125,6 @@ FSExchangePage >> effectiveRatesDescription [
 		   ((finances effectiveRateFor: currency) printShowingDecimalPlaces: 3) , ' BOB per ' , currency printString ])
 ]
 
-{ #category : 'initialization' }
-FSExchangePage >> field: aCaption with: anInput [
-
-	^ ToElement new
-		  layout: (BlLinearLayout vertical interspace: 4);
-		  constraintsDo: [ :c |
-			  c horizontal matchParent.
-			  c vertical fitContent ];
-		  addChildren: {
-			  (FSLabel caption: aCaption).
-			  anInput };
-		  yourself
-]
-
 { #category : 'form' }
 FSExchangePage >> formInputs [
 
@@ -174,19 +135,6 @@ FSExchangePage >> formInputs [
 		  bankRateInput.
 		  totalInput.
 		  discountsInput }
-]
-
-{ #category : 'initialization' }
-FSExchangePage >> formRowOf: someFields [
-	"Fields side by side, sharing the width; the button sits on the line of the inputs, not of their captions"
-
-	^ ToElement new
-		  layout: (BlLinearLayout horizontal interspace: 12) alignBottomLeft;
-		  constraintsDo: [ :c |
-			  c horizontal matchParent.
-			  c vertical fitContent ];
-		  addChildren: someFields;
-		  yourself
 ]
 
 { #category : 'accessing' }
@@ -301,21 +249,6 @@ FSExchangePage >> mismatchWarningOf: aConversion [
 ]
 
 { #category : 'initialization' }
-FSExchangePage >> newCurrencySelect [
-
-	| select |
-	select := ToSingleSelectElement new.
-	select
-		filtrable: false;
-		dataViewBuilder: [ :view :currency | view addChild: (ToLabel text: currency printString) ];
-		constraintsDo: [ :c | c horizontal matchParent ].
-	select popupListElement nodeBuilder: [ :node :currency :holder | node addChild: (ToLabel text: currency printString) ].
-	select popupListElement dataAccessor addAll: self currencies.
-	select selecter selectIndex: 1.
-	^ select
-]
-
-{ #category : 'initialization' }
 FSExchangePage >> newFormCard [
 
 	^ ToElement new
@@ -349,15 +282,6 @@ FSExchangePage >> newFormCard [
 					    yourself) }).
 			  messageLabel };
 		  defaultSkin: FSCardSkin new;
-		  yourself
-]
-
-{ #category : 'initialization' }
-FSExchangePage >> newInputWithPlaceholder: aString [
-
-	^ ToTextField new
-		  placeholderText: aString;
-		  constraintsDo: [ :c | c horizontal matchParent ];
 		  yourself
 ]
 
@@ -508,13 +432,13 @@ FSExchangePage >> periodOf: someConversions [
 { #category : 'simulating' }
 FSExchangePage >> pressAdd [
 
-	addButton dispatchEvent: BlMouseUpEvent primary asClickEvent
+	self press: addButton
 ]
 
 { #category : 'simulating' }
 FSExchangePage >> pressRemove [
 
-	removeButton dispatchEvent: BlMouseUpEvent primary asClickEvent
+	self press: removeButton
 ]
 
 { #category : 'updating' }
@@ -593,21 +517,10 @@ FSExchangePage >> rows [
 	^ rows
 ]
 
-{ #category : 'form' }
-FSExchangePage >> say: aString isError: aBoolean [
-	"A message under the form, in red only for an error"
-
-	messageLabel
-		text: aString;
-		colorToken: (aBoolean
-			 ifTrue: [ #'fs-color-loss' ]
-			 ifFalse: [ #'fs-color-text-secondary' ])
-]
-
 { #category : 'simulating' }
 FSExchangePage >> selectCurrencyNamed: aString [
 
-	currencySelect selecter selectIndex: (self currencies findFirst: [ :each | each printString = aString ])
+	self selectCurrencyNamed: aString in: currencySelect
 ]
 
 { #category : 'simulating' }
@@ -619,7 +532,7 @@ FSExchangePage >> selectInvoiceAt: anIndex [
 { #category : 'form' }
 FSExchangePage >> selectedCurrency [
 
-	^ currencySelect popupListElement dataAccessor at: currencySelect selectionModel selectedIndexes first
+	^ self currencyOf: currencySelect
 ]
 
 { #category : 'rows' }

@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'finances',
 		'bisa',
-		'euros'
+		'euros',
+		'space'
 	],
 	#category : 'FinancesSimulator-Toplo-Tests',
 	#package : 'FinancesSimulator-Toplo-Tests'
@@ -37,6 +38,13 @@ FSPageTest >> earn: aNumber on: aDate [
 		 account: bisa
 		 amount: (FSMoney bob: aNumber)
 		 category: 'Salary')
+]
+
+{ #category : 'running' }
+FSPageTest >> inWindow: aBlock [
+	"Do what aBlock does as the user would: in the window's own process, which draws it, and wait until the window has settled. Done from the test's process, it would race with the drawing"
+
+	space deferAndSettle: aBlock
 ]
 
 { #category : 'running' }
@@ -74,6 +82,21 @@ FSPageTest >> setUp [
 		addPlannedPayment: (FSPlannedPayment on: (Date year: 2027 month: 2 day: 28) amount: (FSMoney eur: 9500) invoiced: true);
 		addPlannedPayment: (FSPlannedPayment on: (Date year: 2027 month: 6 day: 30) amount: (FSMoney eur: 9500) invoiced: true);
 		addPlannedPayment: (FSPlannedPayment on: (Date year: 2027 month: 10 day: 15) amount: (FSMoney eur: 9000) invoiced: true)
+]
+
+{ #category : 'running' }
+FSPageTest >> showInWindow: aPage [
+	"In a window without a screen: Toplo runs a button's action only once the button is in a window"
+
+	space := BlSpace new
+		         host: BlHeadlessHost default;
+		         extent: 1240 @ 860;
+		         toTheme: FSTheme new;
+		         yourself.
+	space root addChild: aPage.
+	space
+		show;
+		settle
 ]
 
 { #category : 'running' }

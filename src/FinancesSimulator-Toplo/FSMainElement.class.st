@@ -30,7 +30,8 @@ FSMainElement class >> pageClasses [
 		  FSSummaryPage.
 		  FSChartsPage.
 		  FSMovementsPage.
-		  FSExchangePage }
+		  FSExchangePage.
+		  FSPlanPage }
 ]
 
 { #category : 'pages' }

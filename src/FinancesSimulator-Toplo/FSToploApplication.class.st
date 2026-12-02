@@ -82,6 +82,13 @@ FSToploApplication >> host: aBlHost [
 	space host: aBlHost
 ]
 
+{ #category : 'simulating' }
+FSToploApplication >> inWindow: aBlock [
+	"Do what aBlock does in the window's own process, as a click would, and wait until the window has settled"
+
+	space deferAndSettle: aBlock
+]
+
 { #category : 'initialization' }
 FSToploApplication >> initialize [
 

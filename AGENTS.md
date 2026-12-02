@@ -18,7 +18,7 @@ Code, tests, docs, commit messages and the app's UI texts are in English. The us
 
 - Test first (TDD), always.
 - The model has unit tests (`FinancesSimulator-Model-Tests`) and acceptance tests (`FinancesSimulator-Model-AcceptanceTests`): full stories through the public API of `FSFinances`, with a fixed "today" (`FSFixedClock`).
-- The UI has tests (`FinancesSimulator-UI-Tests` for Spec, `FinancesSimulator-Toplo-Tests` for Toplo) that drive pages without opening windows and check the data given to charts, not pixels, plus one test per app that opens and closes it and checks no process is left. Toplo tests that need a window or a real click use Bloc's headless host. No UI acceptance tests.
+- The UI has tests (`FinancesSimulator-UI-Tests` for Spec, `FinancesSimulator-Toplo-Tests` for Toplo) that drive pages without opening windows and check the data given to charts, not pixels, plus one test per app that opens and closes it and checks no process is left. Toplo tests that need a window or a real click use Bloc's headless host (`FSPageTest>>#showInWindow:`), and do every action in the window's own process (`#inWindow:`, Bloc's `deferAndSettle:`): done from the test's process, it races with the drawing and fails now and then. No UI acceptance tests.
 - Tests use no network, no real data and no global state.
 
 ## Workflow (this project only)

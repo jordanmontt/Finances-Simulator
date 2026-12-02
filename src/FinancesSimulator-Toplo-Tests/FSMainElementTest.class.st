@@ -39,22 +39,12 @@ FSMainElementTest >> testClickingANavigationButtonGoesToItsPage [
 
 { #category : 'tests' }
 FSMainElementTest >> testEveryPageShowsInAWindow [
-	"Laying out and drawing a page runs code the page tests never reach"
+	"Laying out and drawing a page runs code the page tests never reach. The pages change in the window's own process, as a click would change them"
 
-	| space |
-	space := BlSpace new
-		         host: BlHeadlessHost default;
-		         extent: 1240 @ 860;
-		         toTheme: FSTheme new;
-		         yourself.
+	self showInWindow: main.
 	[
-		space root addChild: main.
-		space
-			show;
-			settle.
 		main pageTitles do: [ :each |
-			main showPageTitled: each.
-			space settle.
+			self inWindow: [ main showPageTitled: each ].
 			self assert: main currentPageTitle equals: each.
 			self assert: main shownPage width > 0 ] ] ensure: [ space close ]
 ]
@@ -72,7 +62,7 @@ FSMainElementTest >> testGoesToAPage [
 { #category : 'tests' }
 FSMainElementTest >> testShowsTheSummaryFirst [
 
-	self assert: main pageTitles equals: #( 'Summary' 'Charts' 'Movements' 'Exchange' ).
+	self assert: main pageTitles equals: #( 'Summary' 'Charts' 'Movements' 'Exchange' 'Plan' ).
 	self assert: main currentPageTitle equals: 'Summary'.
 	self assert: main shownPage class equals: FSSummaryPage
 ]

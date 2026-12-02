@@ -28,6 +28,42 @@ FSPage class >> title [
 ]
 
 { #category : 'building' }
+FSPage >> cardWith: someElements [
+	"Elements one under the other on a card, as high as they need"
+
+	^ ToElement new
+		  layout: (BlLinearLayout vertical interspace: 8);
+		  padding: (BlInsets
+			   top: 12
+			   left: 14
+			   bottom: 12
+			   right: 14);
+		  constraintsDo: [ :c |
+			  c horizontal matchParent.
+			  c vertical fitContent ];
+		  addChildren: someElements;
+		  defaultSkin: FSCardSkin new;
+		  yourself
+]
+
+{ #category : 'building' }
+FSPage >> cellOf: aLabel width: aNumber alignedRight: aBoolean [
+
+	| cellLayout |
+	cellLayout := BlLinearLayout horizontal.
+	aBoolean
+		ifTrue: [ cellLayout alignCenterRight ]
+		ifFalse: [ cellLayout alignCenterLeft ].
+	^ ToElement new
+		  layout: cellLayout;
+		  constraintsDo: [ :c |
+			  c horizontal exact: aNumber.
+			  c vertical fitContent ];
+		  addChild: aLabel;
+		  yourself
+]
+
+{ #category : 'building' }
 FSPage >> chartCardOf: aChart height: aNumber [
 	"A chart on a card, with room around it"
 
@@ -48,6 +84,21 @@ FSPage >> count: aNumber of: aWord [
 
 	aNumber = 1 ifTrue: [ ^ '1 ' , aWord ].
 	^ aNumber printString , ' ' , aWord , 's'
+]
+
+{ #category : 'building' }
+FSPage >> currencies [
+	"The foreign currencies a form can choose"
+
+	^ {
+		  FSCurrency eur.
+		  FSCurrency usd }
+]
+
+{ #category : 'building' }
+FSPage >> currencyOf: aSelect [
+
+	^ aSelect popupListElement dataAccessor at: aSelect selectionModel selectedIndexes first
 ]
 
 { #category : 'texts' }
@@ -73,6 +124,20 @@ FSPage >> expenseColor [
 ]
 
 { #category : 'building' }
+FSPage >> field: aCaption with: anInput [
+
+	^ ToElement new
+		  layout: (BlLinearLayout vertical interspace: 4);
+		  constraintsDo: [ :c |
+			  c horizontal matchParent.
+			  c vertical fitContent ];
+		  addChildren: {
+			  (FSLabel caption: aCaption).
+			  anInput };
+		  yourself
+]
+
+{ #category : 'building' }
 FSPage >> fillingCardOf: aChart weight: aNumber [
 	"A chart card as high as its row, taking aNumber shares of its width"
 
@@ -89,6 +154,19 @@ FSPage >> fillingRowOf: someCards [
 
 	^ (self rowOf: someCards)
 		  constraintsDo: [ :c | c vertical matchParent ];
+		  yourself
+]
+
+{ #category : 'building' }
+FSPage >> formRowOf: someFields [
+	"Fields side by side, sharing the width; the button sits on the line of the inputs, not of their captions"
+
+	^ ToElement new
+		  layout: (BlLinearLayout horizontal interspace: 12) alignBottomLeft;
+		  constraintsDo: [ :c |
+			  c horizontal matchParent.
+			  c vertical fitContent ];
+		  addChildren: someFields;
 		  yourself
 ]
 
@@ -127,6 +205,37 @@ FSPage >> monthNameOf: aMonth [
 	^ name
 ]
 
+{ #category : 'building' }
+FSPage >> newCurrencySelect [
+
+	| select |
+	select := ToSingleSelectElement new.
+	select
+		filtrable: false;
+		dataViewBuilder: [ :view :currency | view addChild: (ToLabel text: currency printString) ];
+		constraintsDo: [ :c | c horizontal matchParent ].
+	select popupListElement nodeBuilder: [ :node :currency :holder | node addChild: (ToLabel text: currency printString) ].
+	select popupListElement dataAccessor addAll: self currencies.
+	select selecter selectIndex: 1.
+	^ select
+]
+
+{ #category : 'building' }
+FSPage >> newInputWithPlaceholder: aString [
+
+	^ ToTextField new
+		  placeholderText: aString;
+		  constraintsDo: [ :c | c horizontal matchParent ];
+		  yourself
+]
+
+{ #category : 'simulating' }
+FSPage >> press: aButton [
+	"A click, as the mouse makes it; Toplo runs the button's action once the button is in a window"
+
+	aButton dispatchEvent: BlMouseUpEvent primary asClickEvent
+]
+
 { #category : 'colors' }
 FSPage >> projectionColor [
 
@@ -159,6 +268,17 @@ FSPage >> savingColor [
 	^ Color fromHexString: '2E7D9A'
 ]
 
+{ #category : 'texts' }
+FSPage >> say: aString on: aLabel isError: aBoolean [
+	"A message under the form that caused it, in red only for an error"
+
+	aLabel
+		text: aString;
+		colorToken: (aBoolean
+			 ifTrue: [ #'fs-color-loss' ]
+			 ifFalse: [ #'fs-color-text-secondary' ])
+]
+
 { #category : 'building' }
 FSPage >> section: aTitle explained: anExplanationLabel with: anElement [
 	"A titled part of the page, with a grey line saying what it shows"
@@ -179,6 +299,12 @@ FSPage >> section: aTitle explained: anExplanationLabel with: anElement [
 				   yourself).
 			  anElement };
 		  yourself
+]
+
+{ #category : 'building' }
+FSPage >> selectCurrencyNamed: aString in: aSelect [
+
+	aSelect selecter selectIndex: (self currencies findFirst: [ :each | each printString = aString ])
 ]
 
 { #category : 'initialization' }

@@ -2,7 +2,7 @@
 
 The app exists twice while it moves from Spec to Toplo, page by page:
 
-- **The new look** (Toplo): `FSToploApplication open`, or `FSToploApplication demo` on made-up data. A navigation on the left and one page on the right. It has the Summary, Charts, Movements and Exchange pages so far.
+- **The new look** (Toplo): `FSToploApplication open`, or `FSToploApplication demo` on made-up data. A navigation on the left and one page on the right. It has the Summary, Charts, Movements, Exchange and Plan pages so far.
 - **The Spec app**: `FSApplication open` and `FSApplication demo`, with every page, until the last one has moved.
 
 All four are in the World menu, under **FinancesSimulator**: *Open*, *Open the demo (made-up data)*, *Open the new look*, *Open the new look on the demo (made-up data)*.
@@ -75,11 +75,16 @@ Under the table, an amber box lists what to check, with a mark on each invoice i
 
 The Spec app's Exchange page has the same parts as plain tables and a red line per warning.
 
-The pages below are still only in the Spec app.
-
 ## Plan
 
-Two columns. On the left, the contract payments still to come (date, amount, whether they are invoiced and so pay taxes); on the right, the plan values: months of the emergency fund, the apartment goal in dollars, the tax rate of invoiced payments, the tax categories, the adaptation months and the projection dates. The plan values are filled once when the page opens, so a change elsewhere never overwrites what is being typed; **Save plan** checks every value and changes them all at once, or says which one cannot be read. At least one projection date is needed.
+Two cards side by side.
+
+- **Payments still to come**: the contract payments not received yet, by date, with their amount and whether they are invoiced (`Yes, pays taxes`) or not. *Remove selected* removes the chosen one. Below, **Add a payment**: date, currency, amount and *Invoiced, so it pays taxes*; the message under it says the payment was added, or in red which value cannot be read.
+- **Plan**: the values the Summary and the charts use, each under its name with a grey line saying what it means and how to type it: months of the emergency fund, the apartment goal in dollars, the tax rate of invoiced payments, the tax categories, the adaptation months and the projection dates. They are filled once when the page opens, so a change elsewhere never overwrites what is being typed. Beside **Save plan**: *Nothing changes until you save. Every value is checked first; if one cannot be read, none changes.* At least one projection date is needed.
+
+The Spec app's Plan page has the same two columns as plain tables and fields.
+
+The pages below are still only in the Spec app.
 
 ## Loan
 

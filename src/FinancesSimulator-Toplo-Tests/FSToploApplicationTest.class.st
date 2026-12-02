@@ -55,7 +55,7 @@ FSToploApplicationTest >> testOpenAndCloseLeaveNothingBehind [
 		finances := application finances.
 		self assert: (finances accounts collect: [ :each | each name ]) equals: #( 'BISA' ).
 		self waitFor: [ application isOpen ].
-		finances addAccount: (FSAccount named: 'Cash' openingBalance: (FSMoney bob: 0)).
+		application inWindow: [ finances addAccount: (FSAccount named: 'Cash' openingBalance: (FSMoney bob: 0)) ].
 		self assert: self savedAccountNames equals: #( 'BISA' 'Cash' ) ] ensure: [ application close ].
 	self waitFor: [ application isOpen not ].
 	self waitFor: [ finances hasListeners not ].

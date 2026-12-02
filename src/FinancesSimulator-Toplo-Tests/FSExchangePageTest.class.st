@@ -2,28 +2,39 @@ Class {
 	#name : 'FSExchangePageTest',
 	#superclass : 'FSPageTest',
 	#instVars : [
-		'exchange',
-		'space'
+		'exchange'
 	],
 	#category : 'FinancesSimulator-Toplo-Tests',
 	#package : 'FinancesSimulator-Toplo-Tests'
 }
 
+{ #category : 'helpers' }
+FSExchangePageTest >> addInvoiceOfTotal: aString [
+	"Type an invoice of 15 January 2027 for 9,500 euros in the form, and add it"
+
+	self inWindow: [
+		exchange
+			typeDate: '15/01/2027'
+			amount: '9500'
+			officialRate: '13,05'
+			bankRate: '11,51'
+			total: aString
+			discounts: '0'.
+		exchange pressAdd ]
+]
+
+{ #category : 'helpers' }
+FSExchangePageTest >> earnInWindow: aNumber [
+
+	self inWindow: [ self earn: aNumber on: (Date year: 2027 month: 1 day: 15) ]
+]
+
 { #category : 'running' }
 FSExchangePageTest >> setUp [
-	"In a window without a screen: Toplo runs a button's action only once the button is in a window"
 
 	super setUp.
 	exchange := FSExchangePage on: finances.
-	space := BlSpace new
-		         host: BlHeadlessHost default;
-		         extent: 1240 @ 860;
-		         toTheme: FSTheme new;
-		         yourself.
-	space root addChild: exchange.
-	space
-		show;
-		settle
+	self showInWindow: exchange
 ]
 
 { #category : 'running' }
@@ -37,21 +48,15 @@ FSExchangePageTest >> tearDown [
 { #category : 'tests' }
 FSExchangePageTest >> testATotalAboveTheExpectedOneSaysMore [
 
-	finances addMovement: (FSIncome
-		 on: (Date year: 2027 month: 1 day: 15)
-		 account: bisa
-		 amount: (FSMoney bob: 109400)
-		 category: 'Salary').
-	self typeInvoiceOfTotal: '109.400,00'.
-	exchange pressAdd.
+	self earnInWindow: 109400.
+	self addInvoiceOfTotal: '109.400,00'.
 	self assert: (exchange warningTexts first value includesSubstring: '(55.00 BOB more)')
 ]
 
 { #category : 'tests' }
 FSExchangePageTest >> testAddAnInvoice [
 
-	self typeInvoiceOfTotal: '109.345,00'.
-	exchange pressAdd.
+	self addInvoiceOfTotal: '109.345,00'.
 	self assert: finances conversions size equals: 2.
 	self assert: exchange rows first date equals: (Date year: 2027 month: 1 day: 15).
 	self assert: exchange cardValues equals: #( '32,669 BOB' '11.508 BOB per EUR' '2' ).
@@ -62,8 +67,7 @@ FSExchangePageTest >> testAddAnInvoice [
 { #category : 'tests' }
 FSExchangePageTest >> testAddingSaysWhatWasAdded [
 
-	self typeInvoiceOfTotal: '109.345,00'.
-	exchange pressAdd.
+	self addInvoiceOfTotal: '109.345,00'.
 	self assert: exchange messageText equals: 'Invoice of 15 Jan 2027 added.'.
 	self deny: exchange messageIsAnError
 ]
@@ -71,16 +75,14 @@ FSExchangePageTest >> testAddingSaysWhatWasAdded [
 { #category : 'tests' }
 FSExchangePageTest >> testFormIsClearedAfterAdding [
 
-	self typeInvoiceOfTotal: '109.345,00'.
-	exchange pressAdd.
+	self addInvoiceOfTotal: '109.345,00'.
 	self assert: exchange formTexts equals: #( '' '' '' '' '' '0' )
 ]
 
 { #category : 'tests' }
 FSExchangePageTest >> testInvalidInputShowsWhy [
 
-	self typeInvoiceOfTotal: 'abc'.
-	exchange pressAdd.
+	self addInvoiceOfTotal: 'abc'.
 	self assert: exchange messageText equals: '"abc" is not a number'.
 	self assert: exchange messageIsAnError.
 	self assert: finances conversions size equals: 1
@@ -89,22 +91,16 @@ FSExchangePageTest >> testInvalidInputShowsWhy [
 { #category : 'tests' }
 FSExchangePageTest >> testInvoiceInDollars [
 
-	exchange selectCurrencyNamed: 'USD'.
-	self typeInvoiceOfTotal: '109.345,00'.
-	exchange pressAdd.
+	self inWindow: [ exchange selectCurrencyNamed: 'USD' ].
+	self addInvoiceOfTotal: '109.345,00'.
 	self assert: (exchange cellsOf: exchange rows first) second equals: '9,500.00 USD'
 ]
 
 { #category : 'tests' }
 FSExchangePageTest >> testInvoiceThatDoesNotAddUpIsReported [
 
-	finances addMovement: (FSIncome
-		 on: (Date year: 2027 month: 1 day: 15)
-		 account: bisa
-		 amount: (FSMoney bob: 100000)
-		 category: 'Salary').
-	self typeInvoiceOfTotal: '100.000,00'.
-	exchange pressAdd.
+	self earnInWindow: 100000.
+	self addInvoiceOfTotal: '100.000,00'.
 	self assert: exchange warningsTitleText equals: 'Check 1 invoice'.
 	self assert: exchange warningTexts equals: { ('15 Jan 2027 · The numbers don''t add up'
 		 ->
@@ -114,8 +110,7 @@ FSExchangePageTest >> testInvoiceThatDoesNotAddUpIsReported [
 { #category : 'tests' }
 FSExchangePageTest >> testInvoiceWithoutIncomeIsReported [
 
-	self typeInvoiceOfTotal: '109.345,00'.
-	exchange pressAdd.
+	self addInvoiceOfTotal: '109.345,00'.
 	self assert: exchange showsWarnings.
 	self assert: exchange warningsTitleText equals: 'Check 1 invoice'.
 	self assert: exchange warningTexts equals: { ('15 Jan 2027 · No income in Money Manager'
@@ -134,8 +129,7 @@ FSExchangePageTest >> testNoWarningWhenTheInvoiceMatchesAnIncome [
 { #category : 'tests' }
 FSExchangePageTest >> testOneInvoiceCanHaveTwoWarnings [
 
-	self typeInvoiceOfTotal: '100.000,00'.
-	exchange pressAdd.
+	self addInvoiceOfTotal: '100.000,00'.
 	self assert: exchange warningsTitleText equals: 'Check 1 invoice'.
 	self
 		assert: (exchange warningTexts collect: [ :each | each key ])
@@ -146,11 +140,9 @@ FSExchangePageTest >> testOneInvoiceCanHaveTwoWarnings [
 FSExchangePageTest >> testRemoveTheSelectedInvoice [
 
 	self deny: exchange canRemove.
-	exchange selectInvoiceAt: 1.
-	space settle.
+	self inWindow: [ exchange selectInvoiceAt: 1 ].
 	self assert: exchange canRemove.
-	exchange pressRemove.
-	space settle.
+	self inWindow: [ exchange pressRemove ].
 	self assert: finances conversions isEmpty.
 	self assert: exchange rows isEmpty.
 	self assert: exchange listedRowCount equals: 0.
@@ -162,8 +154,7 @@ FSExchangePageTest >> testRemoveTheSelectedInvoice [
 { #category : 'tests' }
 FSExchangePageTest >> testRowsWithAWarningAreMarked [
 
-	self typeInvoiceOfTotal: '109.345,00'.
-	exchange pressAdd.
+	self addInvoiceOfTotal: '109.345,00'.
 	self assert: exchange warningsTitleText equals: 'Check 1 invoice'.
 	self assert: (exchange rowHasWarning: exchange rows first).
 	self deny: (exchange rowHasWarning: exchange rows last)
@@ -202,10 +193,8 @@ FSExchangePageTest >> testStopsListeningWhenAsked [
 { #category : 'tests' }
 FSExchangePageTest >> testTheNextAddReplacesTheError [
 
-	self typeInvoiceOfTotal: 'abc'.
-	exchange pressAdd.
-	self typeInvoiceOfTotal: '109.345,00'.
-	exchange pressAdd.
+	self addInvoiceOfTotal: 'abc'.
+	self addInvoiceOfTotal: '109.345,00'.
 	self assert: exchange messageText equals: 'Invoice of 15 Jan 2027 added.'.
 	self deny: exchange messageIsAnError
 ]
@@ -214,8 +203,7 @@ FSExchangePageTest >> testTheNextAddReplacesTheError [
 FSExchangePageTest >> testTheShareKeptIsABarBesideItsPercentage [
 	"The invoice that kept the most fills its bar; the others, a share of it"
 
-	self typeInvoiceOfTotal: '109.345,00'.
-	exchange pressAdd.
+	self addInvoiceOfTotal: '109.345,00'.
 	self assert: (exchange shareFractionOf: exchange rows first) equals: 1.
 	self
 		assert: (exchange shareFractionOf: exchange rows last)
@@ -236,23 +224,8 @@ FSExchangePageTest >> testTotals [
 { #category : 'tests' }
 FSExchangePageTest >> testTwoWarningsAreCounted [
 
-	self typeInvoiceOfTotal: '109.345,00'.
-	exchange pressAdd.
-	self typeInvoiceOfTotal: '109.345,00'.
-	exchange pressAdd.
+	self addInvoiceOfTotal: '109.345,00'.
+	self addInvoiceOfTotal: '109.345,00'.
 	self assert: exchange warningsTitleText equals: 'Check 2 invoices'.
 	self assert: exchange warningTexts size equals: 2
-]
-
-{ #category : 'helpers' }
-FSExchangePageTest >> typeInvoiceOfTotal: aString [
-	"Fill the form with an invoice of 15 January 2027 for 9,500 euros"
-
-	exchange
-		typeDate: '15/01/2027'
-		amount: '9500'
-		officialRate: '13,05'
-		bankRate: '11,51'
-		total: aString
-		discounts: '0'
 ]
