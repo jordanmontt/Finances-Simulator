@@ -20,3 +20,9 @@ FSIncome >> signedAmount [
 
 	^ amount
 ]
+
+{ #category : 'accessing' }
+FSIncome >> typeName [
+
+	^ 'Income'
+]

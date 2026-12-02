@@ -49,6 +49,12 @@ FSTransfer >> amountOut [
 	^ amountOut
 ]
 
+{ #category : 'exporting' }
+FSTransfer >> csvFieldsWith: anExporter [
+
+	^ anExporter transferFieldsOf: self
+]
+
 { #category : 'balances' }
 FSTransfer >> effectOn: anAccount [
 
@@ -90,4 +96,10 @@ FSTransfer >> setDate: aDate from: anAccount to: anotherAccount amountOut: aMone
 FSTransfer >> toAccount [
 
 	^ toAccount
+]
+
+{ #category : 'accessing' }
+FSTransfer >> typeName [
+
+	^ 'Transfer'
 ]

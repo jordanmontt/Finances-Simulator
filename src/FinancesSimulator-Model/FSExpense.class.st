@@ -20,3 +20,9 @@ FSExpense >> signedAmount [
 
 	^ amount negated
 ]
+
+{ #category : 'accessing' }
+FSExpense >> typeName [
+
+	^ 'Expense'
+]

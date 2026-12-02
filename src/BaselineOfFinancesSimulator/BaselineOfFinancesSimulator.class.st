@@ -15,9 +15,10 @@ BaselineOfFinancesSimulator >> baseline: spec [
 	spec for: #common do: [
 		spec
 			package: 'FinancesSimulator-Model';
-			package: 'FinancesSimulator-Model-Tests' with: [ spec requires: #( 'FinancesSimulator-Model' ) ].
+			package: 'FinancesSimulator-Model-Tests' with: [ spec requires: #( 'FinancesSimulator-Model' ) ];
+			package: 'FinancesSimulator-Model-AcceptanceTests' with: [ spec requires: #( 'FinancesSimulator-Model-Tests' ) ].
 		spec
 			group: 'Core' with: #( 'FinancesSimulator-Model' );
-			group: 'Tests' with: #( 'FinancesSimulator-Model-Tests' );
+			group: 'Tests' with: #( 'FinancesSimulator-Model-Tests' 'FinancesSimulator-Model-AcceptanceTests' );
 			group: 'default' with: #( 'Core' 'Tests' ) ]
 ]

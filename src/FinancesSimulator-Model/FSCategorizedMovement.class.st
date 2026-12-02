@@ -43,6 +43,12 @@ FSCategorizedMovement >> category [
 	^ category
 ]
 
+{ #category : 'exporting' }
+FSCategorizedMovement >> csvFieldsWith: anExporter [
+
+	^ anExporter categorizedFieldsOf: self
+]
+
 { #category : 'balances' }
 FSCategorizedMovement >> effectOn: anAccount [
 
@@ -83,4 +89,10 @@ FSCategorizedMovement >> subcategory [
 FSCategorizedMovement >> subcategory: aString [
 
 	subcategory := aString
+]
+
+{ #category : 'accessing' }
+FSCategorizedMovement >> typeName [
+
+	^ self subclassResponsibility
 ]

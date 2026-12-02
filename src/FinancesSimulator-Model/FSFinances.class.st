@@ -23,6 +23,13 @@ Class {
 	#tag : 'Core'
 }
 
+{ #category : 'ston persistence' }
+FSFinances class >> stonAllInstVarNames [
+	"The clock and the subscriptions belong to this session, not to the saved data"
+
+	^ super stonAllInstVarNames copyWithoutAll: #( #clock #announcer )
+]
+
 { #category : 'instance creation' }
 FSFinances class >> withClock: aClock [
 

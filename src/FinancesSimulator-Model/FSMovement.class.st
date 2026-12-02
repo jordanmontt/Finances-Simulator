@@ -13,6 +13,12 @@ Class {
 	#tag : 'Movements'
 }
 
+{ #category : 'exporting' }
+FSMovement >> csvFieldsWith: anExporter [
+
+	^ self subclassResponsibility
+]
+
 { #category : 'accessing' }
 FSMovement >> date [
 
