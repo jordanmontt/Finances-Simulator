@@ -9,7 +9,8 @@ Code, tests, docs, commit messages and the app's UI texts are in English. The us
 ## Architecture
 
 - `FinancesSimulator-Model` never knows the UI. It announces `FSFinancesChanged` after every change; the UI and the store subscribe.
-- `FinancesSimulator-UI` uses only the Spec API, on the Morphic backend for now. No Morphic classes or calls: moving to the Bloc/Toplo backend should be a backend switch. Bloc is used through `SpBlocPresenter` in two places, the places to revisit then: the charts (Bloc Plotter, `FSChartsPresenter`) and the goal bars (`FSGoalPresenter`). The look (`FSApplication>>#styleSheetData`) is a stylesheet of the Morphic backend; another backend needs its own. See [docs/UI.md](docs/UI.md#look).
+- The app is moving from Spec to Toplo, page by page. `FinancesSimulator-Toplo` is the new app (`FSToploApplication`): Toplo widgets and Bloc elements, no Spec and no Morphic. Its pages are `FSPage` subclasses listed in `FSMainElement class>>#pageClasses`. Its look is a Toplo theme, `FSTheme` (the app's colours as tokens), read by the skins of the app's elements (`FSLabelSkin`, `FSCardSkin`, ...): set colours through tokens and skins, not on the elements. Charts are Bloc Plotter in `FSBarChartElement`.
+- `FinancesSimulator-UI` is the Spec app (Morphic backend), kept until every page has moved; then it goes. Do not add features to it. Spec-Toplo was not used: it has no release for Bloc 3.1. See [docs/UI.md](docs/UI.md#look).
 - Private data never goes into this repository. It lives in `~/Documents/FinancesSimulator-data/` (configurable): `data.ston`, `import/`, `export/`.
 - Classes use the `FS` prefix.
 
@@ -17,7 +18,7 @@ Code, tests, docs, commit messages and the app's UI texts are in English. The us
 
 - Test first (TDD), always.
 - The model has unit tests (`FinancesSimulator-Model-Tests`) and acceptance tests (`FinancesSimulator-Model-AcceptanceTests`): full stories through the public API of `FSFinances`, with a fixed "today" (`FSFixedClock`).
-- The UI has tests (`FinancesSimulator-UI-Tests`) that drive presenters without opening windows and check the data given to charts, not pixels, plus one test that opens and closes the app and checks no process is left. No UI acceptance tests.
+- The UI has tests (`FinancesSimulator-UI-Tests` for Spec, `FinancesSimulator-Toplo-Tests` for Toplo) that drive pages without opening windows and check the data given to charts, not pixels, plus one test per app that opens and closes it and checks no process is left. Toplo tests that need a window or a real click use Bloc's headless host. No UI acceptance tests.
 - Tests use no network, no real data and no global state.
 
 ## Workflow (this project only)

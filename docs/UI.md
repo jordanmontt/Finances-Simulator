@@ -1,43 +1,54 @@
 # The app's pages
 
-Open the app with `FSApplication open`. It loads `~/Documents/FinancesSimulator-data/data.ston` (an empty file of finances the first time), saves after every change while the window is open, and stops saving when it closes. Another data folder is opened with `(FSApplication onFolder: aFileReference) run`.
+The app exists twice while it moves from Spec to Toplo, page by page:
 
-Both can be opened at any time from the World menu, **FinancesSimulator**: *Open* and *Open the demo (made-up data)*.
+- **The new look** (Toplo): `FSToploApplication open`, or `FSToploApplication demo` on made-up data. A navigation on the left and one page on the right. It has the Summary and Charts pages so far.
+- **The Spec app**: `FSApplication open` and `FSApplication demo`, with every page, until the last one has moved.
 
-`FSApplication demo` opens the app on made-up data, without reading or saving anything (`FSDemoApplication`). The data is made by a script, `FSDemoData`, each time the demo opens: day after day from six months ago up to today included, the spending of someone living in Cochabamba (rent, bills, food with the shop in its note, coffee, transport, leisure on Saturdays, now and then health), three contract payments with their bank invoices and taxes, a dollar rate and the payments still to come. Its amounts come from a random generator with a fixed seed. The window title says it is a demo, Settings says nothing is saved and does not export, and the data is forgotten when the window closes: the next demo starts afresh.
+All four are in the World menu, under **FinancesSimulator**: *Open*, *Open the demo (made-up data)*, *Open the new look*, *Open the new look on the demo (made-up data)*.
 
-The window has one tab per page. Every page redraws itself after each change of the finances.
+Both load `~/Documents/FinancesSimulator-data/data.ston` (an empty file of finances the first time), save after every change while the window is open, and stop saving when it closes. Another data folder is opened with `(FSToploApplication onFolder: aFileReference) run` (or `FSApplication`). Do not open both on the same folder at once: each holds its own copy of the finances.
+
+The demo opens the app on made-up data, without reading or saving anything (`FSToploDemoApplication`, `FSDemoApplication`). The data is made by a script, `FSDemoData`, each time the demo opens: day after day from six months ago up to today included, the spending of someone living in Cochabamba (rent, bills, food with the shop in its note, coffee, transport, leisure on Saturdays, now and then health), three contract payments with their bank invoices and taxes, a dollar rate and the payments still to come. Its amounts come from a random generator with a fixed seed. The window title says it is a demo, and the data is forgotten when the window closes: the next demo starts afresh.
+
+Every page redraws itself after each change of the finances.
 
 ## Look
 
-The pages share one look, set in `FSApplication>>#styleSheetData` (a Spec stylesheet for the Morphic backend) and a few helpers of `FSPresenter`:
+**The new look** is a Toplo theme, `FSTheme`: Toplo's raw theme plus the app's colours as tokens (`fs-color-card`, `fs-color-navigation`, `fs-color-gain`, `fs-color-loss`, `fs-color-goal`, `fs-color-goal-reached`). The app's elements have skins that read them:
 
-- **Cards** (`FSCardPresenter`): a small caption, a large value and a grey detail line, on a lighter background. Used for the key numbers of Summary and Exchange.
+- **Cards** (`FSCardElement`, `FSCardSkin`): a small grey caption, a large bold number and a grey detail line, on a light card with rounded corners. Charts and tables sit on the same cards.
+- **Text** (`FSLabel`): captions, key numbers, headings, details and plain text, each with its size, weight and colour token. Money saved is green with a plus, money lost red.
+- **Goals** (`FSGoalElement`): the goal and how far it is, a bar (`FSProgressBar`) that fills in green once the goal is reached, what is saved and missing, and when it will be reached.
 - **Sections**: a bold heading and a grey line saying what the part shows.
-- **Tables**: compact columns of fixed width, amounts right-aligned, dates like `2 Dec 2026`. Their columns cannot be sorted: the page gives the order (newest first), and sorting the text would put 10 Jan before 2 Jan. An empty last column takes the width left.
-- **Errors** in red, under the form that caused them.
+- **Tables**: one line per row, amounts right-aligned under a right-aligned header.
+- **Charts** (`FSBarChartElement`, Bloc Plotter): bars with a tooltip under the mouse, like `Dec 2026 · 4,400 BOB`.
+
+**The Spec app** keeps its look in `FSApplication>>#styleSheetData` (a Spec stylesheet for the Morphic backend) and a few helpers of `FSPresenter`: cards, sections, compact tables with dates like `2 Dec 2026`, and messages under the form that caused them, in red only for an error.
 
 ## Summary
 
-- Four cards: the net worth (and in dollars), what was saved this month (income and spending), the average monthly spending (and the months it averages), and what the bank kept (and this year).
+- Four cards: the net worth (and about how much in dollars), what was saved this month (income and spending), the average monthly spending (and the months it averages), and what the bank kept (and what share of the euros' official value that is).
 - The emergency fund and the apartment goal: a bar filled as far as each goal, its percentage (100 % only once it is done), what is saved of the goal and what is missing, and, for the apartment, how long it takes at the expected monthly pace. A full bar turns green.
-- **What you will have**: one card per projection date still to come, with the net worth then and what makes it up (+ payments, − taxes, − spending). Without a date to come, a line says to add one in Plan.
-- **Most expensive months**: the months by living expenses, taxes left out.
+- **Your net worth, past and projected**: a bar per month (its end, or today for this month), then a lighter bar per projection date still to come. Hovering a projection tells its parts: `31 Oct 2027, projected · 312,400 BOB · +280,000 payments · -70,000 taxes · -45,000 spending`.
+- **Most expensive months**: the six months that cost the most, living expenses only (taxes left out), as a table beside their bars.
 
 A number that needs an exchange rate not entered yet shows a dash, and its detail says which rate to add.
 
 ## Charts
 
-Four charts, in bolivianos, drawn with Bloc Plotter:
+Four charts, in bolivianos, drawn with Bloc Plotter and filling the page:
 
 - living expenses per month;
 - savings per month, a loss in red;
-- the net worth at the end of each month (today for this month), then the projections still to come, lighter;
+- the net worth at the end of each month (today for this month), then the projections still to come, lighter; it takes two thirds of its row;
 - the living expenses by category, the largest on top.
 
-Hovering a bar shows a tooltip with its month (or category) and amount, like `Dec 2026 · 4,400.00 BOB`, `Oct 2027, projected · …` or `Food · 5,100.00 BOB · 44 % of living expenses`.
+Hovering a bar shows a tooltip with its month (or category) and amount, like `Dec 2026 · 4,400 BOB` or `Food · 5,100 BOB · 44 % of living expenses`.
 
 When an exchange rate is missing, the net worth chart stays empty and its title says which rate to add.
+
+The pages below are still only in the Spec app.
 
 ## Movements
 
