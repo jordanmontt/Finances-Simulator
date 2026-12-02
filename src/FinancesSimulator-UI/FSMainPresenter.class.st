@@ -41,7 +41,7 @@ FSMainPresenter >> initializePresenters [
 FSMainPresenter >> initializeWindow: aWindowPresenter [
 
 	aWindowPresenter
-		title: 'FinancesSimulator';
+		title: self application windowTitle;
 		initialExtent: 1250 @ 760;
 		whenClosedDo: [ self stopListening ]
 ]

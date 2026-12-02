@@ -49,6 +49,22 @@ FSApplicationTest >> testDefaultFolderIsInDocuments [
 ]
 
 { #category : 'tests' }
+FSApplicationTest >> testDemoKeepsItsDataInMemory [
+
+	| demo |
+	demo := FSApplication demoApplication.
+	self assert: demo dataFolder fileSystem isMemoryFileSystem.
+	self deny: (FSStore inFolder: demo dataFolder) load movements isEmpty
+]
+
+{ #category : 'tests' }
+FSApplicationTest >> testDemoSaysItIsADemo [
+
+	self assert: application windowTitle equals: 'FinancesSimulator'.
+	self assert: FSApplication demoApplication windowTitle equals: 'FinancesSimulator (demo, made-up data)'
+]
+
+{ #category : 'tests' }
 FSApplicationTest >> testExportsGoToTheDataFolder [
 
 	self assert: application dataFolder equals: folder.

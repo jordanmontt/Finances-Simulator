@@ -8,7 +8,8 @@ Class {
 	#superclass : 'SpApplication',
 	#instVars : [
 		'finances',
-		'store'
+		'store',
+		'windowTitle'
 	],
 	#category : 'FinancesSimulator-UI-Application',
 	#package : 'FinancesSimulator-UI',
@@ -22,6 +23,26 @@ FSApplication class >> defaultFolder [
 	^ FileLocator documents / 'FinancesSimulator-data'
 ]
 
+{ #category : 'opening' }
+FSApplication class >> demo [
+
+	^ self demoApplication run
+]
+
+{ #category : 'instance creation' }
+FSApplication class >> demoApplication [
+	"An application on made-up data kept in memory: nothing is read from or written to the user's data folder"
+
+	| folder finances |
+	folder := FileSystem memory root / 'demo'.
+	finances := FSFinances new.
+	FSDemoData fill: finances.
+	(FSStore inFolder: folder) save: finances.
+	^ (self onFolder: folder)
+		  beDemo;
+		  yourself
+]
+
 { #category : 'instance creation' }
 FSApplication class >> onFolder: aFileReference [
 
@@ -32,6 +53,12 @@ FSApplication class >> onFolder: aFileReference [
 FSApplication class >> open [
 
 	^ (self onFolder: self defaultFolder) run
+]
+
+{ #category : 'initialization' }
+FSApplication >> beDemo [
+
+	windowTitle := 'FinancesSimulator (demo, made-up data)'
 ]
 
 { #category : 'accessing' }
@@ -55,7 +82,8 @@ FSApplication >> finances [
 { #category : 'initialization' }
 FSApplication >> setStore: aStore [
 
-	store := aStore
+	store := aStore.
+	windowTitle := 'FinancesSimulator'
 ]
 
 { #category : 'running' }
@@ -73,4 +101,10 @@ FSApplication >> windowClosed: aWindowPresenter [
 
 	super windowClosed: aWindowPresenter.
 	self windows ifEmpty: [ store stopFollowing: finances ]
+]
+
+{ #category : 'accessing' }
+FSApplication >> windowTitle [
+
+	^ windowTitle
 ]

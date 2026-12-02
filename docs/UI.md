@@ -2,6 +2,8 @@
 
 Open the app with `FSApplication open`. It loads `~/Documents/FinancesSimulator-data/data.ston` (an empty file of finances the first time), saves after every change while the window is open, and stops saving when it closes. Another data folder is opened with `(FSApplication onFolder: aFileReference) run`.
 
+`FSApplication demo` opens the app on made-up data kept in memory (`FSDemoData`): six months of movements up to today, three bank invoices, an exchange rate and the payments still to come. Its title says it is a demo; nothing is read from or written to the data folder, and the data is lost when the window closes.
+
 The window has one tab per page. Every page redraws itself after each change of the finances.
 
 ## Summary
