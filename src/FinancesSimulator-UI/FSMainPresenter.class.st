@@ -30,6 +30,7 @@ FSMainPresenter >> initializePresenters [
 		         ('Movements' -> FSMovementsPresenter).
 		         ('Exchange' -> FSExchangePresenter).
 		         ('Plan' -> FSPlanPresenter).
+		         ('Loan' -> FSLoanPresenter).
 		         ('Settings' -> FSSettingsPresenter) } collect: [ :each | each key -> (self instantiate: each value on: finances) ].
 	notebook := self newNotebook.
 	pages do: [ :each | notebook addPageTitle: each key provider: [ each value ] ]
@@ -40,7 +41,7 @@ FSMainPresenter >> initializeWindow: aWindowPresenter [
 
 	aWindowPresenter
 		title: 'FinancesSimulator';
-		initialExtent: 1100 @ 750;
+		initialExtent: 1250 @ 760;
 		whenClosedDo: [ self stopListening ]
 ]
 

@@ -1,6 +1,20 @@
 # Bolivian home loans and deposits
 
-Facts for the loan simulator, which is not built yet. They were researched on **2 December 2026** from the sources linked below. The app must show each rate with its source and date, because they change: check them again before relying on them.
+## The simulator's design (decided on 2 December 2026)
+
+- **Two kinds of loan, side by side:** social housing (VIS), at its band's rate cap, fixed for the whole term; and commercial, at each bank's first rate for 12 months, then TRE + the bank's spread. Terms of 5, 10, 15 and 20 years.
+- **Three TRE paths** for the commercial loans: it stays at 3.83 %; it rises 0.5 points a year (as in 2026); it rises 1 point a year. Assumption, not verified: the variable rate changes once a year, with the TRE of that year.
+- **Fixed payment (French system).** When the rate changes, the payment is recomputed for the balance and the months left. Interest and payments are rounded to the cent every month; the last payment pays off what is left.
+- **Insurance is in the payment:** desgravamen on the balance still owed, property insurance on the appraised value.
+- **Warnings:** a payment above the VIS income limit for the band, a term longer than the bank gives today, and a home too expensive to be social housing.
+- **Every rate shows its source and the date it was checked.**
+- **Offers included** (`FSLoanMarket december2026`): those with a known term and desgravamen.
+  - Social housing: BISA, BCP and Banco Unión.
+  - Commercial: BISA, BCP, Banco Ganadero and Banco Unión.
+  - Left out until their desgravamen (and FIE's exact rate) is found: Banco Económico, Mercantil and FIE.
+  - Property insurance: 0.235 % a year, the middle of the 0.23–0.24 % found.
+
+Facts for the loan simulator follow. They were researched on **2 December 2026** from the sources linked below. The app must show each rate with its source and date, because they change: check them again before relying on them.
 
 **Low confidence** marks a figure that no official tariff states.
 

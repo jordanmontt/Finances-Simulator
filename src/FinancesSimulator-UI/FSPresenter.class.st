@@ -67,6 +67,20 @@ FSPresenter >> refresh [
 ]
 
 { #category : 'private' }
+FSPresenter >> row: aTitle with: anInput [
+
+	^ SpBoxLayout newLeftToRight
+		  spacing: 8;
+		  vAlignCenter;
+		  add: (self newLabel
+			   label: aTitle;
+			   yourself)
+		  width: 240;
+		  add: anInput;
+		  yourself
+]
+
+{ #category : 'private' }
 FSPresenter >> section: aTitle with: aPresenter [
 	"A titled part of the page that grows with it, such as a table"
 

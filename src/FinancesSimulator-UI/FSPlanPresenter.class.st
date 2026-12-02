@@ -219,20 +219,6 @@ FSPlanPresenter >> removeSelectedPayment [
 	finances removePlannedPayment: paymentsTable selectedItem
 ]
 
-{ #category : 'layout' }
-FSPlanPresenter >> row: aTitle with: anInput [
-
-	^ SpBoxLayout newLeftToRight
-		  spacing: 8;
-		  vAlignCenter;
-		  add: (self newLabel
-			   label: aTitle;
-			   yourself)
-		  width: 240;
-		  add: anInput;
-		  yourself
-]
-
 { #category : 'actions' }
 FSPlanPresenter >> savePlan [
 	"Check every plan value, then change the settings in one go; or say which value cannot be read"

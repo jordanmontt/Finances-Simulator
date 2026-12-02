@@ -22,7 +22,7 @@ FSMainPresenterTest >> setUp [
 { #category : 'tests' }
 FSMainPresenterTest >> testOnePagePerTopic [
 
-	self assert: main pageTitles equals: #( 'Summary' 'Movements' 'Exchange' 'Plan' 'Settings' )
+	self assert: main pageTitles equals: #( 'Summary' 'Movements' 'Exchange' 'Plan' 'Loan' 'Settings' )
 ]
 
 { #category : 'tests' }

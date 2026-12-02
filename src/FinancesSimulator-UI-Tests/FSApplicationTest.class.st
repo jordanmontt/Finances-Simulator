@@ -14,9 +14,9 @@ Class {
 }
 
 { #category : 'helpers' }
-FSApplicationTest >> runningProcessCount [
+FSApplicationTest >> runningProcesses [
 
-	^ (Process allSubInstances reject: [ :each | each isTerminated ]) size
+	^ (Process allSubInstances reject: [ :each | each isTerminated ]) asIdentitySet
 ]
 
 { #category : 'helpers' }
@@ -57,10 +57,11 @@ FSApplicationTest >> testExportsGoToTheDataFolder [
 
 { #category : 'tests' }
 FSApplicationTest >> testOpenAndCloseLeaveNothingBehind [
+	"Other processes of the image may end meanwhile; none may be left that was not running before"
 
 	| processes finances |
 	self saveFinancesWithAnAccount.
-	processes := self runningProcessCount.
+	processes := self runningProcesses.
 	[
 		application run.
 		finances := application finances.
@@ -71,5 +72,5 @@ FSApplicationTest >> testOpenAndCloseLeaveNothingBehind [
 	self deny: finances hasListeners.
 	finances addAccount: (FSAccount named: 'Card' openingBalance: (FSMoney bob: 0)).
 	self assert: self savedAccountNames equals: #( 'BISA' 'Cash' ).
-	self assert: self runningProcessCount equals: processes
+	self assert: (self runningProcesses allSatisfy: [ :each | processes includes: each ])
 ]

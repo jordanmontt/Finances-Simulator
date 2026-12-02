@@ -22,8 +22,20 @@
 - **Projection** on a date = today's net worth + the planned payments until that date, valued at the effective rate (what the bank actually paid per euro so far) − 25 % taxes on the invoiced ones − the expected spend (what is left of the average this month, plus the average for every later month). The default dates are 31 December 2026 and 31 October 2027, the last month of the contract.
 - **Bank cut** of a conversion = foreign amount × official rate − total paid. It is added up per year and in total. It is shown for analysis only; the projection already uses what the bank really pays.
 
+## Loans
+
+The loan simulator does not use `FSFinances`: it takes a price, a down payment, a monthly income and an `FSLoanMarket`, the values researched on one date (`FSLoanMarket december2026`, the same as [LOANS.md](LOANS.md)). Every value comes with an `FSSource`: its URL and the date it was checked. When the research is done again, add a new market method rather than changing the old one.
+
+- **What is borrowed** = (price − down payment) × the official dollar rate, in bolivianos. The home's value in UFV = price × the dollar rate / the UFV.
+- **Social housing** (DS 1842): an apartment worth at most 400,000 UFV. Its rate is the cap of its band (5.5 %, 6.0 % or 6.5 %), fixed for the whole term. The income must be at least 2.50, 2.85 or 3.33 times the highest payment, by band (2.22, 2.50 or 2.85 with a year of proven rent); otherwise the scenario warns.
+- **Commercial:** the bank's first rate for 12 months, then the TRE of that year + the bank's spread. Three TRE paths from 3.83 %: it stays, it rises 0.5 points a year, it rises 1 point a year. Assumption, not verified: the rate changes once a year.
+- **Payment** (French system): payment = balance × r / (1 − (1 + r)^−n), with r = annual rate / 12 and n the months left. It is recomputed whenever the rate changes. Every month, interest = balance × r; interest, payment and insurance are rounded to the cent; the last payment pays off the balance.
+- **Insurance**, added to the payment: desgravamen (each bank's yearly rate / 12) on the balance owed at the start of the month, and property insurance (0.235 % a year / 12) on the price in bolivianos, taken as the appraised value.
+- **Warnings:** a term longer than the bank gives today; for social housing, too little income for the payment. A home above 400,000 UFV gets only commercial scenarios.
+
+The payments of the tests and acceptance tests were checked against an independent reference in Python with exact fractions.
+
 ## Not built yet
 
 - The Money Manager importer: waits for an export file.
-- The loan simulator: its design questions are still open. The Bolivian rules and bank rates it will use are in [LOANS.md](LOANS.md), with their sources and dates.
 - The charts tab: waits for approval to load Bloc and Bloc Plotter.

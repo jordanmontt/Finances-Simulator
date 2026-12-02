@@ -25,6 +25,12 @@ Two warnings:
 
 The contract payments still to come (date, amount, whether they are invoiced and so pay taxes), and the plan values: months of the emergency fund, the apartment goal in dollars, the tax rate of invoiced payments, the tax categories, the adaptation months and the projection dates. The plan values are filled once when the page opens, so a change elsewhere never overwrites what is being typed; **Save plan** checks every value and changes them all at once, or says which one cannot be read. At least one projection date is needed.
 
+## Loan
+
+How the home could be paid with a Bolivian home loan. The price and the down payment (in dollars) start from the apartment goal and what is saved for it; the monthly income (in bolivianos) must be typed. For the chosen term (5, 10, 15 or 20 years), the table has one row per social housing offer, when the home is cheap enough, and one per commercial offer and TRE path: the rate, the first and the highest monthly payment (insurance included), the total interest and the warnings.
+
+Above the table: what is borrowed, what the home is worth in bolivianos and UFV, and whether it can be social housing. Below it: the source and date of every number. The rules are in [MODEL.md](MODEL.md#loans) and the researched values in [LOANS.md](LOANS.md).
+
 ## Settings
 
 The accounts with their opening balance and today's balance, and the exchange rates entered by hand (BOB for one unit of USD or EUR, more than zero). An account that a movement uses cannot be removed. The official rates printed on the invoices are used too; they are on the Exchange page.
@@ -39,4 +45,3 @@ Dates are `2026-11-30` or `30/11/2026`; months `2026-10` or `10/2026`; lists are
 
 - The Charts tab (Bloc Plotter): waits for approval to load Bloc and Bloc Plotter.
 - The Money Manager import: waits for an export file.
-- The loan simulator: its design questions are still open.
