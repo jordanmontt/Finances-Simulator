@@ -45,8 +45,8 @@ FSThemeTest >> testSecondaryTextIsOpaque [
 
 { #category : 'tests' }
 FSThemeTest >> testSecondaryTextIsReadableOnTheBackgrounds [
-	"WCAG AA asks 4.5:1 for normal text; captions and details are small, so ask more"
+	"WCAG AA asks 4.5:1 for normal text and AAA 7:1; captions and details are small, so ask more"
 
 	#( #'fs-color-card' #'fs-color-navigation' #'background-color' ) do: [ :background |
-		self assert: (self contrastOf: (self colorOfToken: #'fs-color-text-secondary') on: (self colorOfToken: background)) >= 6 ]
+		self assert: (self contrastOf: (self colorOfToken: #'fs-color-text-secondary') on: (self colorOfToken: background)) >= 8.5 ]
 ]
