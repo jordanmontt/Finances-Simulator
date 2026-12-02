@@ -8,8 +8,7 @@ Class {
 	#superclass : 'SpApplication',
 	#instVars : [
 		'finances',
-		'store',
-		'windowTitle'
+		'store'
 	],
 	#category : 'FinancesSimulator-UI-Application',
 	#package : 'FinancesSimulator-UI',
@@ -25,22 +24,9 @@ FSApplication class >> defaultFolder [
 
 { #category : 'opening' }
 FSApplication class >> demo [
+	"Try the app on made-up data; nothing is read or saved"
 
-	^ self demoApplication run
-]
-
-{ #category : 'instance creation' }
-FSApplication class >> demoApplication [
-	"An application on made-up data kept in memory: nothing is read from or written to the user's data folder"
-
-	| folder finances |
-	folder := FileSystem memory root / 'demo'.
-	finances := FSFinances new.
-	FSDemoData fill: finances.
-	(FSStore inFolder: folder) save: finances.
-	^ (self onFolder: folder)
-		  beDemo;
-		  yourself
+	^ FSDemoApplication new run
 ]
 
 { #category : 'instance creation' }
@@ -55,10 +41,24 @@ FSApplication class >> open [
 	^ (self onFolder: self defaultFolder) run
 ]
 
-{ #category : 'initialization' }
-FSApplication >> beDemo [
+{ #category : 'world menu' }
+FSApplication class >> worldMenuOn: aBuilder [
 
-	windowTitle := 'FinancesSimulator (demo, made-up data)'
+	<worldMenu>
+	(aBuilder item: #FinancesSimulator)
+		label: 'FinancesSimulator';
+		order: 90;
+		with: [
+			(aBuilder item: #FinancesSimulatorOpen)
+				label: 'Open';
+				order: 1;
+				help: 'Open the app on your data';
+				action: [ self open ].
+			(aBuilder item: #FinancesSimulatorDemo)
+				label: 'Open the demo (made-up data)';
+				order: 2;
+				help: 'Try the app on made-up data; nothing is read or saved';
+				action: [ self demo ] ]
 ]
 
 { #category : 'accessing' }
@@ -79,11 +79,29 @@ FSApplication >> finances [
 	^ finances
 ]
 
+{ #category : 'windows' }
+FSApplication >> lastWindowClosed [
+	"Stop saving"
+
+	store stopFollowing: finances
+]
+
+{ #category : 'running' }
+FSApplication >> openMainWindow [
+
+	(FSMainPresenter newApplication: self model: finances) open
+]
+
+{ #category : 'testing' }
+FSApplication >> savesData [
+
+	^ true
+]
+
 { #category : 'initialization' }
 FSApplication >> setStore: aStore [
 
-	store := aStore.
-	windowTitle := 'FinancesSimulator'
+	store := aStore
 ]
 
 { #category : 'running' }
@@ -92,19 +110,24 @@ FSApplication >> start [
 
 	finances := store load.
 	store follow: finances.
-	(FSMainPresenter newApplication: self model: finances) open
+	self openMainWindow
+]
+
+{ #category : 'accessing' }
+FSApplication >> storageDescription [
+
+	^ 'Your data is saved in ' , self dataFolder fullName
 ]
 
 { #category : 'windows' }
 FSApplication >> windowClosed: aWindowPresenter [
-	"Stop saving once the last window is closed"
 
 	super windowClosed: aWindowPresenter.
-	self windows ifEmpty: [ store stopFollowing: finances ]
+	self windows ifEmpty: [ self lastWindowClosed ]
 ]
 
 { #category : 'accessing' }
 FSApplication >> windowTitle [
 
-	^ windowTitle
+	^ 'FinancesSimulator'
 ]

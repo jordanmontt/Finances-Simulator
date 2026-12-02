@@ -1,12 +1,15 @@
 "
-I fill finances with made-up data, to try the app without real data: six months of movements up to today, three bank invoices with their incomes and taxes, an exchange rate and the payments still to come. Dates are counted from the finances' today, so the demo always looks current.
+I am the script that makes up the demo data, to try the app without real data. Day after day, from six months ago up to today included, I spend as someone living in Cochabamba would: rent, bills, food, coffee, transport, leisure on Saturdays, now and then health. I add three contract payments with their bank invoices and taxes, a dollar rate and the payments still to come.
+
+My amounts come from a random generator with a fixed seed, so the demo is the same every time on the same day. Dates are counted from the finances' today, so the demo always looks current.
 "
 Class {
 	#name : 'FSDemoData',
 	#superclass : 'Object',
 	#instVars : [
 		'finances',
-		'firstMonth'
+		'firstMonth',
+		'random'
 	],
 	#category : 'FinancesSimulator-Model-Demo',
 	#package : 'FinancesSimulator-Model',
@@ -22,11 +25,9 @@ FSDemoData class >> fill: aFinances [
 ]
 
 { #category : 'private' }
-FSDemoData >> add: aMovement [
-	"Movements after today have not happened yet"
+FSDemoData >> amountBetween: aLow and: aHigh [
 
-	aMovement date > finances today ifTrue: [ ^ self ].
-	finances addMovement: aMovement
+	^ aLow + (random next * (aHigh - aLow)) rounded
 ]
 
 { #category : 'private' }
@@ -42,7 +43,7 @@ FSDemoData >> dayOfMonth: anIndex day: aDay [
 { #category : 'filling' }
 FSDemoData >> fill [
 
-	| bank cash |
+	| bank cash day |
 	bank := finances addAccount: (FSAccount named: 'BISA' openingBalance: (FSMoney bob: 4000)).
 	cash := finances addAccount: (FSAccount named: 'Cash' openingBalance: (FSMoney bob: 300)).
 	finances addAccount: (FSAccount named: 'Wise' openingBalance: (FSMoney eur: 1500)).
@@ -52,7 +53,10 @@ FSDemoData >> fill [
 		 from: FSCurrency usd
 		 to: FSCurrency bob
 		 value: 11.96s2).
-	0 to: 5 do: [ :month | self fillMonth: month bank: bank cash: cash ].
+	day := self dayOfMonth: 0 day: 1.
+	[ day <= finances today ] whileTrue: [
+		self liveOn: day bank: bank cash: cash.
+		day := day addDays: 1 ].
 	self
 		receive: 9500
 		inMonth: 0
@@ -78,50 +82,60 @@ FSDemoData >> fill [
 ]
 
 { #category : 'filling' }
-FSDemoData >> fillMonth: anIndex bank: aBank cash: aCash [
+FSDemoData >> liveOn: aDate bank: aBank cash: aCash [
+	"What one day costs"
 
+	aDate dayOfMonth = 1 ifTrue: [
+		self
+			spend: 3500
+			on: aDate
+			in: 'Rent'
+			from: aBank ].
+	aDate dayOfMonth = 8 ifTrue: [
+		self
+			spend: 250
+			on: aDate
+			in: 'Internet'
+			from: aBank.
+		self
+			spend: 120
+			on: aDate
+			in: 'Phone'
+			from: aBank ].
+	(#( 1 15 ) includes: aDate dayOfMonth) ifTrue: [
+		finances addMovement: (FSTransfer
+			 on: aDate
+			 from: aBank
+			 to: aCash
+			 amount: (FSMoney bob: 1000)) ].
 	self
-		spend: 3500
-		on: anIndex
-		day: 1
-		in: 'Rent'
-		from: aBank.
-	self
-		spend: (#( 2100 1850 2300 2050 2600 1900 ) at: anIndex + 1)
-		on: anIndex
-		day: 5
-		in: 'Food'
-		from: aBank.
-	self
-		spend: (#( 350 420 380 500 410 390 ) at: anIndex + 1)
-		on: anIndex
-		day: 10
-		in: 'Transport'
-		from: aBank.
-	self
-		spend: (#( 400 250 600 350 900 300 ) at: anIndex + 1)
-		on: anIndex
-		day: 20
-		in: 'Leisure'
-		from: aBank.
-	self
-		spend: 200
-		on: anIndex
-		day: 22
+		spend: (self amountBetween: 12 and: 30)
+		on: aDate
 		in: 'Coffee'
 		from: aCash.
-	(#( 2 4 ) includes: anIndex) ifTrue: [
+	self
+		spend: (self amountBetween: 10 and: 45)
+		on: aDate
+		in: 'Transport'
+		from: aCash.
+	random next < 0.35 ifTrue: [
 		self
-			spend: 650 * anIndex / 2
-			on: anIndex
-			day: 18
-			in: 'Health'
+			spend: (self amountBetween: 80 and: 450)
+			on: aDate
+			in: 'Food'
 			from: aBank ].
-	self add: (FSTransfer
-		 on: (self dayOfMonth: anIndex day: 12)
-		 from: aBank
-		 to: aCash
-		 amount: (FSMoney bob: 500))
+	aDate dayOfWeekName = #Saturday ifTrue: [
+		self
+			spend: (self amountBetween: 100 and: 450)
+			on: aDate
+			in: 'Leisure'
+			from: aBank ].
+	random next < 0.03 ifTrue: [
+		self
+			spend: (self amountBetween: 100 and: 900)
+			on: aDate
+			in: 'Health'
+			from: aBank ]
 ]
 
 { #category : 'filling' }
@@ -156,7 +170,7 @@ FSDemoData >> receive: aNumberOfEuros inMonth: anIndex bankRate: aBankRate offic
 		 bankRate: aBankRate
 		 total: total
 		 discounts: (FSMoney bob: 0)).
-	self add: (FSIncome
+	finances addMovement: (FSIncome
 		 on: date
 		 account: anAccount
 		 amount: total
@@ -164,8 +178,7 @@ FSDemoData >> receive: aNumberOfEuros inMonth: anIndex bankRate: aBankRate offic
 	aBoolean ifTrue: [
 		self
 			spend: (total * (1 / 4)) roundedToCents amount
-			on: anIndex
-			day: 28
+			on: (date addDays: 3)
 			in: 'impuestos'
 			from: anAccount ]
 ]
@@ -174,15 +187,18 @@ FSDemoData >> receive: aNumberOfEuros inMonth: anIndex bankRate: aBankRate offic
 FSDemoData >> setFinances: aFinances [
 
 	finances := aFinances.
+	random := Random seed: 42.
 	firstMonth := aFinances today month.
 	5 timesRepeat: [ firstMonth := firstMonth previous ]
 ]
 
 { #category : 'private' }
-FSDemoData >> spend: aNumber on: anIndex day: aDay in: aCategory from: anAccount [
+FSDemoData >> spend: aNumber on: aDate in: aCategory from: anAccount [
+	"Expenses after today have not happened yet"
 
-	self add: (FSExpense
-		 on: (self dayOfMonth: anIndex day: aDay)
+	aDate > finances today ifTrue: [ ^ self ].
+	finances addMovement: (FSExpense
+		 on: aDate
 		 account: anAccount
 		 amount: (FSMoney bob: aNumber)
 		 category: aCategory)

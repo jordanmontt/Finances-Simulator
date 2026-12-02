@@ -117,3 +117,13 @@ FSSettingsPresenterTest >> testShowsWhereTheDataIsSaved [
 
 	self assert: settings folderText equals: 'Your data is saved in /data'
 ]
+
+{ #category : 'tests' }
+FSSettingsPresenterTest >> testTheDemoSavesNothing [
+
+	| demo |
+	demo := FSSettingsPresenter newApplication: FSDemoApplication new model: finances.
+	self assert: demo folderText equals: 'Demo: made-up data, nothing is saved'.
+	self deny: demo canExport.
+	self assert: settings canExport
+]

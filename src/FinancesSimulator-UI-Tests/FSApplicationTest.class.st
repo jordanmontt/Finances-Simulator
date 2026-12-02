@@ -49,22 +49,6 @@ FSApplicationTest >> testDefaultFolderIsInDocuments [
 ]
 
 { #category : 'tests' }
-FSApplicationTest >> testDemoKeepsItsDataInMemory [
-
-	| demo |
-	demo := FSApplication demoApplication.
-	self assert: demo dataFolder fileSystem isMemoryFileSystem.
-	self deny: (FSStore inFolder: demo dataFolder) load movements isEmpty
-]
-
-{ #category : 'tests' }
-FSApplicationTest >> testDemoSaysItIsADemo [
-
-	self assert: application windowTitle equals: 'FinancesSimulator'.
-	self assert: FSApplication demoApplication windowTitle equals: 'FinancesSimulator (demo, made-up data)'
-]
-
-{ #category : 'tests' }
 FSApplicationTest >> testExportsGoToTheDataFolder [
 
 	self assert: application dataFolder equals: folder.
@@ -89,4 +73,21 @@ FSApplicationTest >> testOpenAndCloseLeaveNothingBehind [
 	finances addAccount: (FSAccount named: 'Card' openingBalance: (FSMoney bob: 0)).
 	self assert: self savedAccountNames equals: #( 'BISA' 'Cash' ).
 	self assert: (self runningProcesses allSatisfy: [ :each | processes includes: each ])
+]
+
+{ #category : 'tests' }
+FSApplicationTest >> testSavesInItsFolder [
+
+	self assert: application savesData.
+	self assert: application storageDescription equals: 'Your data is saved in /data'
+]
+
+{ #category : 'tests' }
+FSApplicationTest >> testWorldMenuOpensTheAppAndTheDemo [
+
+	| menu labels |
+	menu := (PragmaMenuBuilder pragmaKeyword: 'worldMenu' model: nil) menuSpec.
+	labels := ((menu items detect: [ :each | each label = 'FinancesSimulator' ]) subMenu items collect: [ :each | each label ])
+		          asArray.
+	self assert: labels equals: #( 'Open' 'Open the demo (made-up data)' )
 ]

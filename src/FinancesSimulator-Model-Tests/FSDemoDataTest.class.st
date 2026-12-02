@@ -44,6 +44,16 @@ FSDemoDataTest >> testEveryNumberCanBeComputed [
 ]
 
 { #category : 'tests' }
+FSDemoDataTest >> testExpensesVaryLikeRealOnes [
+
+	| food |
+	food := (finances movements select: [ :each | (each isKindOf: FSExpense) and: [ each category = 'Food' ] ]) collect: [ :each |
+		        each amount amount ].
+	self assert: food asSet size > (food size / 2).
+	self assert: (food allSatisfy: [ :each | each between: 80 and: 450 ])
+]
+
+{ #category : 'tests' }
 FSDemoDataTest >> testInvoicedPaymentsPayTaxes [
 
 	self assert: (finances movements count: [ :each | finances isTax: each ]) equals: 2.
@@ -59,10 +69,32 @@ FSDemoDataTest >> testSixMonthsUpToToday [
 ]
 
 { #category : 'tests' }
+FSDemoDataTest >> testSpendsEveryDayUpToToday [
+
+	| day |
+	day := Date year: 2026 month: 7 day: 1.
+	[ day <= finances today ] whileTrue: [
+		self
+			assert: (finances movements anySatisfy: [ :each | (each isKindOf: FSExpense) and: [ each date = day ] ])
+			description: day yyyymmdd.
+		day := day addDays: 1 ]
+]
+
+{ #category : 'tests' }
 FSDemoDataTest >> testThePlanLooksAhead [
 
 	self assert: finances plannedPayments size equals: 3.
 	self assert: (finances plannedPayments allSatisfy: [ :each | each date > finances today ]).
 	self assert: (finances settings projectionDates allSatisfy: [ :each | each > finances today ]).
 	self assert: finances settings adaptationMonths equals: { (Month year: 2026 month: 7) }
+]
+
+{ #category : 'tests' }
+FSDemoDataTest >> testTheSameDataEveryTime [
+
+	| again |
+	again := FSFinances withClock: (FSFixedClock on: (Date year: 2026 month: 12 day: 2)).
+	FSDemoData fill: again.
+	self assert: again movements size equals: finances movements size.
+	self assert: (again livingExpensesIn: again today month) equals: (finances livingExpensesIn: finances today month)
 ]

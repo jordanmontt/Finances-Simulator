@@ -88,6 +88,12 @@ FSSettingsPresenter >> addRate [
 ]
 
 { #category : 'testing' }
+FSSettingsPresenter >> canExport [
+
+	^ exportButton isEnabled
+]
+
+{ #category : 'testing' }
 FSSettingsPresenter >> canRemoveAccount [
 
 	^ removeAccountButton isEnabled
@@ -281,7 +287,8 @@ FSSettingsPresenter >> refresh [
 
 	accountsTable items: finances accounts.
 	ratesTable items: finances rates.
-	folderLabel label: 'Your data is saved in ' , self application dataFolder fullName.
+	folderLabel label: self application storageDescription.
+	exportButton enabled: self application savesData.
 	self updateRemoveButtons
 ]
 
