@@ -123,14 +123,6 @@ FSMovementsPage >> choiceOf: aFilter [
 	^ aFilter popupListElement dataAccessor at: aFilter selectionModel selectedIndexes first
 ]
 
-{ #category : 'texts' }
-FSMovementsPage >> count: aNumber of: aWord [
-	"Like 1 movement or 3 movements"
-
-	aNumber = 1 ifTrue: [ ^ '1 ' , aWord ].
-	^ aNumber printString , ' ' , aWord , 's'
-]
-
 { #category : 'accessing' }
 FSMovementsPage >> countText [
 
@@ -451,10 +443,9 @@ FSMovementsPage >> show: aBlock on: aCard captioned: aString [
 
 { #category : 'updating' }
 FSMovementsPage >> stopListening [
-	"PATCH: Toplo v0.12.1 forks a filter process for every select and never stops it; uninstalling the filter does. See docs/PATCHES.md"
 
 	super stopListening.
-	self filters do: [ :each | each sieve onUninstalledIn: each popupListElement ]
+	self filters do: [ :each | self stopFilterOf: each ]
 ]
 
 { #category : 'rows' }

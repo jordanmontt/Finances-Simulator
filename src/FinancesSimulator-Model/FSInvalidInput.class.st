@@ -4,7 +4,7 @@ I am signalled when text typed in a form cannot be read as the value the form ne
 Class {
 	#name : 'FSInvalidInput',
 	#superclass : 'Error',
-	#category : 'FinancesSimulator-UI-Support',
-	#package : 'FinancesSimulator-UI',
-	#tag : 'Support'
+	#category : 'FinancesSimulator-Model-Input',
+	#package : 'FinancesSimulator-Model',
+	#tag : 'Input'
 }

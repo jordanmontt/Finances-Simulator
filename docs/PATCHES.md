@@ -25,11 +25,11 @@ Each send writes a deprecation warning to the Transcript, dozens a second while 
 
 **What is wrong.** In Toplo v0.12.1, each `ToSingleSelectElement` forks a "ToObservableCollectionFilterApplier filter process" when it is made, for filtering its options as one types, even when it cannot be filtered. Only uninstalling the select's sieve stops it, and Toplo never does that, so closing the window leaves one blocked process per select until the next garbage collection. The test that opening and closing the app leaves no process failed. (Toplo's `ToSelectPopupWindowManager>>#onUninstalledIn:` installs the sieve where it seems to mean to uninstall it.)
 
-**Our patch.** `FSMovementsPage>>#stopListening`, called when the window closes, uninstalls the sieve of each of its filters (`select sieve onUninstalledIn: select popupListElement`), which terminates the process. It has a `PATCH:` comment. Toplo could not be patched cleanly: starting the process only when a pattern is typed needs a new slot in its class.
+**Our patch.** `FSPage>>#stopFilterOf:` uninstalls the sieve of a select (`select sieve onUninstalledIn: select popupListElement`), which terminates the process. It has a `PATCH:` comment. The pages call it from `#stopListening`, when the window closes, for each of their selects: the filters of `FSMovementsPage` and the currency of `FSExchangePage`. Toplo could not be patched cleanly: starting the process only when a pattern is typed needs a new slot in its class.
 
 **Its test.** `FSToploPatchTest>>#testASelectStillStartsAFilterProcess` checks that a new select still starts the process. It fails once Toplo stops doing so.
 
-**To remove it.** Remove the uninstalling from `FSMovementsPage>>#stopListening` (keep `super stopListening`), and delete this entry and the test.
+**To remove it.** Remove `FSPage>>#stopFilterOf:` and its senders in the pages' `#stopListening` (keep `super stopListening`), and delete this entry and the test.
 
 ## Not patched
 

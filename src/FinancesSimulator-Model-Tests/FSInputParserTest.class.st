@@ -7,9 +7,9 @@ Class {
 	#instVars : [
 		'parser'
 	],
-	#category : 'FinancesSimulator-UI-Tests-Support',
-	#package : 'FinancesSimulator-UI-Tests',
-	#tag : 'Support'
+	#category : 'FinancesSimulator-Model-Tests-Input',
+	#package : 'FinancesSimulator-Model-Tests',
+	#tag : 'Input'
 }
 
 { #category : 'running' }

@@ -28,7 +28,10 @@ FSTheme class >> defaultTokenProperties [
 		  (ToTokenProperty name: #'fs-color-gain' value: (Color fromHexString: '1E8449')).
 		  (ToTokenProperty name: #'fs-color-loss' value: (Color fromHexString: 'C0392B')).
 		  (ToTokenProperty name: #'fs-color-goal' value: (Color fromHexString: '2E7D9A')).
-		  (ToTokenProperty name: #'fs-color-goal-reached' value: (Color fromHexString: '1E8449')) }
+		  (ToTokenProperty name: #'fs-color-goal-reached' value: (Color fromHexString: '1E8449')).
+		  (ToTokenProperty name: #'fs-color-warning' value: (Color fromHexString: 'FFF4E0')).
+		  (ToTokenProperty name: #'fs-color-warning-border' value: (Color fromHexString: 'D9A441')).
+		  (ToTokenProperty name: #'fs-color-warning-text' value: (Color fromHexString: '3D2700')) }
 ]
 
 { #category : 'accessing' }

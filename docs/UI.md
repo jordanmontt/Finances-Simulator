@@ -2,7 +2,7 @@
 
 The app exists twice while it moves from Spec to Toplo, page by page:
 
-- **The new look** (Toplo): `FSToploApplication open`, or `FSToploApplication demo` on made-up data. A navigation on the left and one page on the right. It has the Summary, Charts and Movements pages so far.
+- **The new look** (Toplo): `FSToploApplication open`, or `FSToploApplication demo` on made-up data. A navigation on the left and one page on the right. It has the Summary, Charts, Movements and Exchange pages so far.
 - **The Spec app**: `FSApplication open` and `FSApplication demo`, with every page, until the last one has moved.
 
 All four are in the World menu, under **FinancesSimulator**: *Open*, *Open the demo (made-up data)*, *Open the new look*, *Open the new look on the demo (made-up data)*.
@@ -15,13 +15,15 @@ Every page redraws itself after each change of the finances.
 
 ## Look
 
-**The new look** is a Toplo theme, `FSTheme`: Toplo's raw theme plus the app's colours as tokens (`fs-color-card`, `fs-color-navigation`, `fs-color-text-secondary`, `fs-color-gain`, `fs-color-loss`, `fs-color-goal`, `fs-color-goal-reached`). The app's elements have skins that read them:
+**The new look** is a Toplo theme, `FSTheme`: Toplo's raw theme plus the app's colours as tokens (`fs-color-card`, `fs-color-navigation`, `fs-color-text-secondary`, `fs-color-gain`, `fs-color-loss`, `fs-color-goal`, `fs-color-goal-reached`, and `fs-color-warning`, `fs-color-warning-border`, `fs-color-warning-text` for warnings). The app's elements have skins that read them:
 
 - **Cards** (`FSCardElement`, `FSCardSkin`): a small grey caption, a large bold number and a grey detail line, on a light card with rounded corners. Charts and tables sit on the same cards.
 - **Text** (`FSLabel`): captions, key numbers, headings, details and plain text, each with its size, weight and colour token. Money saved is green with a plus, money lost red. Captions and details are a dark grey (`fs-color-text-secondary`), not Toplo's lighter `color-text-secondary`: it keeps at least 12:1 contrast (WCAG) on the page, the cards and the navigation, which `FSThemeTest` checks.
 - **Goals** (`FSGoalElement`): the goal and how far it is, a bar (`FSProgressBar`) that fills in green once the goal is reached, what is saved and missing, and when it will be reached.
 - **Sections**: a bold heading and a grey line saying what the part shows.
 - **Tables**: one line per row, amounts right-aligned under a right-aligned header.
+- **Warnings** (`FSWarningSkin`): an amber box with dark brown text (at least 12:1, `FSThemeTest`), each warning in bold with its explanation below; the rows they are about carry a small amber mark.
+- **Forms**: a caption above each field (`ToTextField`, or a `ToSingleSelectElement` to choose), the button on the line of the fields, and a message below, in red only for an error.
 - **Charts** (`FSBarChartElement`, Bloc Plotter): bars with a tooltip under the mouse, like `Dec 2026 · 4,400 BOB`.
 
 **The Spec app** keeps its look in `FSApplication>>#styleSheetData` (a Spec stylesheet for the Morphic backend) and a few helpers of `FSPresenter`: cards, sections, compact tables with dates like `2 Dec 2026`, and messages under the form that caused them, in red only for an error.
@@ -60,16 +62,20 @@ A total that needs an exchange rate not entered yet shows a dash, and its detail
 
 The Spec app's Movements page is a table with a column per field and a footer adding up what is shown.
 
-The pages below are still only in the Spec app.
-
 ## Exchange
 
-Three cards: what the bank kept in all (and per year), the bolivianos it paid on average per euro or dollar (the effective rate), and how many invoices and over which dates. Below, the bank's invoices ("Compra Moneda Extranjera"), newest first, with what the bank kept on each. An invoice is copied from the paper by hand: date, currency, amount, official rate, bank rate, total and discounts. Numbers can be typed as on the invoice (`138.084,00`, `13,01027`) or with a dot (`11.507`).
+- Three cards: what the bank kept in all (its share of the official value, and what it kept per year), the bolivianos it paid on average per euro or dollar (the effective rate), and how many invoices and over which dates.
+- **Invoices**: the bank's invoices ("Compra Moneda Extranjera"), newest first: date, amount, official rate, bank rate, what was received, what the bank kept, and the share it kept as a red bar beside its percentage. The bar of the invoice that kept the most is full; the others are a part of it, so they compare at a glance. *Remove selected* removes the chosen invoice.
+- **Add an invoice**: copied from the paper by hand: date, currency, amount, official rate, bank rate, total and discounts. Numbers can be typed as on the invoice (`138.084,00`, `13,01027`) or with a dot (`11.507`). The message below says the invoice was added, or in red which value cannot be read.
 
-Two warnings:
+Under the table, an amber box lists what to check, with a mark on each invoice it is about:
 
-- an invoice whose income is not among the movements (same date, same total): the Money Manager import is missing it or has it with another amount;
-- an invoice that does not add up: the amount at the bank rate, less the discounts, is not the total, to the cent. It is kept as typed; check the paper.
+- **No income in Money Manager**: the app looks for an income of the invoice's total on its date and finds none. Add it in Money Manager, or fix its date or amount there.
+- **The numbers don't add up**: the amount at the bank rate, less the discounts, is not the total typed, to the cent: `9,500.00 EUR × 11.51 − 0.00 BOB discounts = 109,345.00 BOB, but the total typed is 100,000.00 BOB (9,345.00 BOB less)`. The invoice is kept as typed; check the rate and the total on the paper.
+
+The Spec app's Exchange page has the same parts as plain tables and a red line per warning.
+
+The pages below are still only in the Spec app.
 
 ## Plan
 

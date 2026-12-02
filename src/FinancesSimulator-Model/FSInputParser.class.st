@@ -6,9 +6,9 @@ Text I cannot read signals FSInvalidInput, whose message the forms show.
 Class {
 	#name : 'FSInputParser',
 	#superclass : 'Object',
-	#category : 'FinancesSimulator-UI-Support',
-	#package : 'FinancesSimulator-UI',
-	#tag : 'Support'
+	#category : 'FinancesSimulator-Model-Input',
+	#package : 'FinancesSimulator-Model',
+	#tag : 'Input'
 }
 
 { #category : 'parsing' }

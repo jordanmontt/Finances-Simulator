@@ -29,7 +29,8 @@ FSMainElement class >> pageClasses [
 	^ {
 		  FSSummaryPage.
 		  FSChartsPage.
-		  FSMovementsPage }
+		  FSMovementsPage.
+		  FSExchangePage }
 ]
 
 { #category : 'pages' }

@@ -43,6 +43,14 @@ FSPage >> chartCardOf: aChart height: aNumber [
 ]
 
 { #category : 'texts' }
+FSPage >> count: aNumber of: aWord [
+	"Like 1 movement or 3 movements"
+
+	aNumber = 1 ifTrue: [ ^ '1 ' , aWord ].
+	^ aNumber printString , ' ' , aWord , 's'
+]
+
+{ #category : 'texts' }
 FSPage >> dayNameOf: aDate [
 	"Like 31 Oct 2027"
 
@@ -187,6 +195,13 @@ FSPage >> shortNameOf: aMonth [
 	"Like Oct 2026"
 
 	^ (aMonth start monthName first: 3) , ' ' , aMonth start year printString
+]
+
+{ #category : 'updating' }
+FSPage >> stopFilterOf: aSelect [
+	"PATCH: Toplo v0.12.1 forks a filter process for every select and never stops it; uninstalling the filter does. See docs/PATCHES.md"
+
+	aSelect sieve onUninstalledIn: aSelect popupListElement
 ]
 
 { #category : 'updating' }

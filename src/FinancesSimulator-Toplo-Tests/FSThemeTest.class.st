@@ -50,3 +50,9 @@ FSThemeTest >> testSecondaryTextIsReadableOnTheBackgrounds [
 	#( #'fs-color-card' #'fs-color-navigation' #'background-color' ) do: [ :background |
 		self assert: (self contrastOf: (self colorOfToken: #'fs-color-text-secondary') on: (self colorOfToken: background)) >= 12 ]
 ]
+
+{ #category : 'tests' }
+FSThemeTest >> testWarningTextIsReadableOnItsBackground [
+
+	self assert: (self contrastOf: (self colorOfToken: #'fs-color-warning-text') on: (self colorOfToken: #'fs-color-warning')) >= 12
+]
