@@ -31,6 +31,20 @@ FSDemoData >> amountBetween: aLow and: aHigh [
 ]
 
 { #category : 'private' }
+FSDemoData >> buyFood: aNumber on: aDate from: anAccount [
+	"Not random, so that the amounts stay those of the seed"
+
+	self record: ((self
+		  expenseOf: aNumber
+		  on: aDate
+		  in: 'Food'
+		  from: anAccount)
+			 subcategory: 'Groceries';
+			 note: (#( 'Supermarket' 'La Cancha market' 'Bakery' 'Butcher' ) atWrap: aDate dayOfMonth);
+			 yourself)
+]
+
+{ #category : 'private' }
 FSDemoData >> dayOfMonth: anIndex day: aDay [
 	"The day aDay of the month anIndex months after the first one"
 
@@ -38,6 +52,16 @@ FSDemoData >> dayOfMonth: anIndex day: aDay [
 	month := firstMonth.
 	anIndex timesRepeat: [ month := month next ].
 	^ Date year: month year month: month monthIndex day: aDay
+]
+
+{ #category : 'private' }
+FSDemoData >> expenseOf: aNumber on: aDate in: aCategory from: anAccount [
+
+	^ FSExpense
+		  on: aDate
+		  account: anAccount
+		  amount: (FSMoney bob: aNumber)
+		  category: aCategory
 ]
 
 { #category : 'filling' }
@@ -118,12 +142,7 @@ FSDemoData >> liveOn: aDate bank: aBank cash: aCash [
 		on: aDate
 		in: 'Transport'
 		from: aCash.
-	random next < 0.35 ifTrue: [
-		self
-			spend: (self amountBetween: 80 and: 450)
-			on: aDate
-			in: 'Food'
-			from: aBank ].
+	random next < 0.35 ifTrue: [ self buyFood: (self amountBetween: 80 and: 450) on: aDate from: aBank ].
 	aDate dayOfWeekName = #Saturday ifTrue: [
 		self
 			spend: (self amountBetween: 100 and: 450)
@@ -183,6 +202,14 @@ FSDemoData >> receive: aNumberOfEuros inMonth: anIndex bankRate: aBankRate offic
 			from: anAccount ]
 ]
 
+{ #category : 'private' }
+FSDemoData >> record: anExpense [
+	"Expenses after today have not happened yet"
+
+	anExpense date > finances today ifTrue: [ ^ self ].
+	finances addMovement: anExpense
+]
+
 { #category : 'initialization' }
 FSDemoData >> setFinances: aFinances [
 
@@ -194,12 +221,10 @@ FSDemoData >> setFinances: aFinances [
 
 { #category : 'private' }
 FSDemoData >> spend: aNumber on: aDate in: aCategory from: anAccount [
-	"Expenses after today have not happened yet"
 
-	aDate > finances today ifTrue: [ ^ self ].
-	finances addMovement: (FSExpense
+	self record: (self
+		 expenseOf: aNumber
 		 on: aDate
-		 account: anAccount
-		 amount: (FSMoney bob: aNumber)
-		 category: aCategory)
+		 in: aCategory
+		 from: anAccount)
 ]

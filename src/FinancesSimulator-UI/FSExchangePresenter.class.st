@@ -6,7 +6,6 @@ Class {
 	#superclass : 'FSPresenter',
 	#instVars : [
 		'table',
-		'totalLabel',
 		'warningsLabel',
 		'dateInput',
 		'currencyList',
@@ -17,7 +16,8 @@ Class {
 		'discountsInput',
 		'addButton',
 		'removeButton',
-		'messageLabel'
+		'messageLabel',
+		'cards'
 	],
 	#category : 'FinancesSimulator-UI-Presenters',
 	#package : 'FinancesSimulator-UI',
@@ -52,10 +52,28 @@ FSExchangePresenter >> canRemove [
 ]
 
 { #category : 'accessing' }
+FSExchangePresenter >> cardCaptions [
+
+	^ cards collect: [ :each | each captionText ]
+]
+
+{ #category : 'accessing' }
+FSExchangePresenter >> cardDetails [
+
+	^ cards collect: [ :each | each detailText ]
+]
+
+{ #category : 'accessing' }
+FSExchangePresenter >> cardValues [
+
+	^ cards collect: [ :each | each valueText ]
+]
+
+{ #category : 'accessing' }
 FSExchangePresenter >> cellsOf: aConversion [
 
 	^ {
-		  aConversion date yyyymmdd.
+		  (self dayNameOf: aConversion date).
 		  aConversion foreignAmount printString.
 		  (FSRate stringOf: aConversion officialRate).
 		  (FSRate stringOf: aConversion bankRate).
@@ -78,33 +96,66 @@ FSExchangePresenter >> connectPresenters [
 	super connectPresenters
 ]
 
+{ #category : 'descriptions' }
+FSExchangePresenter >> cutPerYearDescription [
+	"Like In 2026: 18,039 BOB · in 2027: 14,630 BOB"
+
+	| years |
+	years := (finances conversions collect: [ :each | each date year ] as: Set) asArray sort.
+	^ (' · ' join: (years collect: [ :year | 'in ' , year printString , ': ' , (finances bankCutIn: year) wholeString ])) capitalized
+]
+
 { #category : 'layout' }
 FSExchangePresenter >> defaultLayout [
+	"The rows of the form are direct children of the page: nested in a box that does not expand, Spec's Morphic boxes give them no height"
 
 	^ SpBoxLayout newTopToBottom
-		  borderWidth: 12;
+		  borderWidth: 16;
 		  spacing: 8;
-		  add: totalLabel expand: false;
+		  add: (self cardsLayoutOf: cards) expand: false;
 		  add: warningsLabel expand: false;
-		  add: table;
+		  add: (self section: 'Invoices' explained: 'What the bank paid for each payment, newest first' with: table);
 		  add: (SpBoxLayout newLeftToRight
 			   add: removeButton expand: false;
 			   yourself)
 		  expand: false;
-		  add: (self card: 'New invoice (Compra Moneda Extranjera)' with: (SpBoxLayout newLeftToRight
-			    spacing: 4;
-			    add: dateInput;
-			    add: currencyList width: 70;
-			    add: amountInput;
-			    add: officialRateInput;
-			    add: bankRateInput;
-			    add: totalInput;
-			    add: discountsInput;
-			    add: addButton expand: false;
-			    yourself))
+		  add: (SpBoxLayout newTopToBottom
+			   spacing: 4;
+			   add: (self headingLabel: 'New invoice') expand: false;
+			   add:
+				   (self detailLabel:
+					    'Copied by hand from the bank''s paper, "Compra Moneda Extranjera". Numbers can be typed as on it, 138.084,00')
+			   expand: false;
+			   yourself)
+		  expand: false;
+		  add: (SpBoxLayout newLeftToRight
+			   spacing: 4;
+			   add: dateInput;
+			   add: currencyList width: 70;
+			   add: amountInput;
+			   add: officialRateInput;
+			   add: bankRateInput;
+			   yourself)
+		  expand: false;
+		  add: (SpBoxLayout newLeftToRight
+			   spacing: 4;
+			   add: totalInput;
+			   add: discountsInput;
+			   add: addButton expand: false;
+			   yourself)
 		  expand: false;
 		  add: messageLabel expand: false;
 		  yourself
+]
+
+{ #category : 'descriptions' }
+FSExchangePresenter >> effectiveRatesDescription [
+	"Like 11.507 BOB per EUR, one per currency sold"
+
+	| currencies |
+	currencies := (finances conversions collect: [ :each | each currency ] as: Set) asArray sort: [ :a :b | a code <= b code ].
+	^ ' · ' join: (currencies collect: [ :currency |
+		   ((finances effectiveRateFor: currency) printShowingDecimalPlaces: 3) , ' BOB per ' , currency printString ])
 ]
 
 { #category : 'private' }
@@ -128,12 +179,19 @@ FSExchangePresenter >> formTexts [
 { #category : 'initialization' }
 FSExchangePresenter >> initializePresenters [
 
+	cards := (1 to: 3) collect: [ :each | self instantiate: FSCardPresenter ].
 	table := self newTable.
-	#( 'Date' 'Amount' 'Official rate' 'Bank rate' 'Received' 'Bank kept' 'Kept' ) withIndexDo: [ :title :index |
-		table addColumn: (SpStringTableColumn title: title evaluated: [ :each | (self cellsOf: each) at: index ]) ].
-	totalLabel := self newValueLabel.
+	table
+		addColumn: (self column: 'Date' width: 100 evaluated: [ :each | (self cellsOf: each) at: 1 ]);
+		addColumn: (self numberColumn: 'Amount' width: 120 evaluated: [ :each | (self cellsOf: each) at: 2 ]);
+		addColumn: (self numberColumn: 'Official rate' width: 100 evaluated: [ :each | (self cellsOf: each) at: 3 ]);
+		addColumn: (self numberColumn: 'Bank rate' width: 90 evaluated: [ :each | (self cellsOf: each) at: 4 ]);
+		addColumn: (self numberColumn: 'Received' width: 140 evaluated: [ :each | (self cellsOf: each) at: 5 ]);
+		addColumn: (self numberColumn: 'Bank kept' width: 130 evaluated: [ :each | (self cellsOf: each) at: 6 ]);
+		addColumn: (self numberColumn: 'Kept' width: 80 evaluated: [ :each | (self cellsOf: each) at: 7 ]);
+		addColumn: self fillerColumn.
 	warningsLabel := self newLabel
-		                 displayColor: [ :text | Color red darker ];
+		                 addStyle: 'fsError';
 		                 yourself.
 	dateInput := self newTextInput
 		             placeholder: 'Date, 30/11/2026';
@@ -170,7 +228,7 @@ FSExchangePresenter >> initializePresenters [
 		                action: [ self removeSelectedInvoice ];
 		                yourself.
 	messageLabel := self newLabel
-		                displayColor: [ :text | Color red darker ];
+		                addStyle: 'fsError';
 		                yourself
 ]
 
@@ -189,6 +247,16 @@ FSExchangePresenter >> mismatchWarningOf: aConversion [
 		  << aConversion expectedTotal printString << ', not ' << aConversion total printString << '.' ]
 ]
 
+{ #category : 'descriptions' }
+FSExchangePresenter >> periodOf: someConversions [
+
+	| first last |
+	first := self dayNameOf: someConversions first date.
+	last := self dayNameOf: someConversions last date.
+	first = last ifTrue: [ ^ first ].
+	^ first , ' to ' , last
+]
+
 { #category : 'simulating' }
 FSExchangePresenter >> pressAdd [
 
@@ -205,9 +273,34 @@ FSExchangePresenter >> pressRemove [
 FSExchangePresenter >> refresh [
 
 	table items: finances conversions reversed.
-	totalLabel label: self totalDescription.
+	self refreshCards.
 	warningsLabel label: self warningsDescription.
 	self updateRemoveButton
+]
+
+{ #category : 'updating' }
+FSExchangePresenter >> refreshCards [
+
+	| conversions |
+	conversions := finances conversions.
+	(cards at: 1)
+		caption: 'The bank kept';
+		value: finances totalBankCut wholeString.
+	(cards at: 2) caption: 'It paid on average'.
+	(cards at: 3)
+		caption: 'Invoices';
+		value: conversions size printString.
+	conversions ifEmpty: [
+		(cards at: 1) detail: 'No invoices yet'.
+		(cards at: 2)
+			value: '—';
+			detail: 'No invoices yet'.
+		^ (cards at: 3) detail: 'Add the first one below' ].
+	(cards at: 1) detail: self cutPerYearDescription.
+	(cards at: 2)
+		value: self effectiveRatesDescription;
+		detail: 'After its cut, for each unit sold'.
+	(cards at: 3) detail: (self periodOf: conversions)
 ]
 
 { #category : 'actions' }
@@ -232,28 +325,6 @@ FSExchangePresenter >> selectCurrencyNamed: aString [
 FSExchangePresenter >> selectInvoiceAt: anIndex [
 
 	table selectIndex: anIndex
-]
-
-{ #category : 'descriptions' }
-FSExchangePresenter >> totalDescription [
-
-	| conversions years currencies |
-	conversions := finances conversions.
-	conversions ifEmpty: [ ^ 'No bank invoices yet.' ].
-	years := (conversions collect: [ :each | each date year ] as: Set) asArray sort.
-	currencies := (conversions collect: [ :each | each currency ] as: Set) asArray sort: [ :a :b | a code <= b code ].
-	^ String streamContents: [ :stream |
-		  stream << 'The bank kept ' << finances totalBankCut printString << ' in all'.
-		  years do: [ :year | stream << ' · ' << year printString << ': ' << (finances bankCutIn: year) printString ].
-		  currencies do: [ :currency |
-			  stream << ' · it paid ' << ((finances effectiveRateFor: currency) printShowingDecimalPlaces: 3) << ' BOB per '
-			  << currency printString ] ]
-]
-
-{ #category : 'accessing' }
-FSExchangePresenter >> totalText [
-
-	^ totalLabel label
 ]
 
 { #category : 'simulating' }

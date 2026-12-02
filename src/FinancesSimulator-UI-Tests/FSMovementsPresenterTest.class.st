@@ -28,10 +28,34 @@ FSMovementsPresenterTest >> testAllMovementsNewestFirst [
 ]
 
 { #category : 'tests' }
-FSMovementsPresenterTest >> testCellsShowTheMovement [
+FSMovementsPresenterTest >> testColumnTitles [
 
-	movements selectTypeNamed: 'Incomes'.
-	self assert: (movements cellsOf: movements rows first) equals: #( '2026-11-30' 'Income' 'BISA' 'Salary' '' '' '138,084.00 BOB' )
+	self assert: movements columnTitles equals: #( 'Date' 'Account' 'Category' 'Amount' 'Note' )
+]
+
+{ #category : 'tests' }
+FSMovementsPresenterTest >> testColumnsAreNotSortedAsText [
+	"Dates like 2 Dec 2026 and signed amounts would sort wrongly as text; the rows stay newest first"
+
+	self assert: movements sortableColumnTitles isEmpty
+]
+
+{ #category : 'tests' }
+FSMovementsPresenterTest >> testExpenseCellsJoinTheSubcategory [
+
+	| expense |
+	expense := FSExpense
+		           on: (Date year: 2027 month: 1 day: 10)
+		           account: bisa
+		           amount: (FSMoney bob: 80)
+		           category: 'Food'.
+	expense
+		subcategory: 'Groceries';
+		note: 'Market'.
+	finances addMovement: expense.
+	self assert: (movements cellsOf: movements rows first) equals: #( '10 Jan 2027' 'BISA' 'Food · Groceries' '-80.00 BOB'
+	   'Market' ).
+	self assert: (movements amountColorOf: expense) equals: Smalltalk ui theme textColor
 ]
 
 { #category : 'tests' }
@@ -83,4 +107,44 @@ FSMovementsPresenterTest >> testFooterAddsUpTheShownMovements [
 	self assert: movements footerText equals: '8 movements · income 138,084.00 BOB · expenses 11,600.00 BOB'.
 	movements selectMonthNamed: 'January 2027'.
 	self assert: movements footerText equals: '1 movement · income 0.00 BOB · expenses 200.00 BOB'
+]
+
+{ #category : 'tests' }
+FSMovementsPresenterTest >> testIncomeCells [
+
+	| income |
+	movements selectTypeNamed: 'Incomes'.
+	income := movements rows first.
+	self assert: (movements cellsOf: income) equals: #( '30 Nov 2026' 'BISA' 'Salary' '+138,084.00 BOB' '' ).
+	self assert: (movements amountColorOf: income) equals: Smalltalk ui theme successTextColor
+]
+
+{ #category : 'tests' }
+FSMovementsPresenterTest >> testTransferCells [
+
+	| transfer |
+	transfer := FSTransfer
+		            on: (Date year: 2027 month: 1 day: 10)
+		            from: bisa
+		            to: euros
+		            amountOut: (FSMoney bob: 1300)
+		            amountIn: (FSMoney eur: 100).
+	finances addMovement: transfer.
+	self
+		assert: (movements cellsOf: movements rows first)
+		equals: #( '10 Jan 2027' 'BISA → Euros' 'Transfer' '1,300.00 BOB → 100.00 EUR' '' ).
+	self assert: (movements amountColorOf: transfer) equals: Smalltalk ui theme ghostTextColor
+]
+
+{ #category : 'tests' }
+FSMovementsPresenterTest >> testTransferInOneCurrencyShowsOneAmount [
+
+	| cash |
+	cash := finances addAccount: (FSAccount named: 'Cash' openingBalance: (FSMoney bob: 0)).
+	finances addMovement: (FSTransfer
+		 on: (Date year: 2027 month: 1 day: 10)
+		 from: bisa
+		 to: cash
+		 amount: (FSMoney bob: 1000)).
+	self assert: ((movements cellsOf: movements rows first) at: 4) equals: '1,000.00 BOB'
 ]

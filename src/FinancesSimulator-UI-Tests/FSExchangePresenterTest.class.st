@@ -27,9 +27,10 @@ FSExchangePresenterTest >> testAddAnInvoice [
 	self assert: finances conversions size equals: 2.
 	self assert: exchange rows first date equals: (Date year: 2027 month: 1 day: 15).
 	self assert: exchange messageText equals: ''.
+	self assert: exchange cardValues equals: #( '32,669 BOB' '11.508 BOB per EUR' '2' ).
 	self
-		assert: exchange totalText
-		equals: 'The bank kept 32,669.24 BOB in all · 2026: 18,039.24 BOB · 2027: 14,630.00 BOB · it paid 11.508 BOB per EUR'
+		assert: exchange cardDetails
+		equals: #( 'In 2026: 18,039 BOB · in 2027: 14,630 BOB' 'After its cut, for each unit sold' '30 Nov 2026 to 15 Jan 2027' )
 ]
 
 { #category : 'tests' }
@@ -109,7 +110,8 @@ FSExchangePresenterTest >> testRemoveTheSelectedInvoice [
 	exchange pressRemove.
 	self assert: finances conversions isEmpty.
 	self assert: exchange rows isEmpty.
-	self assert: exchange totalText equals: 'No bank invoices yet.'
+	self assert: exchange cardValues equals: #( '0 BOB' '—' '0' ).
+	self assert: exchange cardDetails equals: #( 'No invoices yet' 'No invoices yet' 'Add the first one below' )
 ]
 
 { #category : 'tests' }
@@ -118,13 +120,16 @@ FSExchangePresenterTest >> testShowsTheInvoices [
 	self assert: exchange rows size equals: 1.
 	self
 		assert: (exchange cellsOf: exchange rows first)
-		equals: #( '2026-11-30' '12,000.00 EUR' '13.01027' '11.507' '138,084.00 BOB' '18,039.24 BOB' '11.55 %' )
+		equals: #( '30 Nov 2026' '12,000.00 EUR' '13.01027' '11.507' '138,084.00 BOB' '18,039.24 BOB' '11.55 %' )
 ]
 
 { #category : 'tests' }
 FSExchangePresenterTest >> testTotals [
 
-	self assert: exchange totalText equals: 'The bank kept 18,039.24 BOB in all · 2026: 18,039.24 BOB · it paid 11.507 BOB per EUR'
+	self assert: exchange cardCaptions equals: #( 'The bank kept' 'It paid on average' 'Invoices' ).
+	self assert: exchange cardValues equals: #( '18,039 BOB' '11.507 BOB per EUR' '1' ).
+	self assert: exchange cardDetails equals: #( 'In 2026: 18,039 BOB' 'After its cut, for each unit sold'
+	   '30 Nov 2026' )
 ]
 
 { #category : 'helpers' }

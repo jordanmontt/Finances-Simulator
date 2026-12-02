@@ -3,7 +3,7 @@ I test FSApplication on a data folder in memory. One test opens and closes the r
 "
 Class {
 	#name : 'FSApplicationTest',
-	#superclass : 'TestCase',
+	#superclass : 'FSWindowTest',
 	#instVars : [
 		'folder',
 		'application'
@@ -12,12 +12,6 @@ Class {
 	#package : 'FinancesSimulator-UI-Tests',
 	#tag : 'Application'
 }
-
-{ #category : 'helpers' }
-FSApplicationTest >> runningProcesses [
-
-	^ (Process allSubInstances reject: [ :each | each isTerminated ]) asIdentitySet
-]
 
 { #category : 'helpers' }
 FSApplicationTest >> saveFinancesWithAnAccount [
@@ -57,7 +51,6 @@ FSApplicationTest >> testExportsGoToTheDataFolder [
 
 { #category : 'tests' }
 FSApplicationTest >> testOpenAndCloseLeaveNothingBehind [
-	"Other processes of the image may end meanwhile; none may be left that was not running before"
 
 	| processes finances |
 	self saveFinancesWithAnAccount.
@@ -72,7 +65,7 @@ FSApplicationTest >> testOpenAndCloseLeaveNothingBehind [
 	self deny: finances hasListeners.
 	finances addAccount: (FSAccount named: 'Card' openingBalance: (FSMoney bob: 0)).
 	self assert: self savedAccountNames equals: #( 'BISA' 'Cash' ).
-	self assert: (self runningProcesses allSatisfy: [ :each | processes includes: each ])
+	self assertNoProcessLeftSince: processes
 ]
 
 { #category : 'tests' }

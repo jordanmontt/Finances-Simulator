@@ -9,7 +9,7 @@ Code, tests, docs, commit messages and the app's UI texts are in English. The us
 ## Architecture
 
 - `FinancesSimulator-Model` never knows the UI. It announces `FSFinancesChanged` after every change; the UI and the store subscribe.
-- `FinancesSimulator-UI` uses only the Spec API, on the Morphic backend for now. No Morphic classes or calls: moving to the Bloc/Toplo backend should be a backend switch. Bloc Plotter charts live in one chart presenter, the only place to revisit then.
+- `FinancesSimulator-UI` uses only the Spec API, on the Morphic backend for now. No Morphic classes or calls: moving to the Bloc/Toplo backend should be a backend switch. Bloc is used through `SpBlocPresenter` in two places, the places to revisit then: the charts (Bloc Plotter, `FSChartsPresenter`) and the goal bars (`FSGoalPresenter`). The look (`FSApplication>>#styleSheetData`) is a stylesheet of the Morphic backend; another backend needs its own. See [docs/UI.md](docs/UI.md#look).
 - Private data never goes into this repository. It lives in `~/Documents/FinancesSimulator-data/` (configurable): `data.ston`, `import/`, `export/`.
 - Classes use the `FS` prefix.
 

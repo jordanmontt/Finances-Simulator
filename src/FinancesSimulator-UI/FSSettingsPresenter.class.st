@@ -33,7 +33,6 @@ FSSettingsPresenter >> accountCellsOf: anAccount [
 
 	^ {
 		  anAccount name.
-		  anAccount currency printString.
 		  anAccount openingBalance printString.
 		  (finances balanceOf: anAccount) printString }
 ]
@@ -117,28 +116,51 @@ FSSettingsPresenter >> connectPresenters [
 FSSettingsPresenter >> defaultLayout [
 
 	^ SpBoxLayout newTopToBottom
-		  borderWidth: 12;
-		  spacing: 8;
-		  add: (self section: 'Accounts' with: accountsTable);
+		  borderWidth: 16;
+		  spacing: 12;
 		  add: (SpBoxLayout newLeftToRight
-			   spacing: 4;
-			   add: accountNameInput;
-			   add: accountCurrencyList width: 70;
-			   add: openingBalanceInput;
-			   add: addAccountButton expand: false;
-			   add: removeAccountButton expand: false;
-			   yourself)
-		  expand: false;
-		  add: (self section: 'Exchange rates (the official rates on the bank invoices are used too)' with: ratesTable);
-		  add: (SpBoxLayout newLeftToRight
-			   spacing: 4;
-			   add: rateDateInput;
-			   add: rateCurrencyList width: 70;
-			   add: rateValueInput;
-			   add: addRateButton expand: false;
-			   add: removeRateButton expand: false;
-			   yourself)
-		  expand: false;
+			   spacing: 32;
+			   add: (SpBoxLayout newTopToBottom
+				    spacing: 8;
+				    add: (self
+					     section: 'Accounts'
+					     explained: 'Named as in Money Manager, with what they held before the first movement'
+					     with: accountsTable);
+				    add: (SpBoxLayout newLeftToRight
+					     spacing: 4;
+					     add: accountNameInput;
+					     add: accountCurrencyList width: 70;
+					     add: openingBalanceInput;
+					     yourself)
+				    expand: false;
+				    add: (SpBoxLayout newLeftToRight
+					     spacing: 8;
+					     add: addAccountButton expand: false;
+					     add: removeAccountButton expand: false;
+					     yourself)
+				    expand: false;
+				    yourself);
+			   add: (SpBoxLayout newTopToBottom
+				    spacing: 8;
+				    add: (self
+					     section: 'Exchange rates'
+					     explained: 'BOB for one unit. The official rates on the bank invoices are used too'
+					     with: ratesTable);
+				    add: (SpBoxLayout newLeftToRight
+					     spacing: 4;
+					     add: rateDateInput;
+					     add: rateCurrencyList width: 70;
+					     add: rateValueInput;
+					     yourself)
+				    expand: false;
+				    add: (SpBoxLayout newLeftToRight
+					     spacing: 8;
+					     add: addRateButton expand: false;
+					     add: removeRateButton expand: false;
+					     yourself)
+				    expand: false;
+				    yourself);
+			   yourself);
 		  add: (SpBoxLayout newLeftToRight
 			   spacing: 8;
 			   vAlignCenter;
@@ -169,8 +191,11 @@ FSSettingsPresenter >> folderText [
 FSSettingsPresenter >> initializePresenters [
 
 	accountsTable := self newTable.
-	#( 'Account' 'Currency' 'Opening balance' 'Balance today' ) withIndexDo: [ :title :index |
-		accountsTable addColumn: (SpStringTableColumn title: title evaluated: [ :each | (self accountCellsOf: each) at: index ]) ].
+	accountsTable
+		addColumn: (self column: 'Account' width: 140 evaluated: [ :each | (self accountCellsOf: each) at: 1 ]);
+		addColumn: (self numberColumn: 'Opening balance' width: 140 evaluated: [ :each | (self accountCellsOf: each) at: 2 ]);
+		addColumn: (self numberColumn: 'Balance today' width: 140 evaluated: [ :each | (self accountCellsOf: each) at: 3 ]);
+		addColumn: self fillerColumn.
 	accountNameInput := self newTextInput
 		                    placeholder: 'Name, as in Money Manager';
 		                    yourself.
@@ -191,8 +216,9 @@ FSSettingsPresenter >> initializePresenters [
 		                       action: [ self removeSelectedAccount ];
 		                       yourself.
 	ratesTable := self newTable.
-	#( 'Date' 'Rate' ) withIndexDo: [ :title :index |
-		ratesTable addColumn: (SpStringTableColumn title: title evaluated: [ :each | (self rateCellsOf: each) at: index ]) ].
+	ratesTable
+		addColumn: (self column: 'Date' width: 110 evaluated: [ :each | (self rateCellsOf: each) at: 1 ]);
+		addColumn: (self column: 'Rate' evaluated: [ :each | (self rateCellsOf: each) at: 2 ]).
 	rateDateInput := self newTextInput
 		                 placeholder: 'Date, 30/11/2026';
 		                 yourself.
@@ -211,14 +237,14 @@ FSSettingsPresenter >> initializePresenters [
 		                    help: 'Remove the selected rate';
 		                    action: [ self removeSelectedRate ];
 		                    yourself.
-	folderLabel := self newLabel.
+	folderLabel := self detailLabel: ''.
 	exportButton := self newButton
 		                label: 'Export to CSV';
 		                help: 'Write every account, movement, invoice, rate and planned payment to CSV files';
 		                action: [ self exportCsv ];
 		                yourself.
 	messageLabel := self newLabel
-		                displayColor: [ :text | Color red darker ];
+		                addStyle: 'fsError';
 		                yourself
 ]
 
@@ -271,7 +297,7 @@ FSSettingsPresenter >> pressRemoveRate [
 FSSettingsPresenter >> rateCellsOf: aRate [
 
 	^ {
-		  aRate date yyyymmdd.
+		  (self dayNameOf: aRate date).
 		  (String streamContents: [ :stream |
 			   stream << '1 ' << aRate from printString << ' = ' << (FSRate stringOf: aRate value) << ' ' << aRate to printString ]) }
 ]

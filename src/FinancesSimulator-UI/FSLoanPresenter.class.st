@@ -48,8 +48,9 @@ FSLoanPresenter >> connectPresenters [
 FSLoanPresenter >> defaultLayout [
 
 	^ SpBoxLayout newTopToBottom
-		  borderWidth: 12;
-		  spacing: 6;
+		  borderWidth: 16;
+		  spacing: 8;
+		  add: (self headingLabel: 'Your home') expand: false;
 		  add: (self row: 'Price, USD' with: priceInput) expand: false;
 		  add: (self row: 'Down payment, USD' with: downPaymentInput) expand: false;
 		  add: (self row: 'Monthly income, BOB' with: incomeInput) expand: false;
@@ -63,8 +64,12 @@ FSLoanPresenter >> defaultLayout [
 		  expand: false;
 		  add: homeLabel expand: false;
 		  add: messageLabel expand: false;
-		  add: table;
-		  add: (self titleLabel: 'Sources (rates change: check them again before deciding)') expand: false;
+		  add: (self
+			   section: 'Offers'
+			   explained: 'Payments include the insurance; a commercial rate follows the TRE after its first year'
+			   with: table);
+		  add: (self headingLabel: 'Sources') expand: false;
+		  add: (self detailLabel: 'Rates change: check them again before deciding') expand: false;
 		  add: sourcesArea height: 110;
 		  yourself
 ]
@@ -120,12 +125,16 @@ FSLoanPresenter >> initializePresenters [
 		                  yourself.
 	homeLabel := self newValueLabel.
 	table := self newTable.
-	{ 'Bank' -> 110. 'Loan' -> 100. 'Rate' -> 430. 'First payment' -> 110. 'Highest payment' -> 110. 'Total interest' -> 120. 'Warnings' -> 400 } withIndexDo: [ :column :index |
-		table addColumn: ((SpStringTableColumn title: column key evaluated: [ :each | (self cellsOf: each) at: index ])
-				 width: column value;
-				 yourself) ].
+	table
+		addColumn: (self column: 'Bank' width: 110 evaluated: [ :each | (self cellsOf: each) at: 1 ]);
+		addColumn: (self column: 'Loan' width: 100 evaluated: [ :each | (self cellsOf: each) at: 2 ]);
+		addColumn: (self column: 'Rate' width: 480 evaluated: [ :each | (self cellsOf: each) at: 3 ]);
+		addColumn: (self numberColumn: 'First payment' width: 110 evaluated: [ :each | (self cellsOf: each) at: 4 ]);
+		addColumn: (self numberColumn: 'Highest payment' width: 120 evaluated: [ :each | (self cellsOf: each) at: 5 ]);
+		addColumn: (self numberColumn: 'Total interest' width: 120 evaluated: [ :each | (self cellsOf: each) at: 6 ]);
+		addColumn: (self column: 'Warnings' evaluated: [ :each | (self cellsOf: each) at: 7 ]).
 	messageLabel := self newLabel
-		                displayColor: [ :text | Color red darker ];
+		                addStyle: 'fsError';
 		                yourself.
 	sourcesArea := self newText
 		               beNotEditable;

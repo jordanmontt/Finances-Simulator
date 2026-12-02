@@ -23,7 +23,7 @@ FSSummaryPresenterTest >> setUp [
 FSSummaryPresenterTest >> testAMissingRateIsExplainedInsteadOfANumber [
 
 	finances removeRate: finances rates first.
-	self assert: (summary netWorthText includesSubstring: 'No exchange rate converts')
+	self assert: summary cardDetails first equals: 'No exchange rate converts BOB to USD yet: add it in Settings'
 ]
 
 { #category : 'tests' }
@@ -31,28 +31,37 @@ FSSummaryPresenterTest >> testAMissingRateLeavesTheBarsEmpty [
 
 	finances removeRate: finances rates first.
 	self assert: summary apartmentProgress equals: 0.
-	self assert: summary projectionRows size equals: 2
+	self assert: summary apartmentStatus equals: '—'.
+	self assert: summary apartmentForecast equals: ''.
+	self assert: summary projectionCaptions size equals: 1
 ]
 
 { #category : 'tests' }
 FSSummaryPresenterTest >> testApartmentGoal [
 
-	self
-		assert: summary apartmentText
-		equals: '10,623.88 USD of 80,000.00 USD · 69,376.12 USD missing · about 37 months (3.1 years) at 1,921.62 USD a month'.
+	self assert: summary apartmentStatus equals: '13 %'.
+	self assert: summary apartmentDetail equals: '10,624 of 80,000 USD · 69,376 USD to go'.
+	self assert: summary apartmentForecast equals: 'About 37 months (3.1 years) at 1,922 USD a month'.
 	self assert: (summary apartmentProgress * 1000) rounded equals: 133
 ]
 
 { #category : 'tests' }
-FSSummaryPresenterTest >> testAverageSpend [
+FSSummaryPresenterTest >> testCards [
 
-	self assert: summary averageSpendText equals: '3,950.00 BOB a month (November 2026 to December 2026)'
+	self assert: summary cardCaptions equals: #( 'Net worth' 'Saved in January 2027' 'Average monthly spending'
+	   'The bank kept' ).
+	self assert: summary cardValues equals: #( '147,999 BOB' '-200 BOB' '3,950 BOB' '18,039 BOB' ).
+	self
+		assert: summary cardDetails
+		equals: #( '≈ 12,650 USD' 'Income 0 BOB · spent 200 BOB' 'November 2026 to December 2026' '0 BOB in 2027' )
 ]
 
 { #category : 'tests' }
 FSSummaryPresenterTest >> testEmergencyFund [
 
-	self assert: summary emergencyFundText equals: '23,700.00 BOB of 23,700.00 BOB (6 months of spend) · complete'.
+	self assert: summary emergencyFundStatus equals: '100 % · complete'.
+	self assert: summary emergencyFundDetail equals: '23,700 of 23,700 BOB'.
+	self assert: summary emergencyFundForecast equals: '6 months of average spending'.
 	self assert: summary emergencyFundProgress equals: 1
 ]
 
@@ -68,26 +77,33 @@ FSSummaryPresenterTest >> testMostExpensiveMonthsComeFirst [
 ]
 
 { #category : 'tests' }
-FSSummaryPresenterTest >> testNetWorthInBolivianosAndDollars [
+FSSummaryPresenterTest >> testNoProjectionDateLeftIsSaid [
 
-	self assert: summary netWorthText equals: '147,999.41 BOB · 12,649.52 USD'
+	finances changeSettings: [ :settings | settings projectionDates: { (Date year: 2026 month: 12 day: 31) } ].
+	self assert: summary projectionCaptions isEmpty.
+	self assert: summary projectionsNote equals: 'No projection date still to come: add one in Plan'
 ]
 
 { #category : 'tests' }
 FSSummaryPresenterTest >> testProjections [
+	"Only the dates still to come, one card each"
 
-	| rows |
-	rows := summary projectionRows.
-	self assert: (rows collect: [ :each | each date ]) equals: {
-		(Date year: 2026 month: 12 day: 31).
-		(Date year: 2027 month: 10 day: 31) }
+	| projection |
+	projection := finances projections last.
+	self assert: summary projectionCaptions equals: #( 'On 31 Oct 2027' ).
+	self assert: summary projectionValues equals: { projection netWorth wholeString }.
+	self
+		assert: summary projectionDetails
+		equals: { ('+' , projection income wholeAmountString , ' payments · -' , projection taxes wholeAmountString , ' taxes · -'
+			 , projection expenses wholeAmountString , ' spending') }.
+	self assert: summary projectionsNote equals: ''
 ]
 
 { #category : 'tests' }
 FSSummaryPresenterTest >> testRefreshesWhenTheFinancesChange [
 
 	self spend: 300 in: 'Food' on: (Date year: 2027 month: 1 day: 10).
-	self assert: (summary thisMonthText includesSubstring: 'expenses 500.00 BOB')
+	self assert: summary cardValues second equals: '-500 BOB'
 ]
 
 { #category : 'tests' }
@@ -95,17 +111,5 @@ FSSummaryPresenterTest >> testStopsListeningWhenAsked [
 
 	summary stopListening.
 	self spend: 300 in: 'Food' on: (Date year: 2027 month: 1 day: 10).
-	self assert: (summary thisMonthText includesSubstring: 'expenses 200.00 BOB')
-]
-
-{ #category : 'tests' }
-FSSummaryPresenterTest >> testThisMonth [
-
-	self assert: summary thisMonthText equals: 'January 2027: income 0.00 BOB · expenses 200.00 BOB · savings -200.00 BOB'
-]
-
-{ #category : 'tests' }
-FSSummaryPresenterTest >> testWhatTheBankKept [
-
-	self assert: summary bankCutText equals: '18,039.24 BOB in total · 0.00 BOB in 2027'
+	self assert: summary cardValues second equals: '-200 BOB'
 ]

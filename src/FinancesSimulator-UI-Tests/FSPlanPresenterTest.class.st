@@ -25,7 +25,7 @@ FSPlanPresenterTest >> testAddAPayment [
 	plan typePaymentDate: '15/03/2027' amount: '9000' invoiced: false.
 	plan pressAddPayment.
 	self assert: finances plannedPayments size equals: 4.
-	self assert: (plan cellsOf: plan paymentRows second) equals: #( '2027-03-15' '9,000.00 EUR' 'No' ).
+	self assert: (plan cellsOf: plan paymentRows second) equals: #( '15 Mar 2027' '9,000.00 EUR' 'No' ).
 	self assert: plan messageText equals: ''
 ]
 
@@ -102,7 +102,7 @@ FSPlanPresenterTest >> testShowsThePlanValues [
 FSPlanPresenterTest >> testShowsThePlannedPayments [
 
 	self assert: plan paymentRows size equals: 3.
-	self assert: (plan cellsOf: plan paymentRows first) equals: #( '2027-02-28' '9,500.00 EUR' 'Yes' )
+	self assert: (plan cellsOf: plan paymentRows first) equals: #( '28 Feb 2027' '9,500.00 EUR' 'Yes' )
 ]
 
 { #category : 'tests' }

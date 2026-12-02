@@ -36,7 +36,7 @@ FSSettingsPresenterTest >> testAddARate [
 
 	settings typeRateDate: '15/01/2027' value: '11,72'.
 	settings pressAddRate.
-	self assert: (settings rateCellsOf: settings rateRows last) equals: #( '2027-01-15' '1 USD = 11.72 BOB' ).
+	self assert: (settings rateCellsOf: settings rateRows last) equals: #( '15 Jan 2027' '1 USD = 11.72 BOB' ).
 	self assert: settings messageText equals: ''
 ]
 
@@ -46,7 +46,7 @@ FSSettingsPresenterTest >> testAddAnAccount [
 	settings selectAccountCurrencyNamed: 'USD'.
 	settings typeAccountName: ' Cash ' openingBalance: '350'.
 	settings pressAddAccount.
-	self assert: (settings accountCellsOf: settings accountRows last) equals: #( 'Cash' 'USD' '350.00 USD' '350.00 USD' ).
+	self assert: (settings accountCellsOf: settings accountRows last) equals: #( 'Cash' '350.00 USD' '350.00 USD' ).
 	self assert: settings messageText equals: ''
 ]
 
@@ -99,17 +99,18 @@ FSSettingsPresenterTest >> testRemoveTheSelectedRate [
 
 { #category : 'tests' }
 FSSettingsPresenterTest >> testShowsTheAccounts [
+	"The amounts say the currency"
 
 	self assert: settings accountRows size equals: 2.
-	self assert: (settings accountCellsOf: settings accountRows first) equals: #( 'BISA' 'BOB' '2,000.00 BOB' '128,484.00 BOB' ).
-	self assert: (settings accountCellsOf: settings accountRows second) equals: #( 'Euros' 'EUR' '1,500.00 EUR' '1,500.00 EUR' )
+	self assert: (settings accountCellsOf: settings accountRows first) equals: #( 'BISA' '2,000.00 BOB' '128,484.00 BOB' ).
+	self assert: (settings accountCellsOf: settings accountRows second) equals: #( 'Euros' '1,500.00 EUR' '1,500.00 EUR' )
 ]
 
 { #category : 'tests' }
 FSSettingsPresenterTest >> testShowsTheRates [
 
 	self assert: settings rateRows size equals: 1.
-	self assert: (settings rateCellsOf: settings rateRows first) equals: #( '2026-11-30' '1 USD = 11.70 BOB' )
+	self assert: (settings rateCellsOf: settings rateRows first) equals: #( '30 Nov 2026' '1 USD = 11.70 BOB' )
 ]
 
 { #category : 'tests' }

@@ -12,6 +12,18 @@ Class {
 	#tag : 'Presenters'
 }
 
+{ #category : 'helpers' }
+FSChartsPresenterTest >> hover: anIndex ofChart: aChartIndex [
+
+	((charts figure charts at: aChartIndex) artists first patches at: anIndex) dispatchEvent: BlMouseEnterEvent new
+]
+
+{ #category : 'helpers' }
+FSChartsPresenterTest >> leave: anIndex ofChart: aChartIndex [
+
+	((charts figure charts at: aChartIndex) artists first patches at: anIndex) dispatchEvent: BlMouseLeaveEvent new
+]
+
 { #category : 'running' }
 FSChartsPresenterTest >> setUp [
 
@@ -25,6 +37,33 @@ FSChartsPresenterTest >> testChartsFollowTheFinances [
 	self spend: 300 in: 'Transport' on: (Date year: 2027 month: 1 day: 10).
 	self assert: charts livingExpensesBars last equals: 'Jan 2027' -> 500.
 	self assert: charts categoryBars last equals: 'Transport' -> 300
+]
+
+{ #category : 'tests' }
+FSChartsPresenterTest >> testHoveringABarShowsItsValue [
+
+	self assert: charts tooltipText equals: ''.
+	self hover: 3 ofChart: 1.
+	self assert: charts tooltipText equals: 'Dec 2026 · 4,400.00 BOB'.
+	self leave: 3 ofChart: 1.
+	self assert: charts tooltipText equals: ''
+]
+
+{ #category : 'tests' }
+FSChartsPresenterTest >> testHoveringACategoryShowsItsShare [
+	"The largest category is drawn on top, so the first bar is the smallest"
+
+	self hover: 1 ofChart: 4.
+	self assert: charts tooltipText equals: 'Food · 5,100.00 BOB · 44 % of living expenses'
+]
+
+{ #category : 'tests' }
+FSChartsPresenterTest >> testHoveringAProjectionSaysSo [
+
+	| projection |
+	projection := finances projectionOn: (Date year: 2027 month: 10 day: 31).
+	self hover: 5 ofChart: 3.
+	self assert: charts tooltipText equals: 'Oct 2027, projected · ' , projection netWorth printString
 ]
 
 { #category : 'tests' }

@@ -21,7 +21,9 @@ BaselineOfFinancesSimulator >> baseline: spec [
 			package: 'FinancesSimulator-Model';
 			package: 'FinancesSimulator-Model-Tests' with: [ spec requires: #( 'FinancesSimulator-Model' ) ];
 			package: 'FinancesSimulator-Model-AcceptanceTests' with: [ spec requires: #( 'FinancesSimulator-Model-Tests' ) ];
-			package: 'FinancesSimulator-UI' with: [ spec requires: #( 'FinancesSimulator-Model' 'BlocPlotter' ) ];
+			package: 'FinancesSimulator-Patches' with: [ spec requires: #( 'BlocPlotter' ) ];
+			package: 'FinancesSimulator-UI'
+			with: [ spec requires: #( 'FinancesSimulator-Model' 'BlocPlotter' 'FinancesSimulator-Patches' ) ];
 			package: 'FinancesSimulator-UI-Tests' with: [ spec requires: #( 'FinancesSimulator-UI' 'FinancesSimulator-Model-Tests' ) ].
 		spec
 			group: 'Core' with: #( 'FinancesSimulator-Model' );

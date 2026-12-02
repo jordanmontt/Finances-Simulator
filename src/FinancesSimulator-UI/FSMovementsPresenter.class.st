@@ -19,9 +19,24 @@ Class {
 }
 
 { #category : 'accessing' }
+FSMovementsPresenter >> amountColorOf: aMovement [
+
+	aMovement isTransfer ifTrue: [ ^ self theme ghostTextColor ].
+	aMovement isIncome ifTrue: [ ^ self theme successTextColor ].
+	^ self theme textColor
+]
+
+{ #category : 'accessing' }
 FSMovementsPresenter >> categoryFilterNames [
 
 	^ categoryFilter items collect: [ :each | each key ] as: Array
+]
+
+{ #category : 'accessing' }
+FSMovementsPresenter >> categoryOf: aMovement [
+
+	aMovement subcategory isEmpty ifTrue: [ ^ aMovement category ].
+	^ aMovement category , ' · ' , aMovement subcategory
 ]
 
 { #category : 'options' }
@@ -39,21 +54,29 @@ FSMovementsPresenter >> cellsOf: aMovement [
 
 	aMovement isTransfer ifTrue: [
 		^ {
-			  aMovement date yyyymmdd.
-			  aMovement typeName.
+			  (self dayNameOf: aMovement date).
 			  (aMovement fromAccount name , ' → ' , aMovement toAccount name).
-			  ''.
-			  ''.
-			  aMovement note.
-			  (aMovement amountOut printString , ' → ' , aMovement amountIn printString) } ].
+			  aMovement typeName.
+			  (self transferAmountOf: aMovement).
+			  aMovement note } ].
 	^ {
-		  aMovement date yyyymmdd.
-		  aMovement typeName.
+		  (self dayNameOf: aMovement date).
 		  aMovement account name.
-		  aMovement category.
-		  aMovement subcategory.
-		  aMovement note.
-		  aMovement amount printString }
+		  (self categoryOf: aMovement).
+		  (self signedAmountOf: aMovement).
+		  aMovement note }
+]
+
+{ #category : 'initialization' }
+FSMovementsPresenter >> columnTitled: aTitle at: anIndex [
+
+	^ self column: aTitle evaluated: [ :each | (self cellsOf: each) at: anIndex ]
+]
+
+{ #category : 'accessing' }
+FSMovementsPresenter >> columnTitles [
+
+	^ table columns collect: [ :each | each title ] as: Array
 ]
 
 { #category : 'initialization' }
@@ -74,9 +97,9 @@ FSMovementsPresenter >> defaultLayout [
 		  spacing: 8;
 		  add: (SpBoxLayout newLeftToRight
 			   spacing: 8;
-			   add: monthFilter;
-			   add: typeFilter;
-			   add: categoryFilter;
+			   add: monthFilter width: 220;
+			   add: typeFilter width: 160;
+			   add: categoryFilter width: 220;
 			   yourself)
 		  expand: false;
 		  add: table;
@@ -104,6 +127,7 @@ FSMovementsPresenter >> footerText [
 
 { #category : 'initialization' }
 FSMovementsPresenter >> initializePresenters [
+	"The note comes last, so that the scroll bar never hides the end of an amount"
 
 	monthFilter := self newDropList display: [ :each | each key ].
 	typeFilter := self newDropList
@@ -112,9 +136,19 @@ FSMovementsPresenter >> initializePresenters [
 		              yourself.
 	categoryFilter := self newDropList display: [ :each | each key ].
 	table := self newTable.
-	#( 'Date' 'Type' 'Account' 'Category' 'Subcategory' 'Note' 'Amount' ) withIndexDo: [ :title :index |
-		table addColumn: (SpStringTableColumn title: title evaluated: [ :each | (self cellsOf: each) at: index ]) ].
+	table
+		addColumn: ((self columnTitled: 'Date' at: 1) width: 100);
+		addColumn: ((self columnTitled: 'Account' at: 2) width: 130);
+		addColumn: ((self columnTitled: 'Category' at: 3) width: 190);
+		addColumn: ((self columnTitled: 'Amount' at: 4)
+			 width: 190;
+			 displayAlignment: [ :each | SpColumnAlignment right ];
+			 displayColor: [ :each | self amountColorOf: each ];
+			 yourself);
+		addColumn: (self columnTitled: 'Note' at: 5).
 	footerLabel := self newLabel
+		               addStyle: 'fsDetail';
+		               yourself
 ]
 
 { #category : 'accessing' }
@@ -177,6 +211,28 @@ FSMovementsPresenter >> selectMonthNamed: aString [
 FSMovementsPresenter >> selectTypeNamed: aString [
 
 	self select: aString in: typeFilter
+]
+
+{ #category : 'accessing' }
+FSMovementsPresenter >> signedAmountOf: aMovement [
+
+	| amount |
+	amount := aMovement signedAmount.
+	amount isPositive ifTrue: [ ^ '+' , amount printString ].
+	^ amount printString
+]
+
+{ #category : 'accessing' }
+FSMovementsPresenter >> sortableColumnTitles [
+
+	^ (table columns select: [ :each | each isSortable ]) collect: [ :each | each title ] as: Array
+]
+
+{ #category : 'accessing' }
+FSMovementsPresenter >> transferAmountOf: aTransfer [
+
+	aTransfer amountOut = aTransfer amountIn ifTrue: [ ^ aTransfer amountOut printString ].
+	^ aTransfer amountOut printString , ' → ' , aTransfer amountIn printString
 ]
 
 { #category : 'options' }

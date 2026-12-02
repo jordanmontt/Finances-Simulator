@@ -8,10 +8,14 @@ Class {
 	#superclass : 'FSPresenter',
 	#instVars : [
 		'canvas',
-		'figure'
+		'figure',
+		'tooltip',
+		'tooltipLabel',
+		'tooltipText'
 	],
-	#category : 'FinancesSimulator-UI',
-	#package : 'FinancesSimulator-UI'
+	#category : 'FinancesSimulator-UI-Presenters',
+	#package : 'FinancesSimulator-UI',
+	#tag : 'Presenters'
 }
 
 { #category : 'drawing' }
@@ -23,11 +27,13 @@ FSChartsPresenter >> amountTextOf: aNumber [
 ]
 
 { #category : 'drawing' }
-FSChartsPresenter >> bars: someBars colors: aBlock on: aChart [
+FSChartsPresenter >> bars: someBars colors: aColorBlock tips: aTipBlock on: aChart [
 
+	| plot |
 	someBars ifEmpty: [ ^ self ].
-	(aChart barX: (someBars collect: [ :each | each key ]) height: (someBars collect: [ :each | each value asFloat ])) color:
-		(someBars collect: aBlock).
+	plot := aChart barX: (someBars collect: [ :each | each key ]) height: (someBars collect: [ :each | each value asFloat ]).
+	plot color: (someBars collect: aColorBlock).
+	self hover: plot telling: [ :index | aTipBlock value: (someBars at: index) ].
 	aChart
 		yTickFormatter: [ :value | self amountTextOf: value ];
 		grid: true
@@ -53,11 +59,17 @@ FSChartsPresenter >> categoryBars [
 FSChartsPresenter >> categoryBars: someBars on: aChart [
 	"Horizontal bars, the largest on top"
 
-	| bars |
+	| bars total plot |
 	someBars ifEmpty: [ ^ self ].
 	bars := someBars reversed.
-	(aChart barhY: (bars collect: [ :each | each key ]) width: (bars collect: [ :each | each value asFloat ])) color:
-		self expenseColor.
+	total := someBars inject: 0 into: [ :sum :each | sum + each value ].
+	plot := aChart barhY: (bars collect: [ :each | each key ]) width: (bars collect: [ :each | each value asFloat ]).
+	plot color: self expenseColor.
+	self hover: plot telling: [ :index |
+		| bar |
+		bar := bars at: index.
+		bar key , ' · ' , (FSMoney bob: bar value) printString , ' · ' , (bar value * 100 / total) rounded printString
+		, ' % of living expenses' ].
 	aChart
 		xTickFormatter: [ :value | self amountTextOf: value ];
 		grid: true
@@ -92,6 +104,23 @@ FSChartsPresenter >> expenseColor [
 FSChartsPresenter >> figure [
 
 	^ figure
+]
+
+{ #category : 'drawing' }
+FSChartsPresenter >> hideTooltipOver: aPatch [
+
+	tooltipText := ''.
+	aPatch opacity: 1.
+	tooltip visibility: BlVisibility hidden
+]
+
+{ #category : 'drawing' }
+FSChartsPresenter >> hover: aBarPlot telling: aBlock [
+	"Show what aBlock answers for the bar under the mouse"
+
+	aBarPlot
+		whenPatch: BlMouseEnterEvent do: [ :event :bar | self showTooltip: (aBlock value: bar bin) over: bar ];
+		whenPatch: BlMouseLeaveEvent do: [ :event :bar | self hideTooltipOver: bar ]
 ]
 
 { #category : 'initialization' }
@@ -136,7 +165,7 @@ FSChartsPresenter >> netWorthTitle [
 { #category : 'drawing' }
 FSChartsPresenter >> newFigure [
 
-	| titles result savings netWorth projected |
+	| titles result netWorth projected |
 	titles := self chartTitles.
 	result := BpFigure new
 		          rows: 2 columns: 2;
@@ -144,14 +173,18 @@ FSChartsPresenter >> newFigure [
 			          c horizontal matchParent.
 			          c vertical matchParent ];
 		          yourself.
-	self bars: self livingExpensesBars colors: [ :each | self expenseColor ] on: (result chartAtRow: 1 column: 1).
-	savings := self savingsBars.
 	self
-		bars: savings
+		bars: self livingExpensesBars
+		colors: [ :each | self expenseColor ]
+		tips: [ :each | self tipOf: each ]
+		on: (result chartAtRow: 1 column: 1).
+	self
+		bars: self savingsBars
 		colors: [ :each |
 			each value < 0
 				ifTrue: [ self lossColor ]
 				ifFalse: [ self savingColor ] ]
+		tips: [ :each | self tipOf: each ]
 		on: (result chartAtRow: 1 column: 2).
 	netWorth := self netWorthBars.
 	projected := self projectedNetWorthBars.
@@ -161,10 +194,38 @@ FSChartsPresenter >> newFigure [
 			(projected includes: each)
 				ifTrue: [ self projectionColor ]
 				ifFalse: [ self savingColor ] ]
+		tips: [ :each |
+			(projected includes: each)
+				ifTrue: [ each key , ', projected · ' , (FSMoney bob: each value) printString ]
+				ifFalse: [ self tipOf: each ] ]
 		on: (result chartAtRow: 2 column: 1).
 	self categoryBars: self categoryBars on: (result chartAtRow: 2 column: 2).
 	result charts with: titles do: [ :chart :title | chart title: title ].
 	^ result
+]
+
+{ #category : 'drawing' }
+FSChartsPresenter >> newTooltip [
+	"A dark box with the value of the bar under the mouse; it never takes the mouse itself"
+
+	tooltipLabel := BlTextElement new.
+	tooltip := BlElement new
+		           layout: BlLinearLayout horizontal;
+		           constraintsDo: [ :c |
+			           c horizontal fitContent.
+			           c vertical fitContent ];
+		           padding: (BlInsets
+			            top: 6
+			            left: 10
+			            bottom: 6
+			            right: 10);
+		           geometry: (BlRoundedRectangleGeometry cornerRadius: 6);
+		           background: (Color fromHexString: '1F2933');
+		           visibility: BlVisibility hidden;
+		           addChild: tooltipLabel;
+		           yourself.
+	tooltip preventMeAndChildrenMouseEvents.
+	^ tooltip
 ]
 
 { #category : 'chart data' }
@@ -186,7 +247,14 @@ FSChartsPresenter >> projectionColor [
 FSChartsPresenter >> refresh [
 
 	figure := self newFigure.
-	canvas blocElement: figure
+	tooltipText := ''.
+	canvas blocElement: (BlElement new
+		 constraintsDo: [ :c |
+			 c horizontal matchParent.
+			 c vertical matchParent ];
+		 addChild: figure;
+		 addChild: self newTooltip;
+		 yourself)
 ]
 
 { #category : 'drawing' }
@@ -206,4 +274,33 @@ FSChartsPresenter >> savingsBars [
 FSChartsPresenter >> shortNameOf: aDate [
 
 	^ (aDate monthName first: 3) , ' ' , aDate year printString
+]
+
+{ #category : 'drawing' }
+FSChartsPresenter >> showTooltip: aString over: aPatch [
+
+	| anchor |
+	tooltipText := aString.
+	tooltipLabel text: (aString asRopedText
+		 fontSize: 12;
+		 foreground: Color white;
+		 yourself).
+	aPatch opacity: 0.75.
+	anchor := tooltip parent globalPointToLocal: aPatch boundsInSpace asRectangle topCenter.
+	tooltip
+		position: (anchor x - 60 max: 0) @ (anchor y - 34 max: 0);
+		visibility: BlVisibility visible
+]
+
+{ #category : 'drawing' }
+FSChartsPresenter >> tipOf: aBar [
+
+	^ aBar key , ' · ' , (FSMoney bob: aBar value) printString
+]
+
+{ #category : 'accessing' }
+FSChartsPresenter >> tooltipText [
+	"What the tooltip says, empty when it is hidden"
+
+	^ tooltipText
 ]

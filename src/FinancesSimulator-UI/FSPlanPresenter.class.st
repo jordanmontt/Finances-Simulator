@@ -57,7 +57,7 @@ FSPlanPresenter >> canRemovePayment [
 FSPlanPresenter >> cellsOf: aPlannedPayment [
 
 	^ {
-		  aPlannedPayment date yyyymmdd.
+		  (self dayNameOf: aPlannedPayment date).
 		  aPlannedPayment amount printString.
 		  (aPlannedPayment isInvoiced
 			   ifTrue: [ 'Yes' ]
@@ -74,32 +74,44 @@ FSPlanPresenter >> connectPresenters [
 { #category : 'layout' }
 FSPlanPresenter >> defaultLayout [
 
-	^ SpBoxLayout newTopToBottom
-		  borderWidth: 12;
-		  spacing: 8;
-		  add: (self section: 'Payments still to come' with: paymentsTable);
-		  add: (SpBoxLayout newLeftToRight
-			   spacing: 4;
-			   add: paymentDateInput;
-			   add: paymentCurrencyList width: 70;
-			   add: paymentAmountInput;
-			   add: invoicedCheckBox expand: false;
-			   add: addPaymentButton expand: false;
-			   add: removePaymentButton expand: false;
-			   yourself)
-		  expand: false;
-		  add: (self titleLabel: 'Plan') expand: false;
-		  add: (self row: 'Emergency fund, months of spending' with: emergencyMonthsInput) expand: false;
-		  add: (self row: 'Apartment goal, USD' with: goalInput) expand: false;
-		  add: (self row: 'Taxes on invoiced payments, %' with: taxRateInput) expand: false;
-		  add: (self row: 'Tax categories' with: taxCategoriesInput) expand: false;
-		  add: (self row: 'Adaptation months' with: adaptationMonthsInput) expand: false;
-		  add: (self row: 'Projection dates' with: projectionDatesInput) expand: false;
-		  add: (SpBoxLayout newLeftToRight
-			   add: saveButton expand: false;
-			   yourself)
-		  expand: false;
-		  add: messageLabel expand: false;
+	^ SpBoxLayout newLeftToRight
+		  borderWidth: 16;
+		  spacing: 32;
+		  add: (SpBoxLayout newTopToBottom
+			   spacing: 8;
+			   add: (self section: 'Payments still to come' explained: 'The contract payments not received yet' with: paymentsTable);
+			   add: (SpBoxLayout newLeftToRight
+				    spacing: 4;
+				    add: paymentDateInput;
+				    add: paymentCurrencyList width: 70;
+				    add: paymentAmountInput;
+				    yourself)
+			   expand: false;
+			   add: (SpBoxLayout newLeftToRight
+				    spacing: 8;
+				    vAlignCenter;
+				    add: invoicedCheckBox;
+				    add: addPaymentButton expand: false;
+				    add: removePaymentButton expand: false;
+				    yourself)
+			   expand: false;
+			   yourself);
+		  add: (SpBoxLayout newTopToBottom
+			   spacing: 8;
+			   add: (self headingLabel: 'Plan') expand: false;
+			   add: (self detailLabel: 'The goals, the taxes and the dates the Summary uses') expand: false;
+			   add: (self row: 'Emergency fund, months of spending' with: emergencyMonthsInput) expand: false;
+			   add: (self row: 'Apartment goal, USD' with: goalInput) expand: false;
+			   add: (self row: 'Taxes on invoiced payments, %' with: taxRateInput) expand: false;
+			   add: (self row: 'Tax categories' with: taxCategoriesInput) expand: false;
+			   add: (self row: 'Adaptation months' with: adaptationMonthsInput) expand: false;
+			   add: (self row: 'Projection dates' with: projectionDatesInput) expand: false;
+			   add: (SpBoxLayout newLeftToRight
+				    add: saveButton expand: false;
+				    yourself)
+			   expand: false;
+			   add: messageLabel expand: false;
+			   yourself);
 		  yourself
 ]
 
@@ -121,8 +133,10 @@ FSPlanPresenter >> fillPlanInputs [
 FSPlanPresenter >> initializePresenters [
 
 	paymentsTable := self newTable.
-	#( 'Date' 'Amount' 'Invoiced' ) withIndexDo: [ :title :index |
-		paymentsTable addColumn: (SpStringTableColumn title: title evaluated: [ :each | (self cellsOf: each) at: index ]) ].
+	paymentsTable
+		addColumn: (self column: 'Date' width: 110 evaluated: [ :each | (self cellsOf: each) at: 1 ]);
+		addColumn: (self numberColumn: 'Amount' width: 120 evaluated: [ :each | (self cellsOf: each) at: 2 ]);
+		addColumn: (self column: 'Invoiced' evaluated: [ :each | (self cellsOf: each) at: 3 ]).
 	paymentDateInput := self newTextInput
 		                    placeholder: 'Date, 28/02/2027';
 		                    yourself.
@@ -159,7 +173,7 @@ FSPlanPresenter >> initializePresenters [
 		              action: [ self savePlan ];
 		              yourself.
 	messageLabel := self newLabel
-		                displayColor: [ :text | Color red darker ];
+		                addStyle: 'fsError';
 		                yourself.
 	self fillPlanInputs
 ]

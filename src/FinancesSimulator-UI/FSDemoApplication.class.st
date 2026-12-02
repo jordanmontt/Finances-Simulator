@@ -4,8 +4,9 @@ I am the app on made-up data (FSDemoData), to try it without real data. Each tim
 Class {
 	#name : 'FSDemoApplication',
 	#superclass : 'FSApplication',
-	#category : 'FinancesSimulator-UI',
-	#package : 'FinancesSimulator-UI'
+	#category : 'FinancesSimulator-UI-Application',
+	#package : 'FinancesSimulator-UI',
+	#tag : 'Application'
 }
 
 { #category : 'initialization' }

@@ -1,130 +1,120 @@
 "
-I am the Summary page: what the user owns, this month's savings, the average spend, what the bank kept, the emergency fund, the apartment goal, the projections and the most expensive months.
+I am the Summary page. At the top, four tiles: what the user owns, what they saved this month, their average monthly spending and what the bank kept. Then the two goals, the emergency fund and the apartment, with how far they are. At the bottom, what they will have on the projection dates still to come, and the months that cost the most.
 "
 Class {
 	#name : 'FSSummaryPresenter',
 	#superclass : 'FSPresenter',
 	#instVars : [
-		'netWorthLabel',
-		'thisMonthLabel',
-		'averageSpendLabel',
-		'bankCutLabel',
-		'emergencyFundLabel',
-		'emergencyFundBar',
-		'apartmentLabel',
-		'apartmentBar',
-		'projectionsTable',
-		'monthsTable'
+		'monthsTable',
+		'cards',
+		'emergencyFundGoal',
+		'apartmentGoal',
+		'projectionCards',
+		'projectionsRow',
+		'projectionsNoteLabel'
 	],
 	#category : 'FinancesSimulator-UI-Presenters',
 	#package : 'FinancesSimulator-UI',
 	#tag : 'Presenters'
 }
 
-{ #category : 'descriptions' }
-FSSummaryPresenter >> apartmentDescription [
+{ #category : 'accessing' }
+FSSummaryPresenter >> apartmentDetail [
 
-	^ self describe: [
-		  | goal |
-		  goal := finances apartmentGoal.
-		  goal saved printString , ' of ' , goal goal printString , ' · ' , (self reachDescriptionOf: goal) ]
+	^ apartmentGoal detailText
+]
+
+{ #category : 'accessing' }
+FSSummaryPresenter >> apartmentForecast [
+
+	^ apartmentGoal forecastText
 ]
 
 { #category : 'accessing' }
 FSSummaryPresenter >> apartmentProgress [
 
-	^ apartmentBar value
+	^ apartmentGoal progress
 ]
 
 { #category : 'accessing' }
-FSSummaryPresenter >> apartmentText [
+FSSummaryPresenter >> apartmentStatus [
 
-	^ apartmentLabel label
-]
-
-{ #category : 'descriptions' }
-FSSummaryPresenter >> averageSpendDescription [
-
-	| months |
-	months := finances averagedMonths.
-	months ifEmpty: [ ^ 'No complete month yet' ].
-	^ self describe: [
-		  finances averageMonthlySpend printString , ' a month (' , (self monthNameOf: months first) , ' to '
-		  , (self monthNameOf: months last) , ')' ]
+	^ apartmentGoal statusText
 ]
 
 { #category : 'accessing' }
-FSSummaryPresenter >> averageSpendText [
+FSSummaryPresenter >> cardCaptions [
 
-	^ averageSpendLabel label
-]
-
-{ #category : 'descriptions' }
-FSSummaryPresenter >> bankCutDescription [
-
-	| year |
-	year := finances today year.
-	^ finances totalBankCut printString , ' in total · ' , (finances bankCutIn: year) printString , ' in ' , year printString
+	^ cards collect: [ :each | each captionText ]
 ]
 
 { #category : 'accessing' }
-FSSummaryPresenter >> bankCutText [
+FSSummaryPresenter >> cardDetails [
 
-	^ bankCutLabel label
+	^ cards collect: [ :each | each detailText ]
+]
+
+{ #category : 'accessing' }
+FSSummaryPresenter >> cardValues [
+
+	^ cards collect: [ :each | each valueText ]
 ]
 
 { #category : 'layout' }
 FSSummaryPresenter >> defaultLayout [
 
 	^ SpBoxLayout newTopToBottom
-		  borderWidth: 12;
-		  spacing: 14;
-		  add: (SpBoxLayout newLeftToRight
-			   spacing: 24;
-			   add: (self card: 'Net worth' with: netWorthLabel);
-			   add: (self card: 'The bank kept' with: bankCutLabel);
-			   yourself)
+		  borderWidth: 16;
+		  spacing: 20;
+		  add: (cards
+			   inject: (SpBoxLayout newLeftToRight
+				    spacing: 12;
+				    yourself)
+			   into: [ :row :each |
+				   row add: each.
+				   row ])
 		  expand: false;
 		  add: (SpBoxLayout newLeftToRight
-			   spacing: 24;
-			   add: (self card: 'This month' with: thisMonthLabel);
-			   add: (self card: 'Average spend' with: averageSpendLabel);
+			   spacing: 32;
+			   add: emergencyFundGoal;
+			   add: apartmentGoal;
 			   yourself)
 		  expand: false;
-		  add: (self card: 'Emergency fund' with: emergencyFundLabel) expand: false;
-		  add: emergencyFundBar expand: false;
-		  add: (self card: 'Apartment' with: apartmentLabel) expand: false;
-		  add: apartmentBar expand: false;
-		  add: (SpBoxLayout newLeftToRight
-			   spacing: 12;
-			   add: projectionsTable;
-			   add: monthsTable;
-			   yourself);
+		  add: (SpBoxLayout newTopToBottom
+			   spacing: 4;
+			   add: (self headingLabel: 'What you will have') expand: false;
+			   add: (self detailLabel:
+				    'Your net worth on each projection date: today''s, plus the contract payments still to come at the bank''s rate, less their taxes and the spending expected until then')
+			   expand: false;
+			   yourself)
+		  expand: false;
+		  add: projectionsRow expand: false;
+		  add: (self section: 'Most expensive months' explained: 'Living expenses, taxes left out' with: monthsTable);
 		  yourself
 ]
 
-{ #category : 'descriptions' }
-FSSummaryPresenter >> emergencyFundDescription [
+{ #category : 'accessing' }
+FSSummaryPresenter >> emergencyFundDetail [
 
-	^ self describe: [
-		  | fund |
-		  fund := finances emergencyFund.
-		  fund saved printString , ' of ' , fund target printString , ' (' , finances settings emergencyFundMonths printString
-		  , ' months of spend) · ' , (fund isComplete
-			   ifTrue: [ 'complete' ]
-			   ifFalse: [ fund missing printString , ' missing' ]) ]
+	^ emergencyFundGoal detailText
+]
+
+{ #category : 'accessing' }
+FSSummaryPresenter >> emergencyFundForecast [
+
+	^ emergencyFundGoal forecastText
 ]
 
 { #category : 'accessing' }
 FSSummaryPresenter >> emergencyFundProgress [
 
-	^ emergencyFundBar value
+	^ emergencyFundGoal progress
 ]
 
 { #category : 'accessing' }
-FSSummaryPresenter >> emergencyFundText [
+FSSummaryPresenter >> emergencyFundStatus [
 
-	^ emergencyFundLabel label
+	^ emergencyFundGoal statusText
 ]
 
 { #category : 'accessing' }
@@ -133,96 +123,202 @@ FSSummaryPresenter >> expensiveMonthRows [
 	^ monthsTable items
 ]
 
+{ #category : 'descriptions' }
+FSSummaryPresenter >> forecastOf: aGoalProgress [
+
+	aGoalProgress isReached ifTrue: [ ^ '' ].
+	aGoalProgress isReachable ifFalse: [ ^ 'Not reachable at the current pace' ].
+	^ 'About ' , aGoalProgress monthsToReach printString , ' months (' , (aGoalProgress yearsToReach printShowingDecimalPlaces: 1)
+	  , ' years) at ' , aGoalProgress monthlyPace wholeString , ' a month'
+]
+
 { #category : 'initialization' }
 FSSummaryPresenter >> initializePresenters [
 
-	netWorthLabel := self newValueLabel.
-	thisMonthLabel := self newValueLabel.
-	averageSpendLabel := self newValueLabel.
-	bankCutLabel := self newValueLabel.
-	emergencyFundLabel := self newValueLabel.
-	emergencyFundBar := self newProgressBar.
-	apartmentLabel := self newValueLabel.
-	apartmentBar := self newProgressBar.
-	projectionsTable := self newTable
-		                    addColumn: (SpStringTableColumn title: 'Projection on' evaluated: [ :each | each date yyyymmdd ]);
-		                    addColumn: (SpStringTableColumn title: 'Net worth' evaluated: [ :each | each netWorth printString ]);
-		                    addColumn: (SpStringTableColumn title: 'Payments' evaluated: [ :each | each income printString ]);
-		                    addColumn: (SpStringTableColumn title: 'Taxes' evaluated: [ :each | each taxes printString ]);
-		                    addColumn: (SpStringTableColumn title: 'Spend' evaluated: [ :each | each expenses printString ]);
-		                    yourself.
+	cards := (1 to: 4) collect: [ :each | self instantiate: FSCardPresenter ].
+	emergencyFundGoal := (self instantiate: FSGoalPresenter)
+		                     title: 'Emergency fund';
+		                     yourself.
+	apartmentGoal := (self instantiate: FSGoalPresenter)
+		                 title: 'Apartment';
+		                 yourself.
+	projectionCards := #(  ).
+	projectionsRow := SpBoxLayout newLeftToRight
+		                  spacing: 12;
+		                  yourself.
+	projectionsNoteLabel := self detailLabel: ''.
 	monthsTable := self newTable
-		               addColumn: (SpStringTableColumn title: 'Month' evaluated: [ :each | self monthNameOf: each key ]);
-		               addColumn: (SpStringTableColumn title: 'Living expenses' evaluated: [ :each | each value printString ]);
+		               addColumn: ((self column: 'Month' evaluated: [ :each | self monthNameOf: each key ]) width: 240);
+		               addColumn: ((self column: 'Living expenses' evaluated: [ :each | each value wholeString ])
+			                width: 140;
+			                displayAlignment: [ :each | SpColumnAlignment right ];
+			                yourself);
+		               addColumn: (self column: '' evaluated: [ :each | '' ]);
 		               yourself
 ]
 
-{ #category : 'descriptions' }
-FSSummaryPresenter >> netWorthDescription [
+{ #category : 'updating' }
+FSSummaryPresenter >> newProjectionCard: aProjection [
 
-	^ self describe: [ (finances netWorthIn: FSCurrency bob) printString , ' · ' , (finances netWorthIn: FSCurrency usd) printString ]
+	^ (self instantiate: FSCardPresenter)
+		  caption: 'On ' , (self dayNameOf: aProjection date);
+		  value: aProjection netWorth wholeString;
+		  detail: '+' , aProjection income wholeAmountString , ' payments · -' , aProjection taxes wholeAmountString , ' taxes · -'
+			  , aProjection expenses wholeAmountString , ' spending';
+		  yourself
 ]
 
 { #category : 'accessing' }
-FSSummaryPresenter >> netWorthText [
+FSSummaryPresenter >> projectionCaptions [
 
-	^ netWorthLabel label
-]
-
-{ #category : 'private' }
-FSSummaryPresenter >> progressOf: aBlock [
-	"The labels say why when a rate is missing; the bar then stays empty"
-
-	^ aBlock
-		  on: FSMissingRate
-		  do: [ 0 ]
+	^ projectionCards collect: [ :each | each captionText ]
 ]
 
 { #category : 'accessing' }
-FSSummaryPresenter >> projectionRows [
+FSSummaryPresenter >> projectionDetails [
 
-	^ projectionsTable items
+	^ projectionCards collect: [ :each | each detailText ]
 ]
 
-{ #category : 'descriptions' }
-FSSummaryPresenter >> reachDescriptionOf: aGoalProgress [
+{ #category : 'accessing' }
+FSSummaryPresenter >> projectionValues [
 
-	aGoalProgress isReached ifTrue: [ ^ 'reached' ].
-	aGoalProgress isReachable ifFalse: [ ^ aGoalProgress missing printString , ' missing · not reachable at the current pace' ].
-	^ aGoalProgress missing printString , ' missing · about ' , aGoalProgress monthsToReach printString , ' months ('
-	  , (aGoalProgress yearsToReach printShowingDecimalPlaces: 1) , ' years) at ' , aGoalProgress monthlyPace printString
-	  , ' a month'
+	^ projectionCards collect: [ :each | each valueText ]
+]
+
+{ #category : 'accessing' }
+FSSummaryPresenter >> projectionsNote [
+
+	^ projectionsNoteLabel label
 ]
 
 { #category : 'updating' }
 FSSummaryPresenter >> refresh [
 
-	netWorthLabel label: self netWorthDescription.
-	thisMonthLabel label: self thisMonthDescription.
-	averageSpendLabel label: self averageSpendDescription.
-	bankCutLabel label: self bankCutDescription.
-	emergencyFundLabel label: self emergencyFundDescription.
-	emergencyFundBar fixedAt: (self progressOf: [ finances emergencyFund progress ]).
-	apartmentLabel label: self apartmentDescription.
-	apartmentBar fixedAt: (self progressOf: [ finances apartmentGoal progress ]).
-	projectionsTable items: ([ finances projections ]
-		 on: FSMissingRate
-		 do: [ #(  ) ]).
+	self refreshCards.
+	self showGoal: emergencyFundGoal from: [ self showEmergencyFund ].
+	self showGoal: apartmentGoal from: [ self showApartment ].
+	self refreshProjections.
 	monthsTable items: (finances monthsByLivingExpenses collect: [ :each | each -> (finances livingExpensesIn: each) ])
 ]
 
-{ #category : 'descriptions' }
-FSSummaryPresenter >> thisMonthDescription [
+{ #category : 'updating' }
+FSSummaryPresenter >> refreshCards [
 
-	| month |
+	| month averaged |
 	month := finances today month.
-	^ self describe: [
-		  (self monthNameOf: month) , ': income ' , (finances incomeIn: month) printString , ' · expenses '
-		  , (finances expensesIn: month) printString , ' · savings ' , (finances savingsIn: month) printString ]
+	averaged := finances averagedMonths.
+	(cards at: 1)
+		caption: 'Net worth';
+		value: (self valueOf: [ (finances netWorthIn: FSCurrency bob) wholeString ]);
+		detail: (self describe: [ '≈ ' , (finances netWorthIn: FSCurrency usd) wholeString ]).
+	(cards at: 2)
+		caption: 'Saved in ' , (self monthNameOf: month);
+		value: (self valueOf: [ (finances savingsIn: month) wholeString ]);
+		detail:
+			(self describe: [ 'Income ' , (finances incomeIn: month) wholeString , ' · spent ' , (finances expensesIn: month) wholeString ]).
+	(cards at: 3) caption: 'Average monthly spending'.
+	averaged
+		ifEmpty: [
+			(cards at: 3)
+				value: '—';
+				detail: 'No complete month yet' ]
+		ifNotEmpty: [
+			(cards at: 3)
+				value: (self valueOf: [ finances averageMonthlySpend wholeString ]);
+				detail: (self monthNameOf: averaged first) , ' to ' , (self monthNameOf: averaged last) ].
+	(cards at: 4)
+		caption: 'The bank kept';
+		value: finances totalBankCut wholeString;
+		detail: (finances bankCutIn: month year) wholeString , ' in ' , month year printString
 ]
 
-{ #category : 'accessing' }
-FSSummaryPresenter >> thisMonthText [
+{ #category : 'updating' }
+FSSummaryPresenter >> refreshProjections [
+	"One card per projection date still to come, or a line saying why there is none"
 
-	^ thisMonthLabel label
+	projectionsRow removeAll.
+	projectionCards := #(  ).
+	[
+		projectionCards := (finances projections select: [ :each | each date > finances today ]) collect: [ :each |
+			                   self newProjectionCard: each ].
+		projectionsNoteLabel label:
+			(projectionCards ifEmpty: [ 'No projection date still to come: add one in Plan' ] ifNotEmpty: [ '' ]) ]
+		on: FSMissingRate
+		do: [ :error | projectionsNoteLabel label: error messageText , ' yet: add it in Settings' ].
+	projectionCards ifEmpty: [ ^ projectionsRow add: projectionsNoteLabel ].
+	projectionCards do: [ :each | projectionsRow add: each ]
+]
+
+{ #category : 'descriptions' }
+FSSummaryPresenter >> saved: saved of: target missing: missing done: isDone [
+	"Like 10,624 of 80,000 USD · 69,376 USD to go"
+
+	| text |
+	text := saved wholeAmountString , ' of ' , target wholeString.
+	isDone ifTrue: [ ^ text ].
+	^ text , ' · ' , missing wholeString , ' to go'
+]
+
+{ #category : 'updating' }
+FSSummaryPresenter >> showApartment [
+
+	| goal |
+	goal := finances apartmentGoal.
+	apartmentGoal
+		progress: goal progress;
+		status: (self statusOf: goal progress done: 'reached');
+		detail: (self
+			 saved: goal saved
+			 of: goal goal
+			 missing: goal missing
+			 done: goal isReached);
+		forecast: (self forecastOf: goal)
+]
+
+{ #category : 'updating' }
+FSSummaryPresenter >> showEmergencyFund [
+
+	| fund |
+	fund := finances emergencyFund.
+	emergencyFundGoal
+		progress: fund progress;
+		status: (self statusOf: fund progress done: 'complete');
+		detail: (self
+			 saved: fund saved
+			 of: fund target
+			 missing: fund missing
+			 done: fund isComplete);
+		forecast: finances settings emergencyFundMonths printString , ' months of average spending'
+]
+
+{ #category : 'updating' }
+FSSummaryPresenter >> showGoal: aGoal from: aBlock [
+	"When an exchange rate is missing, the goal says which one and its bar stays empty"
+
+	aBlock
+		on: FSMissingRate
+		do: [ :error |
+			aGoal
+				progress: 0;
+				status: '—';
+				detail: error messageText , ' yet: add it in Settings';
+				forecast: '' ]
+]
+
+{ #category : 'descriptions' }
+FSSummaryPresenter >> statusOf: aProgress done: aWord [
+	"Like 13 % or 100 % · complete; a goal shows 100 % only once it is done"
+
+	aProgress >= 1 ifTrue: [ ^ '100 % · ' , aWord ].
+	^ (aProgress * 100) truncated printString , ' %'
+]
+
+{ #category : 'private' }
+FSSummaryPresenter >> valueOf: aBlock [
+	"A tile shows a dash when an exchange rate is missing; its detail says which one"
+
+	^ aBlock
+		  on: FSMissingRate
+		  do: [ '—' ]
 ]

@@ -179,16 +179,24 @@ FSMoney >> negated [
 FSMoney >> printAmountOn: aStream [
 	"Two decimals and a comma every three digits, like 138,084.00"
 
-	| cents digits |
+	| cents |
 	cents := (amount * 100) rounded.
 	cents < 0 ifTrue: [ aStream nextPut: $- ].
-	digits := (cents abs // 100) printString.
-	digits withIndexDo: [ :digit :index |
-		(index > 1 and: [ digits size - index + 1 \\ 3 = 0 ]) ifTrue: [ aStream nextPut: $, ].
-		aStream nextPut: digit ].
+	self printGrouped: cents abs // 100 on: aStream.
 	aStream
 		nextPut: $.;
 		nextPutAll: (cents abs \\ 100 printPaddedWith: $0 to: 2)
+]
+
+{ #category : 'printing' }
+FSMoney >> printGrouped: anInteger on: aStream [
+	"A comma every three digits, like 138,084"
+
+	| digits |
+	digits := anInteger printString.
+	digits withIndexDo: [ :digit :index |
+		(index > 1 and: [ digits size - index + 1 \\ 3 = 0 ]) ifTrue: [ aStream nextPut: $, ].
+		aStream nextPut: digit ]
 ]
 
 { #category : 'printing' }
@@ -218,6 +226,24 @@ FSMoney >> setAmount: aNumber currency: aCurrency [
 
 	amount := aNumber.
 	currency := aCurrency
+]
+
+{ #category : 'printing' }
+FSMoney >> wholeAmountString [
+	"Rounded to a unit, without the currency: 147,999"
+
+	| units |
+	units := amount rounded.
+	^ String streamContents: [ :stream |
+		  units < 0 ifTrue: [ stream nextPut: $- ].
+		  self printGrouped: units abs on: stream ]
+]
+
+{ #category : 'printing' }
+FSMoney >> wholeString [
+	"Rounded to a unit, for a value read at a glance: 147,999 BOB"
+
+	^ self wholeAmountString , ' ' , currency printString
 ]
 
 { #category : 'private' }

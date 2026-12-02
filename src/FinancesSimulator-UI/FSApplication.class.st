@@ -79,6 +79,13 @@ FSApplication >> finances [
 	^ finances
 ]
 
+{ #category : 'initialization' }
+FSApplication >> initialize [
+
+	super initialize.
+	self addStyleSheetFromString: self styleSheetData
+]
+
 { #category : 'windows' }
 FSApplication >> lastWindowClosed [
 	"Stop saving"
@@ -117,6 +124,20 @@ FSApplication >> start [
 FSApplication >> storageDescription [
 
 	^ 'Your data is saved in ' , self dataFolder fullName
+]
+
+{ #category : 'styling' }
+FSApplication >> styleSheetData [
+	"The styles of the pages, for Spec's Morphic backend; the colours follow the Pharo theme"
+
+	^ '.application [
+	.fsCaption [ Font { #size: 9 }, Draw { #color: EnvironmentColor(#ghostText) } ],
+	.fsValue [ Font { #size: 17, #bold: true } ],
+	.fsHeading [ Font { #size: 12, #bold: true } ],
+	.fsDetail [ Draw { #color: EnvironmentColor(#ghostText) } ],
+	.fsCard [ Draw { #backgroundColor: EnvironmentColor(#lightBackground) } ],
+	.fsError [ Draw { #color: EnvironmentColor(#dangerText) } ]
+]'
 ]
 
 { #category : 'windows' }

@@ -54,6 +54,14 @@ FSDemoDataTest >> testExpensesVaryLikeRealOnes [
 ]
 
 { #category : 'tests' }
+FSDemoDataTest >> testFoodHasNotesAndSubcategories [
+
+	| food |
+	food := finances movements select: [ :each | each isExpense and: [ each category = 'Food' ] ].
+	self assert: (food allSatisfy: [ :each | each subcategory = 'Groceries' and: [ each note isNotEmpty ] ])
+]
+
+{ #category : 'tests' }
 FSDemoDataTest >> testInvoicedPaymentsPayTaxes [
 
 	self assert: (finances movements count: [ :each | finances isTax: each ]) equals: 2.

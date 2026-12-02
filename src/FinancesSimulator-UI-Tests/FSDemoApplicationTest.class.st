@@ -3,7 +3,7 @@ I check that the demo opens on made-up data and keeps nothing once closed.
 "
 Class {
 	#name : 'FSDemoApplicationTest',
-	#superclass : 'TestCase',
+	#superclass : 'FSWindowTest',
 	#category : 'FinancesSimulator-UI-Tests-Application',
 	#package : 'FinancesSimulator-UI-Tests',
 	#tag : 'Application'
@@ -26,10 +26,9 @@ FSDemoApplicationTest >> testEveryOpeningStartsAfresh [
 
 { #category : 'tests' }
 FSDemoApplicationTest >> testOpenAndCloseKeepNothing [
-	"Other processes of the image may end meanwhile; none may be left that was not running before"
 
 	| demo processes finances |
-	processes := (Process allSubInstances reject: [ :each | each isTerminated ]) asIdentitySet.
+	processes := self runningProcesses.
 	demo := FSDemoApplication new.
 	[
 		demo run.
@@ -38,7 +37,7 @@ FSDemoApplicationTest >> testOpenAndCloseKeepNothing [
 		self assert: demo windows anyOne title equals: 'FinancesSimulator (demo, made-up data)' ] ensure: [ demo closeAllWindows ].
 	self deny: finances hasListeners.
 	self assert: demo finances movements isEmpty.
-	self assert: ((Process allSubInstances reject: [ :each | each isTerminated ]) allSatisfy: [ :each | processes includes: each ])
+	self assertNoProcessLeftSince: processes
 ]
 
 { #category : 'tests' }

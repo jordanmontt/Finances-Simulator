@@ -130,6 +130,22 @@ FSMoneyTest >> testSubtracting [
 ]
 
 { #category : 'tests' }
+FSMoneyTest >> testWholeAmountString [
+
+	self assert: (FSMoney bob: 147998.5s1) wholeAmountString equals: '147,999'.
+	self assert: (FSMoney usd: -3791.2s1) wholeAmountString equals: '-3,791'
+]
+
+{ #category : 'tests' }
+FSMoneyTest >> testWholeString [
+
+	self assert: (FSMoney bob: 147999.405s3) wholeString equals: '147,999 BOB'.
+	self assert: (FSMoney usd: 1921.62s2) wholeString equals: '1,922 USD'.
+	self assert: (FSMoney bob: -3791) wholeString equals: '-3,791 BOB'.
+	self assert: (FSMoney bob: 0) wholeString equals: '0 BOB'
+]
+
+{ #category : 'tests' }
 FSMoneyTest >> testZero [
 
 	self assert: (FSMoney zero: FSCurrency usd) isZero.
