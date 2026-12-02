@@ -82,5 +82,5 @@ FSApplicationTest >> testWorldMenuOpensTheAppAndTheDemo [
 	menu := (PragmaMenuBuilder pragmaKeyword: 'worldMenu' model: nil) menuSpec.
 	labels := ((menu items detect: [ :each | each label = 'FinancesSimulator' ]) subMenu items collect: [ :each | each label ])
 		          asArray.
-	self assert: labels equals: #( 'Open' 'Open the demo (made-up data)' )
+	self assert: (labels first: 2) equals: #( 'Open' 'Open the demo (made-up data)' )
 ]

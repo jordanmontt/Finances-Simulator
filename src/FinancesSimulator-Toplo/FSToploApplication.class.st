@@ -1,0 +1,144 @@
+"
+I am the FinancesSimulator app drawn with Toplo. I load the user's finances from their data folder, save them after every change while my window is open, and stop when it closes.
+
+Open me with: FSToploApplication open. Another folder: (FSToploApplication onFolder: aFileReference) run.
+
+The pages move here from the Spec app (FSApplication) one by one; until the last has moved, both apps exist.
+"
+Class {
+	#name : 'FSToploApplication',
+	#superclass : 'Object',
+	#instVars : [
+		'finances',
+		'store',
+		'space',
+		'main'
+	],
+	#category : 'FinancesSimulator-Toplo-Application',
+	#package : 'FinancesSimulator-Toplo',
+	#tag : 'Application'
+}
+
+{ #category : 'opening' }
+FSToploApplication class >> defaultFolder [
+	"The user's data lives outside the image and the repository"
+
+	^ FileLocator documents / 'FinancesSimulator-data'
+]
+
+{ #category : 'opening' }
+FSToploApplication class >> demo [
+	"Try the app on made-up data; nothing is read or saved"
+
+	^ FSToploDemoApplication new run
+]
+
+{ #category : 'opening' }
+FSToploApplication class >> onFolder: aFileReference [
+
+	^ self new setStore: (FSStore inFolder: aFileReference)
+]
+
+{ #category : 'opening' }
+FSToploApplication class >> open [
+
+	^ (self onFolder: self defaultFolder) run
+]
+
+{ #category : 'opening' }
+FSToploApplication class >> worldMenuOn: aBuilder [
+
+	<worldMenu>
+	(aBuilder item: #FinancesSimulatorToploOpen)
+		parent: #FinancesSimulator;
+		label: 'Open the new look';
+		order: 3;
+		help: 'Open the app drawn with Toplo on your data: Summary and Charts so far';
+		action: [ self open ].
+	(aBuilder item: #FinancesSimulatorToploDemo)
+		parent: #FinancesSimulator;
+		label: 'Open the new look on the demo (made-up data)';
+		order: 4;
+		help: 'Try the app drawn with Toplo on made-up data; nothing is read or saved';
+		action: [ self demo ]
+]
+
+{ #category : 'running' }
+FSToploApplication >> close [
+
+	space isOpened ifTrue: [ space close ]
+]
+
+{ #category : 'accessing' }
+FSToploApplication >> finances [
+
+	^ finances
+]
+
+{ #category : 'initialization' }
+FSToploApplication >> host: aBlHost [
+	"The host the window opens on; tests use a headless one"
+
+	space host: aBlHost
+]
+
+{ #category : 'initialization' }
+FSToploApplication >> initialize [
+
+	super initialize.
+	space := BlSpace new
+]
+
+{ #category : 'accessing' }
+FSToploApplication >> isOpen [
+
+	^ space isOpened
+]
+
+{ #category : 'running' }
+FSToploApplication >> openWindow [
+
+	main := FSMainElement on: finances.
+	space
+		title: self windowTitle;
+		extent: 1240 @ 860;
+		toTheme: FSTheme new.
+	space root addChild: main.
+	space addEventHandlerOn: BlSpaceClosedEvent doOnce: [ self windowClosed ].
+	space show
+]
+
+{ #category : 'running' }
+FSToploApplication >> run [
+	"Load the finances, save them after every change, and open the window"
+
+	finances := store load.
+	store follow: finances.
+	self openWindow
+]
+
+{ #category : 'accessing' }
+FSToploApplication >> savesData [
+
+	^ true
+]
+
+{ #category : 'initialization' }
+FSToploApplication >> setStore: aStore [
+
+	store := aStore
+]
+
+{ #category : 'running' }
+FSToploApplication >> windowClosed [
+	"Stop redrawing and saving"
+
+	main stopListening.
+	store stopFollowing: finances
+]
+
+{ #category : 'accessing' }
+FSToploApplication >> windowTitle [
+
+	^ 'FinancesSimulator'
+]
