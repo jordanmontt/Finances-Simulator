@@ -38,4 +38,3 @@ The payments of the tests and acceptance tests were checked against an independe
 ## Not built yet
 
 - The Money Manager importer: waits for an export file.
-- The charts tab: waits for approval to load Bloc and Bloc Plotter.

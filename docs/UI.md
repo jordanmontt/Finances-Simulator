@@ -8,6 +8,17 @@ The window has one tab per page. Every page redraws itself after each change of 
 
 Net worth (in BOB and USD), this month, the average spend, what the bank kept, the emergency fund and the apartment goal with their progress, the projections, and the months by living expenses. A number that needs an exchange rate not entered yet says so instead.
 
+## Charts
+
+Four charts, in bolivianos, drawn with Bloc Plotter:
+
+- living expenses per month;
+- savings per month, a loss in red;
+- the net worth at the end of each month (today for this month), then the projections still to come, lighter;
+- the living expenses by category, the largest on top.
+
+When an exchange rate is missing, the net worth chart stays empty and its title says which rate to add.
+
 ## Movements
 
 The movements imported from Money Manager, newest first, filtered by month, type and category. The footer adds up what is shown.
@@ -43,5 +54,4 @@ Dates are `2026-11-30` or `30/11/2026`; months `2026-10` or `10/2026`; lists are
 
 ## Not built yet
 
-- The Charts tab (Bloc Plotter): waits for approval to load Bloc and Bloc Plotter.
 - The Money Manager import: waits for an export file.

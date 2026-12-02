@@ -8,6 +8,7 @@ The development image is `money-simulator`, managed with [pharo-cli](https://git
 | Pharo MCP | v4.10.0, commit `32205ed7968fe3f49549c3412d2117724c6aaa63` (Evref-BL/MCP), server on port 4004 |
 | Spec | Spec2, as shipped with Pharo 15 |
 | STON | as shipped with Pharo 15 |
+| Bloc Plotter | v0.5.1 (`Core`), which loads Bloc v3.1.0; the baseline loads it |
 
 Steps:
 
@@ -22,4 +23,4 @@ Steps:
    	load
    ```
 
-Not loaded yet, waiting for approval: Bloc and Bloc Plotter, for the charts tab.
+Loading Bloc takes more than 10 minutes. If a load is stopped while Alexandrie downloads its test fonts, the next one fails with `FileExists`: delete `pharo-local/iceberg/pharo-graphics/Alexandrie/tests/fonts/downloaded` and load again.

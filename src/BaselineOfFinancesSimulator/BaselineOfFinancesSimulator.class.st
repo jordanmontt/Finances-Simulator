@@ -13,11 +13,15 @@ BaselineOfFinancesSimulator >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
+		spec baseline: 'BlocPlotter' with: [
+			spec
+				loads: #( 'Core' );
+				repository: 'github://pharo-graphics/Bloc-Plotter:v0.5.1/src' ].
 		spec
 			package: 'FinancesSimulator-Model';
 			package: 'FinancesSimulator-Model-Tests' with: [ spec requires: #( 'FinancesSimulator-Model' ) ];
 			package: 'FinancesSimulator-Model-AcceptanceTests' with: [ spec requires: #( 'FinancesSimulator-Model-Tests' ) ];
-			package: 'FinancesSimulator-UI' with: [ spec requires: #( 'FinancesSimulator-Model' ) ];
+			package: 'FinancesSimulator-UI' with: [ spec requires: #( 'FinancesSimulator-Model' 'BlocPlotter' ) ];
 			package: 'FinancesSimulator-UI-Tests' with: [ spec requires: #( 'FinancesSimulator-UI' 'FinancesSimulator-Model-Tests' ) ].
 		spec
 			group: 'Core' with: #( 'FinancesSimulator-Model' );

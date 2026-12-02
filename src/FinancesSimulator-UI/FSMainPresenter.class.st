@@ -27,6 +27,7 @@ FSMainPresenter >> initializePresenters [
 
 	pages := {
 		         ('Summary' -> FSSummaryPresenter).
+		         ('Charts' -> FSChartsPresenter).
 		         ('Movements' -> FSMovementsPresenter).
 		         ('Exchange' -> FSExchangePresenter).
 		         ('Plan' -> FSPlanPresenter).
