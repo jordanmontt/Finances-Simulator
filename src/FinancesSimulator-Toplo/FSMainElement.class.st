@@ -28,7 +28,8 @@ FSMainElement class >> pageClasses [
 
 	^ {
 		  FSSummaryPage.
-		  FSChartsPage }
+		  FSChartsPage.
+		  FSMovementsPage }
 ]
 
 { #category : 'pages' }

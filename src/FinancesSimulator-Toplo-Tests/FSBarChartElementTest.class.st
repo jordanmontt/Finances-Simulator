@@ -21,6 +21,20 @@ FSBarChartElementTest >> setUp [
 ]
 
 { #category : 'tests' }
+FSBarChartElementTest >> testClickingABarTellsWhichOne [
+
+	| clicked |
+	chart
+		beHorizontal;
+		bars: {
+			('Rent' -> 6500).
+			('Food' -> 5100) };
+		whenBarClickedDo: [ :bar | clicked := bar ].
+	chart clickBarAt: 2.
+	self assert: clicked equals: 'Food' -> 5100
+]
+
+{ #category : 'tests' }
 FSBarChartElementTest >> testColorsComeFromTheBars [
 
 	chart

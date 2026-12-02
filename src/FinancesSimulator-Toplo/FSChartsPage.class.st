@@ -40,26 +40,6 @@ FSChartsPage >> chartTitles [
 ]
 
 { #category : 'initialization' }
-FSChartsPage >> fillingCardOf: aChart weight: aNumber [
-	"A chart card as high as its row, taking aNumber shares of its width"
-
-	^ (self chartCardOf: aChart height: 0)
-		  constraintsDo: [ :c |
-			  c vertical matchParent.
-			  c linear weight: aNumber ];
-		  yourself
-]
-
-{ #category : 'initialization' }
-FSChartsPage >> fillingRowOf: someCards [
-	"A row that shares the height of the page with the other rows"
-
-	^ (self rowOf: someCards)
-		  constraintsDo: [ :c | c vertical matchParent ];
-		  yourself
-]
-
-{ #category : 'initialization' }
 FSChartsPage >> initializeParts [
 
 	chartData := FSChartData on: finances.

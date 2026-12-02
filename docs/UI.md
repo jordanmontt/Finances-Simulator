@@ -2,7 +2,7 @@
 
 The app exists twice while it moves from Spec to Toplo, page by page:
 
-- **The new look** (Toplo): `FSToploApplication open`, or `FSToploApplication demo` on made-up data. A navigation on the left and one page on the right. It has the Summary and Charts pages so far.
+- **The new look** (Toplo): `FSToploApplication open`, or `FSToploApplication demo` on made-up data. A navigation on the left and one page on the right. It has the Summary, Charts and Movements pages so far.
 - **The Spec app**: `FSApplication open` and `FSApplication demo`, with every page, until the last one has moved.
 
 All four are in the World menu, under **FinancesSimulator**: *Open*, *Open the demo (made-up data)*, *Open the new look*, *Open the new look on the demo (made-up data)*.
@@ -48,11 +48,19 @@ Hovering a bar shows a tooltip with its month (or category) and amount, like `De
 
 When an exchange rate is missing, the net worth chart stays empty and its title says which rate to add.
 
-The pages below are still only in the Spec app.
-
 ## Movements
 
-The movements imported from Money Manager, newest first, filtered by month, type and category. Columns: date, account (`BISA → Cash` for a transfer), category (`Food · Groceries` with its subcategory, `Transfer` for a transfer), amount and note. An income reads `+138,084.00 BOB` in green, an expense `-94.00 BOB`, and a transfer its amount in grey (`1,300.00 BOB → 100.00 EUR` between currencies). The footer adds up what is shown.
+The movements imported from Money Manager, newest first, filtered by month, type and category; the number they let through is on the right of the filters.
+
+- Three cards add up what is shown: the income (in bolivianos, green with a plus), what was spent, and how many transfers between accounts.
+- Each movement shows its date, what it is (`Food · Groceries` with its subcategory, `Transfer` for a transfer), below it in grey the account (`BISA → Cash` for a transfer) and the note, and on the right the amount: an income reads `+138,084.00 BOB` in bold green, an expense `-94.00 BOB`, and a transfer its amount in grey (`1,300.00 BOB → 100.00 EUR` between currencies).
+- Beside them, **Spent by category, BOB**: what the chosen month cost by category, living expenses only, whatever type and category are chosen. Clicking a category shows its movements.
+
+A total that needs an exchange rate not entered yet shows a dash, and its detail says which rate to add.
+
+The Spec app's Movements page is a table with a column per field and a footer adding up what is shown.
+
+The pages below are still only in the Spec app.
 
 ## Exchange
 

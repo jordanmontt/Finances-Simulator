@@ -15,7 +15,8 @@ Class {
 		'chart',
 		'tooltip',
 		'tooltipLabel',
-		'tooltipText'
+		'tooltipText',
+		'clickBlock'
 	],
 	#category : 'FinancesSimulator-Toplo-Widgets',
 	#package : 'FinancesSimulator-Toplo',
@@ -66,6 +67,12 @@ FSBarChartElement >> bars: someBars [
 FSBarChartElement >> beHorizontal [
 
 	isHorizontal := true
+]
+
+{ #category : 'simulating' }
+FSBarChartElement >> clickBarAt: anIndex [
+
+	(self patchAt: anIndex) dispatchEvent: BlPrimaryClickEvent new
 ]
 
 { #category : 'api' }
@@ -132,6 +139,7 @@ FSBarChartElement >> initialize [
 	isHorizontal := false.
 	colorBlock := [ :bar | self class barColor ].
 	tipBlock := [ :bar | bar key , ' · ' , (FSMoney bob: bar value) wholeString ].
+	clickBlock := [ :bar |  ].
 	self draw
 ]
 
@@ -189,7 +197,8 @@ FSBarChartElement >> plotOn: aChart [
 	plot color: (drawn collect: colorBlock).
 	plot
 		whenPatch: BlMouseEnterEvent do: [ :event :patch | self showTooltip: (tipBlock value: (drawn at: patch bin)) over: patch ];
-		whenPatch: BlMouseLeaveEvent do: [ :event :patch | self hideTooltipOver: patch ].
+		whenPatch: BlMouseLeaveEvent do: [ :event :patch | self hideTooltipOver: patch ];
+		whenPatch: BlPrimaryClickEvent do: [ :event :patch | clickBlock value: (drawn at: patch bin) ].
 	aChart grid: true
 ]
 
@@ -234,4 +243,11 @@ FSBarChartElement >> tooltipText [
 	"What the tooltip says, empty when it is hidden"
 
 	^ tooltipText
+]
+
+{ #category : 'api' }
+FSBarChartElement >> whenBarClickedDo: aBlock [
+	"aBlock is given the bar clicked, label -> amount"
+
+	clickBlock := aBlock
 ]

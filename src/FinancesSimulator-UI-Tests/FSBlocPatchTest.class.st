@@ -11,7 +11,7 @@ Class {
 
 { #category : 'tests' }
 FSBlocPatchTest >> testPatchesAreForTheLoadedBloc [
-	"Bloc v3.1.1 sends the deprecated notEmpty in BlElement>>#hasChildren, BlSpace>>#hasDirtyElements and BlStrokeStyle>>#isDashed (checked on 2026-12-02). When this fails, Bloc has changed: check whether it still does, then remove the patches or move this version"
+	"Bloc v3.1.1 sends the deprecated notEmpty in BlElement>>#hasChildren, BlSpace>>#hasDirtyElements, BlStrokeStyle>>#isDashed, BlElementBoundsUpdater>>#hasChanges and three BlInfiniteDataSourceManager>>#onItemRange... methods (checked on 2026-12-02). When this fails, Bloc has changed: check whether it still does, then remove the patches or move this version"
 
 	self assert: (IceRepository repositoryNamed: 'Bloc') head description equals: 'v3.1.1'
 ]

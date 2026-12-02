@@ -2,21 +2,34 @@
 
 Every place where FinancesSimulator works around a bug in Pharo, Spec, Bloc or Toplo. Each entry says what is wrong, where our patch is, the test that shows the bug still exists, and what to remove once it is fixed. The bug itself is also logged in `~/.agents/upstream-issues.md`.
 
-## Bloc sends the deprecated `notEmpty`
+## Bloc and Toplo send the deprecated `notEmpty`
 
-**What is wrong.** Pharo 15 deprecates `Collection>>#notEmpty`. Bloc v3.1.1 still sends it in three methods:
+**What is wrong.** Pharo 15 deprecates `Collection>>#notEmpty`. Bloc v3.1.1 still sends it in seven methods, and Toplo v0.12.1 in one:
 
 - `BlElement>>#hasChildren`, while laying out any element;
 - `BlSpace>>#hasDirtyElements`, on every pulse of a space;
-- `BlStrokeStyle>>#isDashed`, whenever a stroke is drawn, such as a chart's grid.
+- `BlStrokeStyle>>#isDashed`, whenever a stroke is drawn, such as a chart's grid;
+- `BlElementBoundsUpdater>>#hasChanges`, while a window lays its elements out;
+- `BlInfiniteDataSourceManager>>#onItemRangeInserted:itemCount:`, `#onItemRangeRemoved:itemCount:` and `#onItemRangeChanged:itemCount:`, every time the data of a list changes;
+- Toplo's `TToPostponedCommandManager>>#hasFinalStepCommand`, while a list is shown.
 
-Each send writes a deprecation warning to the Transcript, dozens a second while a chart is shown. In a test, the deprecation is an error: every test that hovers a Bloc Plotter chart failed.
+Each send writes a deprecation warning to the Transcript, dozens a second while a chart or a list is shown. In a test, the deprecation is an error: every test that hovers a Bloc Plotter chart, or opens a window with a list, failed.
 
-**Our patch.** The package `FinancesSimulator-Patches` overrides the three methods to send `isNotEmpty`. Each method has a `PATCH:` comment.
+**Our patch.** The package `FinancesSimulator-Patches` overrides the eight methods to send `isNotEmpty`. Each method has a `PATCH:` comment.
 
-**Its test.** `FSBlocPatchTest>>#testPatchesAreForTheLoadedBloc` checks that the loaded Bloc is still v3.1.1. When Bloc is updated, it fails: check whether the new Bloc still sends `notEmpty` in these methods. Loading another Bloc puts its own methods back over the patch: reload `FinancesSimulator-Patches` afterwards.
+**Its tests.** `FSBlocPatchTest>>#testPatchesAreForTheLoadedBloc` and `FSToploPatchTest>>#testPatchesAreForTheLoadedToplo` check that the loaded Bloc is still v3.1.1 and Toplo v0.12.1. When one is updated, its test fails: check whether the new version still sends `notEmpty` in these methods. Loading another Bloc or Toplo puts its own methods back over the patch: reload `FinancesSimulator-Patches` afterwards.
 
-**To remove it.** Once Bloc sends `isNotEmpty`, remove the three methods from `FinancesSimulator-Patches`, then reload Bloc so that it has its own versions again. Delete this entry and the test.
+**To remove it.** Once Bloc and Toplo send `isNotEmpty`, remove the methods from `FinancesSimulator-Patches`, then reload Bloc and Toplo so that they have their own versions again. Delete this entry and the tests.
+
+## Every Toplo select starts a process that never stops
+
+**What is wrong.** In Toplo v0.12.1, each `ToSingleSelectElement` forks a "ToObservableCollectionFilterApplier filter process" when it is made, for filtering its options as one types, even when it cannot be filtered. Only uninstalling the select's sieve stops it, and Toplo never does that, so closing the window leaves one blocked process per select until the next garbage collection. The test that opening and closing the app leaves no process failed. (Toplo's `ToSelectPopupWindowManager>>#onUninstalledIn:` installs the sieve where it seems to mean to uninstall it.)
+
+**Our patch.** `FSMovementsPage>>#stopListening`, called when the window closes, uninstalls the sieve of each of its filters (`select sieve onUninstalledIn: select popupListElement`), which terminates the process. It has a `PATCH:` comment. Toplo could not be patched cleanly: starting the process only when a pattern is typed needs a new slot in its class.
+
+**Its test.** `FSToploPatchTest>>#testASelectStillStartsAFilterProcess` checks that a new select still starts the process. It fails once Toplo stops doing so.
+
+**To remove it.** Remove the uninstalling from `FSMovementsPage>>#stopListening` (keep `super stopListening`), and delete this entry and the test.
 
 ## Not patched
 
