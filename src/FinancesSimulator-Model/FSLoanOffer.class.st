@@ -69,6 +69,12 @@ FSLoanOffer >> scenariosIn: aSimulation years: years [
 	^ self subclassResponsibility
 ]
 
+{ #category : 'simulating' }
+FSLoanOffer >> scenariosIn: aSimulation years: years tre: aTrePath [
+
+	^ self subclassResponsibility
+]
+
 { #category : 'initialization' }
 FSLoanOffer >> setBank: aString longestTerm: years desgravamen: aYearlyRate source: aSource [
 

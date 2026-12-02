@@ -30,6 +30,15 @@ FSPlanPresenterTest >> testAddAPayment [
 ]
 
 { #category : 'tests' }
+FSPlanPresenterTest >> testEveryPlanValueIsExplained [
+
+	self assert: plan planHints size equals: 6.
+	self
+		assert: plan planHints last
+		equals: 'The dates the Summary projects your net worth to, such as the end of the year and of the contract'
+]
+
+{ #category : 'tests' }
 FSPlanPresenterTest >> testInvalidPaymentShowsWhy [
 
 	plan typePaymentDate: 'next month' amount: '9000' invoiced: true.
@@ -44,8 +53,15 @@ FSPlanPresenterTest >> testInvalidPlanValueShowsWhyAndChangesNothing [
 	self typePlanMonths: '2,5' goal: '60000' taxRate: '20'.
 	plan pressSave.
 	self assert: plan messageText equals: '"2,5" is not a whole number'.
+	self assert: plan messageIsError.
 	self assert: finances settings emergencyFundMonths equals: 6.
 	self assert: finances settings apartmentGoal equals: (FSMoney usd: 80000)
+]
+
+{ #category : 'tests' }
+FSPlanPresenterTest >> testMainActionsStandOut [
+
+	self assert: plan mainActions equals: #( 'Add payment' 'Save plan' )
 ]
 
 { #category : 'tests' }
@@ -89,7 +105,8 @@ FSPlanPresenterTest >> testSaveThePlan [
 		(Month year: 2026 month: 10).
 		(Month year: 2026 month: 11) }.
 	self assert: settings projectionDates equals: { (Date year: 2027 month: 6 day: 30) }.
-	self assert: plan messageText equals: 'Plan saved.'
+	self assert: plan messageText equals: 'Plan saved: the Summary and the charts use it now.'.
+	self deny: plan messageIsError
 ]
 
 { #category : 'tests' }

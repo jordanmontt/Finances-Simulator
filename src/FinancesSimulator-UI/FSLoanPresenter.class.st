@@ -16,7 +16,6 @@ Class {
 		'simulateButton',
 		'homeLabel',
 		'table',
-		'messageLabel',
 		'sourcesArea'
 	],
 	#category : 'FinancesSimulator-UI-Presenters',
@@ -150,12 +149,6 @@ FSLoanPresenter >> inputTexts [
 		  priceInput.
 		  downPaymentInput.
 		  incomeInput } collect: [ :each | each text asString ]
-]
-
-{ #category : 'accessing' }
-FSLoanPresenter >> messageText [
-
-	^ messageLabel label
 ]
 
 { #category : 'simulating' }

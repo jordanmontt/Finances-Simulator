@@ -385,6 +385,22 @@ FSFinancesTest >> testTaxCategoriesIgnoreCase [
 	self assert: (finances taxesIn: (Month year: 2026 month: 11)) equals: (FSMoney bob: 700)
 ]
 
+{ #category : 'tests - exchange' }
+FSFinancesTest >> testTotalBankCutRatio [
+	"What the bank kept, out of what all the invoices were worth at the official rate"
+
+	self assert: finances totalBankCutRatio equals: 0.
+	finances addConversion: self firstConversion.
+	finances addConversion: (FSBankConversion
+		 on: (Date year: 2027 month: 2 day: 28)
+		 foreignAmount: (FSMoney eur: 1000)
+		 officialRate: 13
+		 bankRate: 12
+		 total: (FSMoney bob: 12000)
+		 discounts: (FSMoney bob: 0)).
+	self assert: finances totalBankCutRatio equals: 19039.24s2 / 169123.24s2
+]
+
 { #category : 'tests - months' }
 FSFinancesTest >> testTransfersAreNeitherIncomeNorExpense [
 

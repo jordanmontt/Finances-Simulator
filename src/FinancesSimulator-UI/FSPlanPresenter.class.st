@@ -20,8 +20,7 @@ Class {
 		'taxCategoriesInput',
 		'adaptationMonthsInput',
 		'projectionDatesInput',
-		'saveButton',
-		'messageLabel'
+		'saveButton'
 	],
 	#category : 'FinancesSimulator-UI-Presenters',
 	#package : 'FinancesSimulator-UI',
@@ -40,8 +39,8 @@ FSPlanPresenter >> addPayment [
 			           amount: (FSMoney amount: (parser decimalFrom: paymentAmountInput text) currency: paymentCurrencyList selectedItem)
 			           invoiced: invoicedCheckBox state ]
 		           on: FSInvalidInput
-		           do: [ :error | ^ messageLabel label: error messageText ].
-	messageLabel label: ''.
+		           do: [ :error | ^ self reportError: error messageText ].
+	self clearMessage.
 	paymentDateInput text: ''.
 	paymentAmountInput text: ''.
 	finances addPlannedPayment: payment
@@ -73,7 +72,27 @@ FSPlanPresenter >> connectPresenters [
 
 { #category : 'layout' }
 FSPlanPresenter >> defaultLayout [
+	"The plan rows are direct children of its column: nested in a box that does not expand, Spec's Morphic boxes give them no height"
 
+	| planColumn |
+	planColumn := SpBoxLayout newTopToBottom
+		              spacing: 4;
+		              add: (self headingLabel: 'Plan') expand: false;
+		              add: (self detailLabel: 'The goals, the taxes and the dates the Summary and the charts use') expand: false;
+		              yourself.
+	self planTitles doWithIndex: [ :title :index |
+		planColumn
+			add: (self row: title with: (self planInputs at: index)) expand: false;
+			add: (self detailLabel: (self planHints at: index)) expand: false ].
+	planColumn
+		add: (SpBoxLayout newLeftToRight
+			 spacing: 8;
+			 vAlignCenter;
+			 add: saveButton expand: false;
+			 add: (self detailLabel: 'Nothing changes until you save. Every value is checked first.');
+			 yourself)
+		expand: false;
+		add: messageLabel expand: false.
 	^ SpBoxLayout newLeftToRight
 		  borderWidth: 16;
 		  spacing: 32;
@@ -96,22 +115,7 @@ FSPlanPresenter >> defaultLayout [
 				    yourself)
 			   expand: false;
 			   yourself);
-		  add: (SpBoxLayout newTopToBottom
-			   spacing: 8;
-			   add: (self headingLabel: 'Plan') expand: false;
-			   add: (self detailLabel: 'The goals, the taxes and the dates the Summary uses') expand: false;
-			   add: (self row: 'Emergency fund, months of spending' with: emergencyMonthsInput) expand: false;
-			   add: (self row: 'Apartment goal, USD' with: goalInput) expand: false;
-			   add: (self row: 'Taxes on invoiced payments, %' with: taxRateInput) expand: false;
-			   add: (self row: 'Tax categories' with: taxCategoriesInput) expand: false;
-			   add: (self row: 'Adaptation months' with: adaptationMonthsInput) expand: false;
-			   add: (self row: 'Projection dates' with: projectionDatesInput) expand: false;
-			   add: (SpBoxLayout newLeftToRight
-				    add: saveButton expand: false;
-				    yourself)
-			   expand: false;
-			   add: messageLabel expand: false;
-			   yourself);
+		  add: planColumn;
 		  yourself
 ]
 
@@ -153,7 +157,7 @@ FSPlanPresenter >> initializePresenters [
 		                    label: 'Invoiced (pays taxes)';
 		                    state: true;
 		                    yourself.
-	addPaymentButton := self newButton
+	addPaymentButton := self newMainButton
 		                    label: 'Add payment';
 		                    action: [ self addPayment ];
 		                    yourself.
@@ -168,20 +172,13 @@ FSPlanPresenter >> initializePresenters [
 	taxCategoriesInput := self newTextInput.
 	adaptationMonthsInput := self newTextInput.
 	projectionDatesInput := self newTextInput.
-	saveButton := self newButton
+	saveButton := self newMainButton
 		              label: 'Save plan';
+		              help: 'Check every plan value and use them all; nothing changes until you save';
 		              action: [ self savePlan ];
 		              yourself.
-	messageLabel := self newLabel
-		                addStyle: 'fsError';
-		                yourself.
+	self newMessageLabel.
 	self fillPlanInputs
-]
-
-{ #category : 'accessing' }
-FSPlanPresenter >> messageText [
-
-	^ messageLabel label
 ]
 
 { #category : 'accessing' }
@@ -191,7 +188,18 @@ FSPlanPresenter >> paymentRows [
 ]
 
 { #category : 'accessing' }
-FSPlanPresenter >> planTexts [
+FSPlanPresenter >> planHints [
+	"What each plan value means, in the order of planTitles"
+
+	^ #( 'Kept aside first, before saving for the apartment: this many months of average spending'
+	     'What you save for the apartment, beyond the emergency fund' 'Kept from every invoiced contract payment for taxes'
+	     'The Money Manager categories that are taxes: left out of the average spending'
+	     'Unusual first months left out of the average spending, like 2026-10'
+	     'The dates the Summary projects your net worth to, such as the end of the year and of the contract' )
+]
+
+{ #category : 'accessing' }
+FSPlanPresenter >> planInputs [
 
 	^ {
 		  emergencyMonthsInput.
@@ -199,7 +207,20 @@ FSPlanPresenter >> planTexts [
 		  taxRateInput.
 		  taxCategoriesInput.
 		  adaptationMonthsInput.
-		  projectionDatesInput } collect: [ :each | each text asString ]
+		  projectionDatesInput }
+]
+
+{ #category : 'accessing' }
+FSPlanPresenter >> planTexts [
+
+	^ self planInputs collect: [ :each | each text asString ]
+]
+
+{ #category : 'accessing' }
+FSPlanPresenter >> planTitles [
+
+	^ #( 'Emergency fund, months of spending' 'Apartment goal, USD' 'Taxes on invoiced payments, %' 'Tax categories' 'Adaptation months'
+	     'Projection dates' )
 ]
 
 { #category : 'simulating' }
@@ -248,7 +269,7 @@ FSPlanPresenter >> savePlan [
 		dates := (parser listFrom: projectionDatesInput text) collect: [ :each | parser dateFrom: each ].
 		dates ifEmpty: [ FSInvalidInput signal: 'Give at least one projection date' ] ]
 		on: FSInvalidInput
-		do: [ :error | ^ messageLabel label: error messageText ].
+		do: [ :error | ^ self reportError: error messageText ].
 	finances changeSettings: [ :settings |
 		settings
 			emergencyFundMonths: months;
@@ -257,7 +278,7 @@ FSPlanPresenter >> savePlan [
 			taxCategories: categories;
 			adaptationMonths: adaptationMonths;
 			projectionDates: dates ].
-	messageLabel label: 'Plan saved.'
+	self reportDone: 'Plan saved: the Summary and the charts use it now.'
 ]
 
 { #category : 'simulating' }

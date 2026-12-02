@@ -32,3 +32,10 @@ FSSocialHousingOffer >> scenariosIn: aSimulation years: years [
 		   rateOfMonth: [ :month | rate ]
 		   rateText: 'Fixed ' , (self percentText: rate)) }
 ]
+
+{ #category : 'simulating' }
+FSSocialHousingOffer >> scenariosIn: aSimulation years: years tre: aTrePath [
+	"The rate is fixed: the TRE does not matter"
+
+	^ self scenariosIn: aSimulation years: years
+]

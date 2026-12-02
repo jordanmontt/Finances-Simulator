@@ -25,6 +25,7 @@ FSSettingsPresenterTest >> testAccountNeedsANewName [
 	settings typeAccountName: 'BISA' openingBalance: '0'.
 	settings pressAddAccount.
 	self assert: settings messageText equals: 'There is already an account named BISA'.
+	self assert: settings messageIsError.
 	settings typeAccountName: '  ' openingBalance: '0'.
 	settings pressAddAccount.
 	self assert: settings messageText equals: 'Give the account a name'.
@@ -55,7 +56,8 @@ FSSettingsPresenterTest >> testExportToCsv [
 
 	settings pressExport.
 	self assert: (application exportFolder / 'movements.csv') exists.
-	self assert: settings messageText equals: 'Exported to /data/export'
+	self assert: settings messageText equals: 'Exported to /data/export'.
+	self deny: settings messageIsError
 ]
 
 { #category : 'tests' }

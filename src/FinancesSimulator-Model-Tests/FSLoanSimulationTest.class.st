@@ -86,6 +86,21 @@ FSLoanSimulationTest >> testPriceInBolivianosAndUfv [
 ]
 
 { #category : 'tests' }
+FSLoanSimulationTest >> testScenariosForOneTrePath [
+	"One scenario per offer; the path is chosen, so a commercial rate does not repeat it"
+
+	| simulation path scenarios bcp |
+	simulation := self simulationOf: 80000 income: 30000.
+	path := simulation trePaths last.
+	scenarios := simulation scenariosFor: 20 tre: path.
+	self assert: scenarios size equals: 7.
+	bcp := self scenarioOf: 'BCP' socialHousing: false in: scenarios.
+	self assert: bcp rateText equals: '11.50 % for 12 months, then TRE + 10.00 %'.
+	self assert: bcp loan highestPayment equals: (FSMoney bob: 11737.31s2).
+	self assert: (self scenarioOf: 'BISA' socialHousing: true in: scenarios) rateText equals: 'Fixed 6.00 %'
+]
+
+{ #category : 'tests' }
 FSLoanSimulationTest >> testSocialHousingNeedsEnoughIncome [
 
 	| scenario |

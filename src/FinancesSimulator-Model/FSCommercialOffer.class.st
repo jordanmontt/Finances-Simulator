@@ -43,11 +43,18 @@ FSCommercialOffer >> rateOfMonth: aMonth tre: aTrePath [
 ]
 
 { #category : 'printing' }
-FSCommercialOffer >> rateTextFor: aTrePath [
+FSCommercialOffer >> rateText [
+	"Like 11.50 % for 12 months, then TRE + 10.00 %"
 
 	^ String streamContents: [ :stream |
 		  stream << (self percentText: firstRate) << ' for ' << fixedMonths printString << ' months, then TRE + '
-		  << (self percentText: spread) << ' · ' << aTrePath name ]
+		  << (self percentText: spread) ]
+]
+
+{ #category : 'printing' }
+FSCommercialOffer >> rateTextFor: aTrePath [
+
+	^ self rateText , ' · ' , aTrePath name
 ]
 
 { #category : 'simulating' }
@@ -59,4 +66,14 @@ FSCommercialOffer >> scenariosIn: aSimulation years: years [
 			  years: years
 			  rateOfMonth: [ :month | self rateOfMonth: month tre: path ]
 			  rateText: (self rateTextFor: path) ]
+]
+
+{ #category : 'simulating' }
+FSCommercialOffer >> scenariosIn: aSimulation years: years tre: aTrePath [
+
+	^ { (aSimulation
+		   scenarioOf: self
+		   years: years
+		   rateOfMonth: [ :month | self rateOfMonth: month tre: aTrePath ]
+		   rateText: self rateText) }
 ]

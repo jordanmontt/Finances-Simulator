@@ -7,7 +7,8 @@ Class {
 	#name : 'FSPresenter',
 	#superclass : 'SpPresenter',
 	#instVars : [
-		'finances'
+		'finances',
+		'messageLabel'
 	],
 	#category : 'FinancesSimulator-UI-Presenters',
 	#package : 'FinancesSimulator-UI',
@@ -35,6 +36,12 @@ FSPresenter >> cardsLayoutOf: someCards [
 		  into: [ :row :each |
 			  row add: each.
 			  row ]
+]
+
+{ #category : 'private' }
+FSPresenter >> clearMessage [
+
+	self reportDone: ''
 ]
 
 { #category : 'private' }
@@ -103,6 +110,25 @@ FSPresenter >> headingLabel: aTitle [
 		  yourself
 ]
 
+{ #category : 'accessing' }
+FSPresenter >> mainActions [
+	"The labels of the buttons that stand out, in the order of the page"
+
+	^ (self presenters select: [ :each | each styles includes: 'fsPrimary' ]) collect: [ :each | each label ]
+]
+
+{ #category : 'testing' }
+FSPresenter >> messageIsError [
+
+	^ messageLabel styles includes: 'fsError'
+]
+
+{ #category : 'accessing' }
+FSPresenter >> messageText [
+
+	^ messageLabel label
+]
+
 { #category : 'private' }
 FSPresenter >> monthNameOf: aMonth [
 
@@ -110,6 +136,23 @@ FSPresenter >> monthNameOf: aMonth [
 	name := aMonth start monthName , ' ' , aMonth start year printString.
 	(finances settings isAdaptation: aMonth) ifTrue: [ ^ name , ' (adaptation)' ].
 	^ name
+]
+
+{ #category : 'private' }
+FSPresenter >> newMainButton [
+	"The button of the page's main action, which stands out from the others"
+
+	^ self newButton
+		  addStyle: 'fsPrimary';
+		  yourself
+]
+
+{ #category : 'private' }
+FSPresenter >> newMessageLabel [
+	"Where a page says how its last action went, under the form"
+
+	messageLabel := self newLabel.
+	^ messageLabel
 ]
 
 { #category : 'private' }
@@ -133,6 +176,24 @@ FSPresenter >> refresh [
 	"Show the current state of the finances"
 
 	self subclassResponsibility
+]
+
+{ #category : 'private' }
+FSPresenter >> reportDone: aString [
+
+	messageLabel
+		label: aString;
+		removeStyle: 'fsError';
+		addStyle: 'fsDone'
+]
+
+{ #category : 'private' }
+FSPresenter >> reportError: aString [
+
+	messageLabel
+		label: aString;
+		removeStyle: 'fsDone';
+		addStyle: 'fsError'
 ]
 
 { #category : 'private' }

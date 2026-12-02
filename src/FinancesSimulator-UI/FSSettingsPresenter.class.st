@@ -20,8 +20,7 @@ Class {
 		'addRateButton',
 		'removeRateButton',
 		'folderLabel',
-		'exportButton',
-		'messageLabel'
+		'exportButton'
 	],
 	#category : 'FinancesSimulator-UI-Presenters',
 	#package : 'FinancesSimulator-UI',
@@ -56,8 +55,8 @@ FSSettingsPresenter >> addAccount [
 			                  amount: (FSInputParser new decimalFrom: openingBalanceInput text)
 			                  currency: accountCurrencyList selectedItem ]
 		on: FSInvalidInput
-		do: [ :error | ^ messageLabel label: error messageText ].
-	messageLabel label: ''.
+		do: [ :error | ^ self reportError: error messageText ].
+	self clearMessage.
 	accountNameInput text: ''.
 	openingBalanceInput text: ''.
 	finances addAccount: (FSAccount named: name openingBalance: openingBalance)
@@ -79,8 +78,8 @@ FSSettingsPresenter >> addRate [
 			        to: FSCurrency bob
 			        value: value ]
 		        on: FSInvalidInput
-		        do: [ :error | ^ messageLabel label: error messageText ].
-	messageLabel label: ''.
+		        do: [ :error | ^ self reportError: error messageText ].
+	self clearMessage.
 	rateDateInput text: ''.
 	rateValueInput text: ''.
 	finances addRate: rate
@@ -178,7 +177,7 @@ FSSettingsPresenter >> exportCsv [
 	| folder |
 	folder := self application exportFolder.
 	(FSCsvExporter on: finances) exportTo: folder.
-	messageLabel label: 'Exported to ' , folder fullName
+	self reportDone: 'Exported to ' , folder fullName
 ]
 
 { #category : 'accessing' }
@@ -206,7 +205,7 @@ FSSettingsPresenter >> initializePresenters [
 	openingBalanceInput := self newTextInput
 		                       placeholder: 'Opening balance';
 		                       yourself.
-	addAccountButton := self newButton
+	addAccountButton := self newMainButton
 		                    label: 'Add account';
 		                    action: [ self addAccount ];
 		                    yourself.
@@ -228,7 +227,7 @@ FSSettingsPresenter >> initializePresenters [
 	rateValueInput := self newTextInput
 		                  placeholder: 'BOB for one unit';
 		                  yourself.
-	addRateButton := self newButton
+	addRateButton := self newMainButton
 		                 label: 'Add rate';
 		                 action: [ self addRate ];
 		                 yourself.
@@ -243,15 +242,7 @@ FSSettingsPresenter >> initializePresenters [
 		                help: 'Write every account, movement, invoice, rate and planned payment to CSV files';
 		                action: [ self exportCsv ];
 		                yourself.
-	messageLabel := self newLabel
-		                addStyle: 'fsError';
-		                yourself
-]
-
-{ #category : 'accessing' }
-FSSettingsPresenter >> messageText [
-
-	^ messageLabel label
+	self newMessageLabel
 ]
 
 { #category : 'initialization' }

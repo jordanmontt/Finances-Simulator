@@ -16,7 +16,6 @@ Class {
 		'discountsInput',
 		'addButton',
 		'removeButton',
-		'messageLabel',
 		'cards'
 	],
 	#category : 'FinancesSimulator-UI-Presenters',
@@ -39,8 +38,8 @@ FSExchangePresenter >> addInvoice [
 			              total: (FSMoney bob: (parser decimalFrom: totalInput text))
 			              discounts: (FSMoney bob: (parser decimalFrom: discountsInput text)) ]
 		              on: FSInvalidInput
-		              do: [ :error | ^ messageLabel label: error messageText ].
-	messageLabel label: ''.
+		              do: [ :error | ^ self reportError: error messageText ].
+	self clearMessage.
 	self clearForm.
 	finances addConversion: conversion
 ]
@@ -230,12 +229,6 @@ FSExchangePresenter >> initializePresenters [
 	messageLabel := self newLabel
 		                addStyle: 'fsError';
 		                yourself
-]
-
-{ #category : 'accessing' }
-FSExchangePresenter >> messageText [
-
-	^ messageLabel label
 ]
 
 { #category : 'descriptions' }

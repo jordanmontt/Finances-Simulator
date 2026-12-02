@@ -95,6 +95,13 @@ FSLoanSimulation >> scenariosFor: years [
 	^ self offers flatCollect: [ :each | each scenariosIn: self years: years ]
 ]
 
+{ #category : 'scenarios' }
+FSLoanSimulation >> scenariosFor: years tre: aTrePath [
+	"One scenario per offer, the commercial ones with the TRE moving along aTrePath"
+
+	^ self offers flatCollect: [ :each | each scenariosIn: self years: years tre: aTrePath ]
+]
+
 { #category : 'initialization' }
 FSLoanSimulation >> setMarket: aMarket price: aPrice downPayment: aDownPayment monthlyIncome: anIncome provenRent: aBoolean [
 

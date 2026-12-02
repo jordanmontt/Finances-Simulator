@@ -486,6 +486,16 @@ FSFinances >> totalBankCutOf: someConversions [
 ]
 
 { #category : 'exchange' }
+FSFinances >> totalBankCutRatio [
+	"What the bank kept, out of what the invoices were worth at the official rate; 0 without invoices"
+
+	| officialValue |
+	conversions ifEmpty: [ ^ 0 ].
+	officialValue := conversions inject: (FSMoney zero: FSCurrency bob) into: [ :sum :each | sum + each officialValue ].
+	^ self totalBankCut ratioTo: officialValue
+]
+
+{ #category : 'exchange' }
 FSFinances >> unmatchedConversions [
 	"Answer the conversions whose income is not among the imported movements"
 
