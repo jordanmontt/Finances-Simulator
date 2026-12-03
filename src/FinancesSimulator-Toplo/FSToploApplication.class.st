@@ -1,9 +1,7 @@
 "
-I am the FinancesSimulator app drawn with Toplo. I load the user's finances from their data folder, save them after every change while my window is open, and stop when it closes.
+I am the FinancesSimulator app, drawn with Toplo. I load the user's finances from their data folder, save them after every change while my window is open, and stop when it closes.
 
 Open me with: FSToploApplication open. Another folder: (FSToploApplication onFolder: aFileReference) run.
-
-The pages move here from the Spec app (FSApplication) one by one; until the last has moved, both apps exist.
 "
 Class {
 	#name : 'FSToploApplication',
@@ -49,18 +47,20 @@ FSToploApplication class >> open [
 FSToploApplication class >> worldMenuOn: aBuilder [
 
 	<worldMenu>
-	(aBuilder item: #FinancesSimulatorToploOpen)
-		parent: #FinancesSimulator;
-		label: 'Open the new look';
-		order: 3;
-		help: 'Open the app drawn with Toplo on your data';
-		action: [ self open ].
-	(aBuilder item: #FinancesSimulatorToploDemo)
-		parent: #FinancesSimulator;
-		label: 'Open the new look on the demo (made-up data)';
-		order: 4;
-		help: 'Try the app drawn with Toplo on made-up data; nothing is read or saved';
-		action: [ self demo ]
+	(aBuilder item: #FinancesSimulator)
+		label: 'FinancesSimulator';
+		order: 90;
+		with: [
+			(aBuilder item: #FinancesSimulatorOpen)
+				label: 'Open';
+				order: 1;
+				help: 'Open the app on your data';
+				action: [ self open ].
+			(aBuilder item: #FinancesSimulatorDemo)
+				label: 'Open the demo (made-up data)';
+				order: 2;
+				help: 'Try the app on made-up data; nothing is read or saved';
+				action: [ self demo ] ]
 ]
 
 { #category : 'running' }

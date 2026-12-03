@@ -1,21 +1,16 @@
 # The app's pages
 
-The app exists twice while it moves from Spec to Toplo, page by page:
+Open the app with `FSToploApplication open`, or `FSToploApplication demo` on made-up data. Both are in the World menu, under **FinancesSimulator**: *Open* and *Open the demo (made-up data)*. A navigation on the left and one page on the right: Summary, Charts, Movements, Exchange, Plan, Loan and Settings.
 
-- **The new look** (Toplo): `FSToploApplication open`, or `FSToploApplication demo` on made-up data. A navigation on the left and one page on the right, with every page: Summary, Charts, Movements, Exchange, Plan, Loan and Settings.
-- **The Spec app**: `FSApplication open` and `FSApplication demo`, with the same pages, until the new look replaces it.
+The app loads `~/Documents/FinancesSimulator-data/data.ston` (an empty file of finances the first time), saves after every change while the window is open, and stops saving when it closes. Another data folder is opened with `(FSToploApplication onFolder: aFileReference) run`. Do not open two windows on the same folder at once: each holds its own copy of the finances.
 
-All four are in the World menu, under **FinancesSimulator**: *Open*, *Open the demo (made-up data)*, *Open the new look*, *Open the new look on the demo (made-up data)*.
-
-Both load `~/Documents/FinancesSimulator-data/data.ston` (an empty file of finances the first time), save after every change while the window is open, and stop saving when it closes. Another data folder is opened with `(FSToploApplication onFolder: aFileReference) run` (or `FSApplication`). Do not open both on the same folder at once: each holds its own copy of the finances.
-
-The demo opens the app on made-up data, without reading or saving anything (`FSToploDemoApplication`, `FSDemoApplication`). The data is made by a script, `FSDemoData`, each time the demo opens: day after day from six months ago up to today included, the spending of someone living in Cochabamba (rent, bills, food with the shop in its note, coffee, transport, leisure on Saturdays, now and then health), three contract payments with their bank invoices and taxes, a dollar rate and the payments still to come. Its amounts come from a random generator with a fixed seed. The window title says it is a demo, and the data is forgotten when the window closes: the next demo starts afresh.
+The demo opens the app on made-up data, without reading or saving anything (`FSToploDemoApplication`). The data is made by a script, `FSDemoData`, each time the demo opens: day after day from six months ago up to today included, the spending of someone living in Cochabamba (rent, bills, food with the shop in its note, coffee, transport, leisure on Saturdays, now and then health), three contract payments with their bank invoices and taxes, a dollar rate and the payments still to come. Its amounts come from a random generator with a fixed seed. The window title says it is a demo, and the data is forgotten when the window closes: the next demo starts afresh.
 
 Every page redraws itself after each change of the finances.
 
 ## Look
 
-**The new look** is a Toplo theme, `FSTheme`: Toplo's raw theme plus the app's colours as tokens (`fs-color-card`, `fs-color-navigation`, `fs-color-text-secondary`, `fs-color-gain`, `fs-color-loss`, `fs-color-goal`, `fs-color-goal-reached`, and `fs-color-warning`, `fs-color-warning-border`, `fs-color-warning-text` for warnings). The app's elements have skins that read them:
+The look is a Toplo theme, `FSTheme`: Toplo's raw theme plus the app's colours as tokens (`fs-color-card`, `fs-color-navigation`, `fs-color-text-secondary`, `fs-color-gain`, `fs-color-loss`, `fs-color-goal`, `fs-color-goal-reached`, and `fs-color-warning`, `fs-color-warning-border`, `fs-color-warning-text` for warnings). The app's elements have skins that read them:
 
 - **Cards** (`FSCardElement`, `FSCardSkin`): a small grey caption, a large bold number and a grey detail line, on a light card with rounded corners. Charts and tables sit on the same cards.
 - **Text** (`FSLabel`): captions, key numbers, headings, details and plain text, each with its size, weight and colour token. Money saved is green with a plus, money lost red. Captions and details are a dark grey (`fs-color-text-secondary`), not Toplo's lighter `color-text-secondary`: it keeps at least 12:1 contrast (WCAG) on the page, the cards and the navigation, which `FSThemeTest` checks.
@@ -26,8 +21,6 @@ Every page redraws itself after each change of the finances.
 - **Long text** (`FSLabel>>#beWrapped`): explanations, hints and sources go on to the next line at the edge of their card, instead of being cut.
 - **Forms**: a caption above each field (`ToTextField`, or a `ToSingleSelectElement` to choose), the button on the line of the fields, and a message below, in red only for an error.
 - **Charts** (`FSBarChartElement`, Bloc Plotter): bars with a tooltip under the mouse, like `Dec 2026 · 4,400 BOB`.
-
-**The Spec app** keeps its look in `FSApplication>>#styleSheetData` (a Spec stylesheet for the Morphic backend) and a few helpers of `FSPresenter`: cards, sections, compact tables with dates like `2 Dec 2026`, and messages under the form that caused them, in red only for an error.
 
 ## Summary
 
@@ -61,8 +54,6 @@ The movements imported from Money Manager, newest first, filtered by month, type
 
 A total that needs an exchange rate not entered yet shows a dash, and its detail says which rate to add.
 
-The Spec app's Movements page is a table with a column per field and a footer adding up what is shown.
-
 ## Exchange
 
 - Three cards: what the bank kept in all (its share of the official value, and what it kept per year), the bolivianos it paid on average per euro or dollar (the effective rate), and how many invoices and over which dates.
@@ -74,16 +65,12 @@ Under the table, an amber box lists what to check, with a mark on each invoice i
 - **No income in Money Manager**: the app looks for an income of the invoice's total on its date and finds none. Add it in Money Manager, or fix its date or amount there.
 - **The numbers don't add up**: the amount at the bank rate, less the discounts, is not the total typed, to the cent: `9,500.00 EUR × 11.51 − 0.00 BOB discounts = 109,345.00 BOB, but the total typed is 100,000.00 BOB (9,345.00 BOB less)`. The invoice is kept as typed; check the rate and the total on the paper.
 
-The Spec app's Exchange page has the same parts as plain tables and a red line per warning.
-
 ## Plan
 
 Two cards side by side.
 
 - **Payments still to come**: the contract payments not received yet, by date, with their amount and whether they are invoiced (`Yes, pays taxes`) or not. *Remove selected* removes the chosen one. Below, **Add a payment**: date, currency, amount and *Invoiced, so it pays taxes*; the message under it says the payment was added, or in red which value cannot be read.
 - **Plan**: the values the Summary and the charts use, each under its name with a grey line saying what it means and how to type it: months of the emergency fund, the apartment goal in dollars, the tax rate of invoiced payments, the tax categories, the adaptation months and the projection dates. They are filled once when the page opens, so a change elsewhere never overwrites what is being typed. Beside **Save plan**: *Nothing changes until you save. Every value is checked first; if one cannot be read, none changes.* At least one projection date is needed.
-
-The Spec app's Plan page has the same two columns as plain tables and fields.
 
 ## Loan
 
@@ -94,7 +81,7 @@ How the home could be paid with a Bolivian home loan.
 - **Offers over 10 years**: one row per social housing offer, when the home is cheap enough, and one per commercial offer and path of the TRE. Each row has the bank and the kind of loan in bold, the rate below (`12.25 % for 12 months, then TRE + 12.25 %`) with the path of the TRE in grey (`TRE rises 0.5 points a year, up to 8 %`), each warning on its own line in amber, and on the right the first and the highest monthly payment (insurance included), the total interest and the total to pay.
 - **Sources**: where every number comes from, with its date. Rates change: check them again before deciding. They are folded under *Show the sources*, so the offers have the room.
 
-The rules are in [MODEL.md](MODEL.md#loans) and the researched values in [LOANS.md](LOANS.md). The Spec app's Loan page has the same parts as a form, a line and a table.
+The rules are in [MODEL.md](MODEL.md#loans) and the researched values in [LOANS.md](LOANS.md).
 
 ## Settings
 
@@ -103,8 +90,6 @@ Two cards side by side, then the data.
 - **Accounts**: named as in Money Manager, with their opening balance (what they held before the first movement) and today's balance. *Remove selected* removes the chosen account, only when no movement uses it. Below, **Add an account**: name, currency (BOB, EUR or USD) and opening balance; the message says the account was added, or in red what is wrong.
 - **Exchange rates**: the bolivianos for one dollar or euro, typed by hand, by date (`1 USD = 11.96 BOB`). The official rates printed on the invoices are used too; they are on the Exchange page. Below, **Add a rate**: date, currency (USD or EUR) and BOB for one unit, more than zero.
 - **Your data**: where the data is saved (the demo says nothing is saved), and **Export to CSV**, which writes every account, movement, invoice, rate and planned payment to `export/` inside the data folder, and says where. The demo cannot export.
-
-The Spec app's Settings page has the same two columns as plain tables and fields.
 
 ## Typed values
 

@@ -45,5 +45,3 @@ Each send writes a deprecation warning to the Transcript, dozens a second while 
 
 Bloc v3.1.0's SDL2 window host reads `EventLoopProcess`, a variable Pharo 15 no longer has, so no Bloc window could open outside the Pharo world. Bloc v3.1.1 fixed it; the app needs v3.1.1 or later (see [REBUILD.md](REBUILD.md)).
 
-
-Spec's Morphic boxes give rows no height inside a box that does not expand (see the upstream list). The pages do not need a patch: they keep their form rows as direct children of the page. `FSExchangePresenter>>#defaultLayout` says so.

@@ -103,13 +103,13 @@ FSToploApplicationTest >> testTheWindowSaysWhatItShows [
 ]
 
 { #category : 'tests' }
-FSToploApplicationTest >> testWorldMenuOpensTheNewLook [
+FSToploApplicationTest >> testWorldMenuOpensTheAppAndTheDemo [
 
 	| menu labels |
 	menu := (PragmaMenuBuilder pragmaKeyword: 'worldMenu' model: nil) menuSpec.
 	labels := ((menu items detect: [ :each | each label = 'FinancesSimulator' ]) subMenu items collect: [ :each | each label ])
 		          asArray.
-	self assert: (labels includesAll: #( 'Open the new look' 'Open the new look on the demo (made-up data)' ))
+	self assert: labels equals: #( 'Open' 'Open the demo (made-up data)' )
 ]
 
 { #category : 'tests' }

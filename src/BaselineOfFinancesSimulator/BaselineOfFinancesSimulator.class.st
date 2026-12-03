@@ -18,22 +18,23 @@ BaselineOfFinancesSimulator >> baseline: spec [
 				loads: #( 'Core' );
 				repository: 'github://pharo-graphics/Bloc-Plotter:v0.5.1/src' ].
 		spec baseline: 'Toplo' with: [ spec repository: 'github://pharo-graphics/Toplo:v0.12.1/src' ].
+		spec baseline: 'SQLite3' with: [
+			spec
+				loads: #( 'Core' );
+				repository: 'github://pharo-rdbms/Pharo-SQLite3:v2.2.8/src' ].
 		spec
-			package: 'FinancesSimulator-Model';
+			package: 'FinancesSimulator-Model' with: [ spec requires: #( 'SQLite3' ) ];
 			package: 'FinancesSimulator-Model-Tests' with: [ spec requires: #( 'FinancesSimulator-Model' ) ];
 			package: 'FinancesSimulator-Model-AcceptanceTests' with: [ spec requires: #( 'FinancesSimulator-Model-Tests' ) ];
 			package: 'FinancesSimulator-Patches' with: [ spec requires: #( 'BlocPlotter' 'Toplo' ) ];
-			package: 'FinancesSimulator-UI'
-			with: [ spec requires: #( 'FinancesSimulator-Model' 'BlocPlotter' 'FinancesSimulator-Patches' ) ];
-			package: 'FinancesSimulator-UI-Tests' with: [ spec requires: #( 'FinancesSimulator-UI' 'FinancesSimulator-Model-Tests' ) ];
 			package: 'FinancesSimulator-Toplo'
 			with: [ spec requires: #( 'FinancesSimulator-Model' 'BlocPlotter' 'Toplo' 'FinancesSimulator-Patches' ) ];
-			package: 'FinancesSimulator-Toplo-Tests' with: [ spec requires: #( 'FinancesSimulator-Toplo' 'FinancesSimulator-UI-Tests' ) ].
+			package: 'FinancesSimulator-Toplo-Tests'
+			with: [ spec requires: #( 'FinancesSimulator-Toplo' 'FinancesSimulator-Model-Tests' ) ].
 		spec
 			group: 'Core' with: #( 'FinancesSimulator-Model' );
-			group: 'UI' with: #( 'FinancesSimulator-UI' 'FinancesSimulator-Toplo' );
+			group: 'UI' with: #( 'FinancesSimulator-Toplo' );
 			group: 'Tests'
-			with: #( 'FinancesSimulator-Model-Tests' 'FinancesSimulator-Model-AcceptanceTests' 'FinancesSimulator-UI-Tests'
-				   'FinancesSimulator-Toplo-Tests' );
+			with: #( 'FinancesSimulator-Model-Tests' 'FinancesSimulator-Model-AcceptanceTests' 'FinancesSimulator-Toplo-Tests' );
 			group: 'default' with: #( 'Core' 'UI' 'Tests' ) ]
 ]

@@ -6,11 +6,11 @@ The development image is `money-simulator`, managed with [pharo-cli](https://git
 | --- | --- |
 | Pharo | 15 (pharo-cli template `150`, image format 68021, 64-bit) |
 | Pharo MCP | v4.10.0, commit `32205ed7968fe3f49549c3412d2117724c6aaa63` (Evref-BL/MCP), server on port 4004 |
-| Spec | Spec2, as shipped with Pharo 15 |
 | STON | as shipped with Pharo 15 |
 | Bloc | v3.1.1, the one Toplo v0.12.1 loads (Bloc Plotter v0.5.1 asks for v3.1.0; the newer one is kept) |
 | Bloc Plotter | v0.5.1 (`Core`); the baseline loads it |
 | Toplo | v0.12.1, with Album v0.12.1; the baseline loads it |
+| Pharo-SQLite3 | v2.2.8 (`Core`), for reading Money Manager backups; the baseline loads it. It uses the SQLite library of the system (3.54.0 on macOS) |
 
 Steps:
 
