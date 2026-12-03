@@ -10,7 +10,9 @@ Code, tests, docs, commit messages and the app's UI texts are in English. The us
 
 - `FinancesSimulator-Model` never knows the UI. It announces `FSFinancesChanged` after every change; the UI and the store subscribe.
 - The app is in `FinancesSimulator-Toplo` (`FSToploApplication`): Toplo widgets and Bloc elements, no Spec and no Morphic. Its pages are `FSPage` subclasses listed in `FSMainElement class>>#pageClasses`, each made with `on:in:` (the finances and the application, which only Settings uses). Its look is a Toplo theme, `FSTheme` (the app's colours as tokens), read by the skins of the app's elements (`FSLabelSkin`, `FSCardSkin`, ...): set colours through tokens and skins, not on the elements. Charts are Bloc Plotter in `FSBarChartElement`. See [docs/UI.md](docs/UI.md#look).
-- The app was first written in Spec (Morphic backend), then moved page by page to Toplo; the Spec app was removed on 2026-12-03. Spec-Toplo was not used: its last release (v0.11.0) loads Bloc v3.0.0, older than the v3.1.1 the app needs on Pharo 15. Improving Spec-Toplo is a goal of its own, apart from this app.- Private data never goes into this repository. It lives in `~/Documents/FinancesSimulator-data/` (configurable): `data.ston`, `import/`, `export/`.
+- The app was first written in Spec (Morphic backend), then moved page by page to Toplo; the Spec app was removed on 2026-12-03. Spec-Toplo was not used: its last release (v0.11.0) loads Bloc v3.0.0, older than the v3.1.1 the app needs on Pharo 15. Improving Spec-Toplo is a goal of its own, apart from this app.
+- Movements are imported from a Money Manager backup (`.mmbak`, an SQLite database) with Pharo-SQLite3 (`FSMoneyManagerBackup`). Tests build small backups with `FSMoneyManagerBackupFixture`, in memory, or in a temporary file when the app must read one from disk.
+- Private data never goes into this repository. It lives in `~/Documents/FinancesSimulator-data/` (configurable): `data.ston`, `import/`, `export/`.
 - Classes use the `FS` prefix.
 
 ## Tests

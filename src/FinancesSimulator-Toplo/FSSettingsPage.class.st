@@ -1,5 +1,5 @@
 "
-I am the Settings page: the accounts with their opening balance and today's balance, the exchange rates typed by hand, where the data is saved and the export to CSV. I keep the application, which knows where the data is saved.
+I am the Settings page: the accounts with their opening balance and today's balance, the exchange rates typed by hand, where the data is saved, the import from a Money Manager backup and the export to CSV. I keep the application, which knows where the data is saved.
 "
 Class {
 	#name : 'FSSettingsPage',
@@ -24,7 +24,9 @@ Class {
 		'rateMessage',
 		'folderLabel',
 		'exportButton',
-		'exportMessage'
+		'exportMessage',
+		'importButton',
+		'importMessage'
 	],
 	#category : 'FinancesSimulator-Toplo-Pages',
 	#package : 'FinancesSimulator-Toplo',
@@ -143,6 +145,12 @@ FSSettingsPage >> canExport [
 ]
 
 { #category : 'accessing' }
+FSSettingsPage >> canImport [
+
+	^ importButton isEnabled
+]
+
+{ #category : 'accessing' }
 FSSettingsPage >> canRemoveAccount [
 
 	^ removeAccountButton isEnabled
@@ -206,6 +214,39 @@ FSSettingsPage >> headerTitled: aTitle explained: anExplanation with: aButton [
 		  yourself
 ]
 
+{ #category : 'data' }
+FSSettingsPage >> importBackup [
+	"Replace every movement with those of the newest Money Manager backup, or say why it cannot be done"
+
+	| file accountCount |
+	accountCount := finances accounts size.
+	file := [
+		        | newest |
+		        newest := application newestBackup.
+		        finances importBackup: (FSMoneyManagerBackup readFile: newest).
+		        newest ]
+		        on: FSInvalidInput
+		        do: [ :error | ^ self say: error messageText on: importMessage isError: true ].
+	self
+		say: 'Imported ' , (self count: finances movements size of: 'movement') , ' and '
+			, (self count: finances accounts size - accountCount of: 'new account') , ' from ' , file basename
+			, '. Every movement was replaced.'
+		on: importMessage
+		isError: false
+]
+
+{ #category : 'accessing' }
+FSSettingsPage >> importMessageIsAnError [
+
+	^ importMessage colorToken = #'fs-color-loss'
+]
+
+{ #category : 'accessing' }
+FSSettingsPage >> importMessageText [
+
+	^ importMessage string
+]
+
 { #category : 'initialization' }
 FSSettingsPage >> initializeParts [
 
@@ -233,6 +274,9 @@ FSSettingsPage >> initializeParts [
 	removeRateButton := self newButton: 'Remove selected' doing: [ self removeSelectedRate ].
 	rateMessage := FSLabel detail: ''.
 	folderLabel := FSLabel body: application storageDescription.
+	importButton := self newButton: 'Import from Money Manager' doing: [ self importBackup ].
+	importButton enabled: application savesData.
+	importMessage := FSLabel detail: ''.
 	exportButton := self newButton: 'Export to CSV' doing: [ self exportCsv ].
 	exportButton enabled: application savesData.
 	exportMessage := FSLabel detail: ''.
@@ -299,10 +343,16 @@ FSSettingsPage >> newDataCard [
 				   (folderLabel
 					    constraintsDo: [ :c | c horizontal matchParent ];
 					    yourself).
+				   importButton.
 				   exportButton };
 			   yourself).
 		  (FSLabel detail:
-			   'Export to CSV writes every account, movement, invoice, rate and planned payment to the export folder, beside your data.').
+			   'Import from Money Manager reads the newest backup (.mmbak) in the import folder, beside your data, and replaces every movement with its own. Accounts it does not know are added, at a zero opening balance.')
+			  beWrapped.
+		  importMessage.
+		  (FSLabel detail:
+			   'Export to CSV writes every account, movement, invoice, rate and planned payment to the export folder, beside your data.')
+			  beWrapped.
 		  exportMessage }
 ]
 
@@ -363,6 +413,12 @@ FSSettingsPage >> pressAddRate [
 FSSettingsPage >> pressExport [
 
 	self press: exportButton
+]
+
+{ #category : 'simulating' }
+FSSettingsPage >> pressImport [
+
+	self press: importButton
 ]
 
 { #category : 'simulating' }

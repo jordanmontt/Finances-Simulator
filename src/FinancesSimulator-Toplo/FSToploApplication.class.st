@@ -88,6 +88,12 @@ FSToploApplication >> host: aBlHost [
 	space host: aBlHost
 ]
 
+{ #category : 'accessing' }
+FSToploApplication >> importFolder [
+
+	^ store folder / 'import'
+]
+
 { #category : 'simulating' }
 FSToploApplication >> inWindow: aBlock [
 	"Do what aBlock does in the window's own process, as a click would, and wait until the window has settled"
@@ -106,6 +112,21 @@ FSToploApplication >> initialize [
 FSToploApplication >> isOpen [
 
 	^ space isOpened
+]
+
+{ #category : 'accessing' }
+FSToploApplication >> newestBackup [
+	"Answer the newest Money Manager backup copied to my import folder"
+
+	| backups |
+	backups := self importFolder exists
+		           ifTrue: [ self importFolder filesMatching: '*.mmbak' ]
+		           ifFalse: [ #(  ) ].
+	backups ifEmpty: [
+		^ FSInvalidInput signal:
+			  'No Money Manager backup (.mmbak) in ' , self importFolder fullName
+			  , '. Make one in Money Manager (Backup) and copy it there.' ].
+	^ backups detectMax: [ :each | each modificationTime ]
 ]
 
 { #category : 'running' }

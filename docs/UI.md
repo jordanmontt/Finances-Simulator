@@ -89,12 +89,13 @@ Two cards side by side, then the data.
 
 - **Accounts**: named as in Money Manager, with their opening balance (what they held before the first movement) and today's balance. *Remove selected* removes the chosen account, only when no movement uses it. Below, **Add an account**: name, currency (BOB, EUR or USD) and opening balance; the message says the account was added, or in red what is wrong.
 - **Exchange rates**: the bolivianos for one dollar or euro, typed by hand, by date (`1 USD = 11.96 BOB`). The official rates printed on the invoices are used too; they are on the Exchange page. Below, **Add a rate**: date, currency (USD or EUR) and BOB for one unit, more than zero.
-- **Your data**: where the data is saved (the demo says nothing is saved), and **Export to CSV**, which writes every account, movement, invoice, rate and planned payment to `export/` inside the data folder, and says where. The demo cannot export.
+- **Your data**: where the data is saved (the demo says nothing is saved), and two buttons:
+  - **Import from Money Manager** reads the newest Money Manager backup (`.mmbak`) in `import/` inside the data folder, and replaces every movement with its own (see [MODEL.md](MODEL.md#importing-from-money-manager)). The message says how many movements and new accounts it brought and from which file, or in red why nothing was imported: no backup there yet, or an account in another currency.
+  - **Export to CSV** writes every account, movement, invoice, rate and planned payment to `export/` inside the data folder, and says where.
+
+  The demo can do neither.
 
 ## Typed values
 
 Dates are `2026-11-30` or `30/11/2026`; months `2026-10` or `10/2026`; lists are separated by commas. A value that cannot be read is shown in red under the form, and nothing changes.
 
-## Not built yet
-
-- The Money Manager import: waits for an export file.

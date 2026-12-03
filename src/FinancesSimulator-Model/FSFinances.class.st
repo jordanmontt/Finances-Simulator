@@ -215,6 +215,33 @@ FSFinances >> hasListeners [
 	^ announcer numberOfSubscriptions > 0
 ]
 
+{ #category : 'movements' }
+FSFinances >> importBackup: aMoneyManagerBackup [
+	"Replace every movement with the backup's. Its accounts I know keep their opening balance; the others are added at zero, as Money Manager starts them, in its order. Everything is checked first: on an error, nothing changes"
+
+	| accountsByName newMovements |
+	accountsByName := Dictionary new.
+	aMoneyManagerBackup accountNames do: [ :name |
+		| currency |
+		currency := aMoneyManagerBackup currencyOfAccountNamed: name.
+		accountsByName at: name put: (accounts
+			 detect: [ :each | each name = name ]
+			 ifFound: [ :account |
+				 account currency = currency ifFalse: [
+					 FSInvalidInput signal:
+						 'The account ' , name , ' is in ' , currency code , ' in Money Manager, but in ' , account currency code
+						 , ' here. Nothing was imported.' ].
+				 account ]
+			 ifNone: [ FSAccount named: name openingBalance: (FSMoney zero: currency) ]) ].
+	newMovements := aMoneyManagerBackup movementsOn: accountsByName.
+	aMoneyManagerBackup accountNames do: [ :name |
+		| account |
+		account := accountsByName at: name.
+		(accounts includes: account) ifFalse: [ accounts add: account ] ].
+	movements := newMovements asOrderedCollection.
+	self announceChange
+]
+
 { #category : 'months' }
 FSFinances >> incomeIn: aMonth [
 

@@ -6,7 +6,7 @@
 
 - **Accounts** hold one currency each (BOB, EUR, later USD) and start from an opening balance. Their names are unique; an account a movement uses is in use and the app does not remove it.
 - **Settings** hold the plan values (see [UI.md](UI.md), Plan). `changeSettings:` changes several of them and announces one change.
-- **Movements** come from Money Manager: incomes, expenses and transfers, with its columns (date, account, category, subcategory, note, amount). A new import replaces every movement; nothing else is touched.
+- **Movements** come from Money Manager: incomes, expenses and transfers, each with its date, account, category, subcategory, note and amount. They are imported from a Money Manager backup (`FSFinances>>#importBackup:`, see [Importing from Money Manager](#importing-from-money-manager)). A new import replaces every movement; nothing else is touched.
 - **Exchange rates** are entered by hand (for example the official BCB rate of the dollar). The official rate printed on each bank invoice is used too. For a date, the rate closest in time is used, the earlier one on a tie; a pair with no rate of its own goes through bolivianos.
 - **Bank conversions** are copied from the bank's invoices ("Compra Moneda Extranjera"): date, foreign amount, official rate, bank rate, total in bolivianos, discounts. They are the detail of an income already imported from Money Manager, never extra income. A conversion whose income cannot be found (same date, same total) is reported, and so is one whose total is not the foreign amount at the bank rate less the discounts, to the cent (its expected total).
 - **Planned payments** are the contract payments still to come, in euros, invoiced or not.
@@ -35,6 +35,10 @@ The loan simulator does not use `FSFinances`: it takes a price, a down payment, 
 
 The payments of the tests and acceptance tests were checked against an independent reference in Python with exact fractions.
 
-## Not built yet
+## Importing from Money Manager
 
-- The Money Manager importer: waits for an export file.
+Money Manager's backup (Backup, an `.mmbak` file) is an SQLite database. `FSMoneyManagerBackup` reads it with Pharo-SQLite3, all at once, and closes it; nothing is written to it.
+
+- **Accounts** (table `ASSETS`): their name, without the spaces Money Manager may keep around it, and their currency (`CURRENCY`). An account the app already has, by name, keeps its opening balance; an account in another currency stops the import, and nothing changes. The others are added at a zero opening balance, as Money Manager starts them.
+- **Movements** (table `INOUTCOME`, deleted ones left out), oldest first: `DO_TYPE` 0 is an income, 1 an expense. A transfer is two rows sharing `txUidTrans`: type 3 takes the money out of its account, type 4 puts it into its own; they make one transfer, each amount in its account's currency. Type 7, Money Manager's *modify balance*, raises an account to what it holds: it is imported as an income in the category *Balance adjustment*. Any other type stops the import, and says so.
+- **Each movement:** the date the user sees (`WDATE`), the amount in its account's currency (`AMOUNT_ACCOUNT`, to the cent), the note (`ZCONTENT`). A category with a parent (`ZCATEGORY.pUid`) is a subcategory of it. Category names stay as the user wrote them, emoji included. Money Manager's description (`ZDATA`) is not imported.

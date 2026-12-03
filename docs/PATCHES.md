@@ -41,6 +41,16 @@ Each send writes a deprecation warning to the Transcript, dozens a second while 
 
 **To remove it.** Make `FSLabel>>#beWrapped` send `beMultiLine` and `hMatchParent`, delete `FSWrappingLabelInnerElement`, this entry and the patch test.
 
+## Pharo-SQLite3 cannot read text on Pharo 15
+
+**What is wrong.** Pharo-SQLite3 v2.2.8 reads a text column with `SQLite3Library>>#stringFrom:at:`, which only its packages for older Pharos define: its baseline loads `SQLite3-Pharo9` for Pharo 9 to 13, and nothing for Pharo 14 or 15. On Pharo 15 every query that answers text fails with `MessageNotUnderstood: SQLite3Library>>#stringFrom:at:`, so no Money Manager backup could be read.
+
+**Our patch.** `FinancesSimulator-Patches` defines `SQLite3Library>>#stringFrom:at:` as `SQLite3-Pharo9` does: since Pharo 9, FFI decodes a `String` result from UTF-8. It has a `PATCH:` comment.
+
+**Its tests.** `FSSQLite3PatchTest>>#testSQLite3StillLoadsNoTextReadingOnThisPharo` checks that `SQLite3-Pharo9` is still not loaded; it fails once Pharo-SQLite3's baseline covers this Pharo. `FSSQLite3PatchTest>>#testTextIsReadAsTyped` checks text with accents and emoji comes back as written.
+
+**To remove it.** Remove the method from `FinancesSimulator-Patches`, and SQLite3 from the package's requirements in the baseline if nothing else needs it. Delete this entry and the patch test.
+
 ## Not patched
 
 Bloc v3.1.0's SDL2 window host reads `EventLoopProcess`, a variable Pharo 15 no longer has, so no Bloc window could open outside the Pharo world. Bloc v3.1.1 fixed it; the app needs v3.1.1 or later (see [REBUILD.md](REBUILD.md)).

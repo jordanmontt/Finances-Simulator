@@ -23,10 +23,10 @@ BaselineOfFinancesSimulator >> baseline: spec [
 				loads: #( 'Core' );
 				repository: 'github://pharo-rdbms/Pharo-SQLite3:v2.2.8/src' ].
 		spec
-			package: 'FinancesSimulator-Model' with: [ spec requires: #( 'SQLite3' ) ];
+			package: 'FinancesSimulator-Patches' with: [ spec requires: #( 'BlocPlotter' 'Toplo' 'SQLite3' ) ];
+			package: 'FinancesSimulator-Model' with: [ spec requires: #( 'SQLite3' 'FinancesSimulator-Patches' ) ];
 			package: 'FinancesSimulator-Model-Tests' with: [ spec requires: #( 'FinancesSimulator-Model' ) ];
 			package: 'FinancesSimulator-Model-AcceptanceTests' with: [ spec requires: #( 'FinancesSimulator-Model-Tests' ) ];
-			package: 'FinancesSimulator-Patches' with: [ spec requires: #( 'BlocPlotter' 'Toplo' ) ];
 			package: 'FinancesSimulator-Toplo'
 			with: [ spec requires: #( 'FinancesSimulator-Model' 'BlocPlotter' 'Toplo' 'FinancesSimulator-Patches' ) ];
 			package: 'FinancesSimulator-Toplo-Tests'
