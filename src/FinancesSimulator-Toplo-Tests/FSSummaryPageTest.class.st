@@ -19,6 +19,15 @@ FSSummaryPageTest >> setUp [
 ]
 
 { #category : 'tests' }
+FSSummaryPageTest >> testAMissingRateEmptiesTheExpensiveMonthsAndSaysWhy [
+
+	summary := FSSummaryPage on: self spendingInEurosOnly.
+	self assert: summary expensiveMonthRows isEmpty.
+	self assert: summary expensiveMonthsChart barLabels isEmpty.
+	self assert: summary expensiveMonthsExplanation equals: 'No exchange rate converts EUR to BOB yet: add it in Settings'
+]
+
+{ #category : 'tests' }
 FSSummaryPageTest >> testAMissingRateIsExplainedInsteadOfANumber [
 
 	summary := FSSummaryPage on: self dollarsOnly.

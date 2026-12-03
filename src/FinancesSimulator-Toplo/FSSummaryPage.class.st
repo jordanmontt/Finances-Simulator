@@ -13,7 +13,8 @@ Class {
 		'monthsChart',
 		'chartData',
 		'netWorthExplanationLabel',
-		'monthsTableRows'
+		'monthsTableRows',
+		'expensiveMonthsExplanationLabel'
 	],
 	#category : 'FinancesSimulator-Toplo-Pages',
 	#package : 'FinancesSimulator-Toplo',
@@ -111,10 +112,12 @@ FSSummaryPage >> expensiveMonthRows [
 
 { #category : 'accessing' }
 FSSummaryPage >> expensiveMonths [
-	"The six months that cost the most, the most expensive first"
+	"The six months that cost the most, the most expensive first; none while a rate they need is missing"
 
 	| months |
-	months := finances monthsByLivingExpenses.
+	months := [ finances monthsByLivingExpenses ]
+		          on: FSMissingRate
+		          do: [ ^ #(  ) ].
 	^ months first: (months size min: 6)
 ]
 
@@ -122,6 +125,12 @@ FSSummaryPage >> expensiveMonths [
 FSSummaryPage >> expensiveMonthsChart [
 
 	^ monthsChart
+]
+
+{ #category : 'accessing' }
+FSSummaryPage >> expensiveMonthsExplanation [
+
+	^ expensiveMonthsExplanationLabel string
 ]
 
 { #category : 'goals' }
@@ -146,6 +155,7 @@ FSSummaryPage >> initializeParts [
 		                 yourself.
 	netWorthExplanationLabel := FSLabel detail: ''.
 	netWorthChart := FSBarChartElement new.
+	expensiveMonthsExplanationLabel := FSLabel detail: ''.
 	monthsChart := FSBarChartElement new
 		               beHorizontal;
 		               colors: [ :bar | self expenseColor ];
@@ -159,7 +169,7 @@ FSSummaryPage >> initializeParts [
 			 section: 'Your net worth, past and projected'
 			 explained: netWorthExplanationLabel
 			 with: (self chartCardOf: netWorthChart height: 240)).
-		(self section: 'Most expensive months' explained: (FSLabel detail: 'Living expenses, taxes left out') with: (self rowOf: {
+		(self section: 'Most expensive months' explained: expensiveMonthsExplanationLabel with: (self rowOf: {
 			  self newMonthsTable.
 			  (self chartCardOf: monthsChart height: 200) })) }
 ]
@@ -243,6 +253,11 @@ FSSummaryPage >> refreshExpensiveMonths [
 
 	| months |
 	months := self expensiveMonths.
+	expensiveMonthsExplanationLabel text: ([
+		 finances monthsByLivingExpenses.
+		 'Living expenses, taxes left out' ]
+			 on: FSMissingRate
+			 do: [ :error | error messageText , ' yet: add it in Settings' ]).
 	monthsTableRows
 		removeChildren;
 		addChildren:

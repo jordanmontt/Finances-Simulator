@@ -116,3 +116,28 @@ FSPageTest >> spend: aNumber in: aCategory on: aDate [
 		 amount: (FSMoney bob: aNumber)
 		 category: aCategory)
 ]
+
+{ #category : 'running' }
+FSPageTest >> spendingInEurosOnly [
+	"Finances that spend euros with no rate to bolivianos, as right after the first import"
+
+	| spending cash |
+	spending := FSFinances withClock: (FSFixedClock on: (Date year: 2027 month: 1 day: 15)).
+	cash := spending addAccount: (FSAccount named: 'Cash' openingBalance: (FSMoney eur: 100)).
+	spending addMovement: (FSExpense
+		 on: (Date year: 2026 month: 12 day: 3)
+		 account: cash
+		 amount: (FSMoney eur: 5)
+		 category: 'Food').
+	spending addMovement: (FSIncome
+		 on: (Date year: 2026 month: 12 day: 1)
+		 account: cash
+		 amount: (FSMoney eur: 50)
+		 category: 'Salary').
+	spending addMovement: (FSTransfer
+		 on: (Date year: 2026 month: 12 day: 2)
+		 from: cash
+		 to: cash
+		 amount: (FSMoney eur: 1)).
+	^ spending
+]

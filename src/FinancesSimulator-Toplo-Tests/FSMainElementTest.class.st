@@ -30,6 +30,16 @@ FSMainElementTest >> testClickingANavigationButtonGoesToItsPage [
 ]
 
 { #category : 'tests' }
+FSMainElementTest >> testEveryPageShowsFinancesThatMissARate [
+	"After a first import, money in euros and no rate yet: no page may fail to draw, they say which rate to add"
+
+	| pages |
+	pages := FSMainElement on: self spendingInEurosOnly in: (FSToploApplication onFolder: FileSystem memory root / 'data').
+	pages stopListening.
+	self assert: pages pageTitles size equals: FSMainElement pageClasses size
+]
+
+{ #category : 'tests' }
 FSMainElementTest >> testEveryPageShowsInAWindow [
 	"Laying out and drawing a page runs code the page tests never reach. The pages change in the window's own process, as a click would change them"
 
