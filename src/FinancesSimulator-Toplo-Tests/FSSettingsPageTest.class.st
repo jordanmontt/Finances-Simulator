@@ -37,8 +37,7 @@ FSSettingsPageTest >> setUp [
 { #category : 'running' }
 FSSettingsPageTest >> tearDown [
 
-	space close.
-	settings stopListening.
+	self closeWindowOf: settings.
 	super tearDown
 ]
 
@@ -129,6 +128,20 @@ FSSettingsPageTest >> testRemoveTheSelectedRate [
 	self inWindow: [ settings pressRemoveRate ].
 	self assert: finances rates isEmpty.
 	self deny: settings canRemoveRate
+]
+
+{ #category : 'tests' }
+FSSettingsPageTest >> testRemovingTheLastAccountOfTheListRedrawsWithoutError [
+	"The page redraws while the finances announce the change: an error there would not reach the test, so it is caught here"
+
+	| error |
+	self inWindow: [ settings selectAccountAt: 2 ].
+	self inWindow: [
+		[ settings removeSelectedAccount ]
+			on: Error
+			do: [ :each | error := each ] ].
+	self assert: error isNil.
+	self deny: settings canRemoveAccount
 ]
 
 { #category : 'tests' }

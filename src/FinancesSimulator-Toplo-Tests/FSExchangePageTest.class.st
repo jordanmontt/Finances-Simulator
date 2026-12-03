@@ -40,8 +40,7 @@ FSExchangePageTest >> setUp [
 { #category : 'running' }
 FSExchangePageTest >> tearDown [
 
-	space close.
-	exchange stopListening.
+	self closeWindowOf: exchange.
 	super tearDown
 ]
 

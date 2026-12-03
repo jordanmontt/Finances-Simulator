@@ -33,8 +33,7 @@ FSPlanPageTest >> setUp [
 { #category : 'running' }
 FSPlanPageTest >> tearDown [
 
-	space close.
-	plan stopListening.
+	self closeWindowOf: plan.
 	super tearDown
 ]
 

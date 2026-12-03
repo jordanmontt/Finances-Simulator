@@ -25,7 +25,9 @@ FSWindowTest >> assertNoProcessLeftSince: processes [
 	deadline := Time millisecondClockValue + 2000.
 	[ (self newProcessesSince: processes) isNotEmpty and: [ Time millisecondClockValue < deadline ] ] whileTrue: [
 		(Delay forMilliseconds: 20) wait ].
-	self assert: (self newProcessesSince: processes) isEmpty
+	self
+		assert: (self newProcessesSince: processes) isEmpty
+		description: [ 'Left running: ' , ((self newProcessesSince: processes) collect: [ :each | each name ]) asArray printString ]
 ]
 
 { #category : 'helpers' }

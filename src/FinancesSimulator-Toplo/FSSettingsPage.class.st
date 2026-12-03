@@ -414,14 +414,18 @@ FSSettingsPage >> rateRows [
 
 { #category : 'updating' }
 FSSettingsPage >> refresh [
+	"The rows are new, so nothing stays chosen. The lists apply that later (they announce it with ToListPrimarySelectionChangedEvent), so until then their selection still counts the old rows: the buttons are disabled here, not computed from it"
 
 	accounts := finances accounts.
 	accountsList dataAccessor removeAll.
 	accountsList dataAccessor addAll: accounts.
+	accountsList selecter deselectAll.
 	rates := finances rates.
 	ratesList dataAccessor removeAll.
 	ratesList dataAccessor addAll: rates.
-	self updateRemoveButtons
+	ratesList selecter deselectAll.
+	removeAccountButton enabled: false.
+	removeRateButton enabled: false
 ]
 
 { #category : 'texts' }

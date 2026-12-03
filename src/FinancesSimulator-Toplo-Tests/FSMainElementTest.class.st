@@ -21,20 +21,12 @@ FSMainElementTest >> setUp [
 { #category : 'tests' }
 FSMainElementTest >> testClickingANavigationButtonGoesToItsPage [
 
-	| space |
-	space := BlSpace new
-		         host: BlHeadlessHost default;
-		         toTheme: FSTheme new;
-		         yourself.
+	self showInWindow: main.
 	[
-		space root addChild: main.
-		space
-			show;
-			settle.
-		(main navigationButtonTitled: 'Charts') eventSimulator click.
+		self inWindow: [ (main navigationButtonTitled: 'Charts') dispatchEvent: BlMouseUpEvent primary asClickEvent ].
 		self assert: main currentPageTitle equals: 'Charts'.
 		self assert: (main navigationButtonTitled: 'Charts') isChecked.
-		self deny: (main navigationButtonTitled: 'Summary') isChecked ] ensure: [ space close ]
+		self deny: (main navigationButtonTitled: 'Summary') isChecked ] ensure: [ self closeWindowOf: main ]
 ]
 
 { #category : 'tests' }
@@ -46,7 +38,7 @@ FSMainElementTest >> testEveryPageShowsInAWindow [
 		main pageTitles do: [ :each |
 			self inWindow: [ main showPageTitled: each ].
 			self assert: main currentPageTitle equals: each.
-			self assert: main shownPage width > 0 ] ] ensure: [ space close ]
+			self assert: main shownPage width > 0 ] ] ensure: [ self closeWindowOf: main ]
 ]
 
 { #category : 'tests' }

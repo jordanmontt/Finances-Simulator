@@ -21,6 +21,14 @@ FSPageTest class >> isAbstract [
 ]
 
 { #category : 'running' }
+FSPageTest >> closeWindowOf: aPage [
+	"The page stops in the window's own process, as in the app: stopped from the test's process, it could change its selects while the window draws them"
+
+	self inWindow: [ aPage stopListening ].
+	space close
+]
+
+{ #category : 'running' }
 FSPageTest >> dollarsOnly [
 	"Finances in dollars with no rate to bolivianos"
 

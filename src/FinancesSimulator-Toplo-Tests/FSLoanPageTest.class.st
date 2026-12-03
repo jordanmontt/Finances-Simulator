@@ -28,8 +28,7 @@ FSLoanPageTest >> simulatePrice: aPrice income: anIncome [
 { #category : 'running' }
 FSLoanPageTest >> tearDown [
 
-	space close.
-	loan stopListening.
+	self closeWindowOf: loan.
 	super tearDown
 ]
 
