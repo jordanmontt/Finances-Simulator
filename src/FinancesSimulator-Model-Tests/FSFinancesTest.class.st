@@ -111,7 +111,7 @@ FSFinancesTest >> testApartmentGoalCountsNetWorthBeyondTheEmergencyFund [
 FSFinancesTest >> testAverageMonthlySpendIsZeroWithoutCompleteMonths [
 
 	self spend: 100 on: (Date year: 2027 month: 1 day: 2) category: 'Food'.
-	self assert: finances averageMonthlySpend equals: (FSMoney bob: 0)
+	self assert: finances averageMonthlySpend isZero
 ]
 
 { #category : 'tests - averages' }
@@ -125,7 +125,7 @@ FSFinancesTest >> testAverageMonthlySpendLeavesOutAdaptationMonthsTaxesAndTheCur
 	self assert: finances averagedMonths asArray equals: {
 		(Month year: 2026 month: 11).
 		(Month year: 2026 month: 12) }.
-	self assert: finances averageMonthlySpend equals: (FSMoney bob: 3500)
+	self assert: finances averageMonthlySpend equals: (FSMoneyBag with: (FSMoney bob: 3500))
 ]
 
 { #category : 'tests - balances' }
@@ -209,6 +209,25 @@ FSFinancesTest >> testConversionsWithoutMatchingIncomeAreReported [
 	self assert: finances unmatchedConversions isEmpty
 ]
 
+{ #category : 'tests - balances' }
+FSFinancesTest >> testCurrenciesAreThoseOfAccountsThatHoldOrMoveMoney [
+
+	finances addAccount: (FSAccount named: 'Dollars' openingBalance: (FSMoney usd: 0)).
+	self assert: finances currencies equals: {
+		FSCurrency bob.
+		FSCurrency eur }.
+	self spend: 10 on: (Date year: 2026 month: 11 day: 2) category: 'Food'.
+	finances addMovement: (FSExpense
+		 on: (Date year: 2026 month: 11 day: 3)
+		 account: (finances accounts detect: [ :each | each name = 'Dollars' ])
+		 amount: (FSMoney usd: 1)
+		 category: 'Food').
+	self assert: finances currencies equals: {
+		FSCurrency bob.
+		FSCurrency eur.
+		FSCurrency usd }
+]
+
 { #category : 'tests - exchange' }
 FSFinancesTest >> testEffectiveRateAveragesTheConversionsOfACurrency [
 
@@ -246,15 +265,17 @@ FSFinancesTest >> testEmergencyFundIsSixMonthsOfAverageSpendFilledFirst [
 ]
 
 { #category : 'tests - months' }
-FSFinancesTest >> testForeignExpensesAreCountedInBolivianosOnTheirDate [
+FSFinancesTest >> testForeignExpensesStayInTheirCurrency [
 
-	finances addConversion: self firstConversion.
+	self spend: 50 on: (Date year: 2026 month: 11 day: 30) category: 'Food'.
 	finances addMovement: (FSExpense
 		 on: (Date year: 2026 month: 11 day: 30)
 		 account: euros
 		 amount: (FSMoney eur: 10)
 		 category: 'Books').
-	self assert: (finances expensesIn: (Month year: 2026 month: 11)) equals: (FSMoney bob: 130.1027s4)
+	self assert: (finances expensesIn: (Month year: 2026 month: 11)) equals: (FSMoneyBag withAll: {
+		 (FSMoney bob: 50).
+		 (FSMoney eur: 10) })
 ]
 
 { #category : 'tests - months' }
@@ -266,11 +287,11 @@ FSFinancesTest >> testIncomeExpensesTaxesAndSavingsOfAMonth [
 	self spend: 3000 on: (Date year: 2026 month: 11 day: 10) category: 'Food'.
 	self spend: 500 on: (Date year: 2026 month: 11 day: 15) category: 'Impuestos'.
 	self spend: 99 on: (Date year: 2026 month: 12 day: 1) category: 'Food'.
-	self assert: (finances incomeIn: november) equals: (FSMoney bob: 138084).
-	self assert: (finances expensesIn: november) equals: (FSMoney bob: 3500).
-	self assert: (finances taxesIn: november) equals: (FSMoney bob: 500).
-	self assert: (finances livingExpensesIn: november) equals: (FSMoney bob: 3000).
-	self assert: (finances savingsIn: november) equals: (FSMoney bob: 138084 - 3500)
+	self assert: (finances incomeIn: november) equals: (FSMoneyBag with: (FSMoney bob: 138084)).
+	self assert: (finances expensesIn: november) equals: (FSMoneyBag with: (FSMoney bob: 3500)).
+	self assert: (finances taxesIn: november) equals: (FSMoneyBag with: (FSMoney bob: 500)).
+	self assert: (finances livingExpensesIn: november) equals: (FSMoneyBag with: (FSMoney bob: 3000)).
+	self assert: (finances savingsIn: november) equals: (FSMoneyBag with: (FSMoney bob: 138084 - 3500))
 ]
 
 { #category : 'tests - changes' }
@@ -286,17 +307,21 @@ FSFinancesTest >> testKnowsWhetherAnyoneListens [
 { #category : 'tests - months' }
 FSFinancesTest >> testLivingExpensesByCategoryPutTheLargestFirst [
 
-	| categories |
 	self spend: 100 on: (Date year: 2026 month: 11 day: 20) category: 'Food'.
 	self spend: 50 on: (Date year: 2026 month: 12 day: 20) category: 'Food'.
 	self spend: 400 on: (Date year: 2026 month: 12 day: 21) category: 'Rent'.
 	self spend: 9000 on: (Date year: 2026 month: 12 day: 20) category: 'Impuestos'.
-	categories := finances livingExpensesByCategory.
-	self assert: categories asArray equals: {
+	finances addMovement: (FSExpense
+		 on: (Date year: 2026 month: 12 day: 22)
+		 account: euros
+		 amount: (FSMoney eur: 10)
+		 category: 'Books').
+	self assert: (finances livingExpensesByCategoryIn: FSCurrency bob) asArray equals: {
 		('Rent' -> (FSMoney bob: 400)).
 		('Food' -> (FSMoney bob: 150)) }.
+	self assert: (finances livingExpensesByCategoryIn: FSCurrency eur) asArray equals: { ('Books' -> (FSMoney eur: 10)) }.
 	self
-		assert: (finances livingExpensesByCategoryIn: (Month year: 2026 month: 11)) asArray
+		assert: (finances livingExpensesByCategoryOf: (finances movementsIn: (Month year: 2026 month: 11)) in: FSCurrency bob) asArray
 		equals: { ('Food' -> (FSMoney bob: 100)) }
 ]
 
@@ -307,7 +332,7 @@ FSFinancesTest >> testMonthsByLivingExpensesPutTheMostExpensiveFirst [
 	self spend: 300 on: (Date year: 2026 month: 11 day: 20) category: 'Food'.
 	self spend: 9000 on: (Date year: 2026 month: 12 day: 20) category: 'Impuestos'.
 	self spend: 200 on: (Date year: 2026 month: 12 day: 20) category: 'Food'.
-	self assert: (finances monthsByLivingExpenses first: 3) asArray equals: {
+	self assert: ((finances monthsByLivingExpensesIn: FSCurrency bob) first: 3) asArray equals: {
 		(Month year: 2026 month: 11).
 		(Month year: 2026 month: 12).
 		(Month year: 2026 month: 10) }
@@ -346,10 +371,10 @@ FSFinancesTest >> testProjectionAddsPlannedPaymentsAndTakesOffTaxesAndSpend [
 		addPlannedPayment: (FSPlannedPayment on: (Date year: 2027 month: 3 day: 31) amount: (FSMoney eur: 1000) invoiced: false);
 		addPlannedPayment: (FSPlannedPayment on: (Date year: 2027 month: 6 day: 30) amount: (FSMoney eur: 10000) invoiced: true).
 	projection := finances projectionOn: (Date year: 2027 month: 3 day: 31).
-	self assert: projection startingNetWorth equals: (finances netWorthIn: FSCurrency bob).
-	self assert: projection income equals: (FSMoney bob: 11000 * 11.507s3).
-	self assert: projection taxes equals: (FSMoney bob: 10000 * 11.507s3 / 4).
-	self assert: projection expenses equals: (FSMoney bob: 3500 - 100 + (2 * 3500)).
+	self assert: projection startingNetWorth equals: finances netWorth.
+	self assert: projection income equals: (FSMoneyBag with: (FSMoney bob: 11000 * 11.507s3)).
+	self assert: projection taxes equals: (FSMoneyBag with: (FSMoney bob: 10000 * 11.507s3 / 4)).
+	self assert: projection expenses equals: (FSMoneyBag with: (FSMoney bob: 3500 - 100 + (2 * 3500))).
 	self assert: projection netWorth equals: projection startingNetWorth + projection income - projection taxes - projection expenses
 ]
 
@@ -382,7 +407,7 @@ FSFinancesTest >> testTaxCategoriesIgnoreCase [
 
 	self spend: 500 on: (Date year: 2026 month: 11 day: 15) category: 'IMPUESTO'.
 	self spend: 200 on: (Date year: 2026 month: 11 day: 16) category: 'impuestos'.
-	self assert: (finances taxesIn: (Month year: 2026 month: 11)) equals: (FSMoney bob: 700)
+	self assert: (finances taxesIn: (Month year: 2026 month: 11)) equals: (FSMoneyBag with: (FSMoney bob: 700))
 ]
 
 { #category : 'tests - exchange' }
@@ -409,5 +434,5 @@ FSFinancesTest >> testTransfersAreNeitherIncomeNorExpense [
 		 from: bisa
 		 to: bisa
 		 amount: (FSMoney bob: 100)).
-	self assert: (finances savingsIn: (Month year: 2026 month: 11)) equals: (FSMoney bob: 0)
+	self assert: (finances savingsIn: (Month year: 2026 month: 11)) isZero
 ]

@@ -123,17 +123,39 @@ FSFirstContractYearAcceptanceTest >> testMyAverageSpendStartsAfterTheAdaptationM
 	self assert: finances averagedMonths asArray equals: {
 		(Month year: 2026 month: 11).
 		(Month year: 2026 month: 12) }.
-	self assert: finances averageMonthlySpend equals: (FSMoney bob: 3950)
+	self assert: finances averageMonthlySpend equals: (FSMoneyBag with: (FSMoney bob: 3950))
 ]
 
 { #category : 'tests' }
 FSFirstContractYearAcceptanceTest >> testMyEmergencyFundIsFull [
+	"It covers what I spend in bolivianos; my euros count at the official rate of the bank's invoice, as an estimate"
 
 	| fund |
 	fund := finances emergencyFund.
 	self assert: fund target equals: (FSMoney bob: 23700).
 	self assert: fund saved equals: (FSMoney bob: 23700).
-	self assert: fund isComplete
+	self assert: fund isComplete.
+	self assert: fund estimate isConverted.
+	self assert: fund estimate date equals: (Date year: 2026 month: 11 day: 30)
+]
+
+{ #category : 'tests' }
+FSFirstContractYearAcceptanceTest >> testMyEuroExpensesStayInEuros [
+	"A web domain paid in euros now and then: it is spent and averaged in euros, and the emergency fund, which covers what I spend in bolivianos, does not grow"
+
+	finances addMovement: (FSExpense
+		 on: (Date year: 2026 month: 12 day: 10)
+		 account: euros
+		 amount: (FSMoney eur: 12)
+		 category: 'Web domain').
+	self assert: (finances savingsIn: (Month year: 2026 month: 12)) equals: (FSMoneyBag withAll: {
+		 (FSMoney bob: -4400).
+		 (FSMoney eur: -12) }).
+	self assert: finances averageMonthlySpend equals: (FSMoneyBag withAll: {
+		 (FSMoney bob: 3950).
+		 (FSMoney eur: 6) }).
+	self assert: (finances livingExpensesByCategoryIn: FSCurrency eur) asArray equals: { ('Web domain' -> (FSMoney eur: 12)) }.
+	self assert: finances emergencyFund target equals: (FSMoney bob: 23700)
 ]
 
 { #category : 'tests' }
@@ -148,7 +170,7 @@ FSFirstContractYearAcceptanceTest >> testTheEndOfThisYearIsAlreadyPast [
 { #category : 'tests' }
 FSFirstContractYearAcceptanceTest >> testTheMonthsISpendTheMost [
 
-	self assert: finances monthsByLivingExpenses asArray equals: {
+	self assert: (finances monthsByLivingExpensesIn: FSCurrency bob) asArray equals: {
 		(Month year: 2026 month: 10).
 		(Month year: 2026 month: 12).
 		(Month year: 2026 month: 11).
@@ -160,6 +182,9 @@ FSFirstContractYearAcceptanceTest >> testWhatIOwnInBolivianosAndDollars [
 
 	self assert: (finances balanceOf: bisa) equals: (FSMoney bob: 125484).
 	self assert: (finances balanceOf: euros) equals: (FSMoney eur: 1500).
+	self assert: finances netWorth equals: (FSMoneyBag withAll: {
+		 (FSMoney bob: 125484).
+		 (FSMoney eur: 1500) }).
 	self assert: (finances netWorthIn: FSCurrency bob) equals: (FSMoney bob: 144999.405s3).
 	self assert: (finances netWorthIn: FSCurrency usd) roundedToCents equals: (FSMoney usd: 12393.11s2)
 ]
@@ -167,14 +192,14 @@ FSFirstContractYearAcceptanceTest >> testWhatIOwnInBolivianosAndDollars [
 { #category : 'tests' }
 FSFirstContractYearAcceptanceTest >> testWhatISaveEachMonth [
 
-	self assert: (finances savingsIn: (Month year: 2026 month: 11)) equals: (FSMoney bob: 134584).
-	self assert: (finances savingsIn: (Month year: 2026 month: 12)) equals: (FSMoney bob: -4400)
+	self assert: (finances savingsIn: (Month year: 2026 month: 11)) equals: (FSMoneyBag with: (FSMoney bob: 134584)).
+	self assert: (finances savingsIn: (Month year: 2026 month: 12)) equals: (FSMoneyBag with: (FSMoney bob: -4400))
 ]
 
 { #category : 'tests' }
 FSFirstContractYearAcceptanceTest >> testWhatISpendOn [
 
-	self assert: finances livingExpensesByCategory asArray equals: {
+	self assert: (finances livingExpensesByCategoryIn: FSCurrency bob) asArray equals: {
 		('Rent' -> (FSMoney bob: 6500)).
 		('Food' -> (FSMoney bob: 3800)).
 		('Furniture' -> (FSMoney bob: 3000)).
@@ -184,23 +209,29 @@ FSFirstContractYearAcceptanceTest >> testWhatISpendOn [
 
 { #category : 'tests' }
 FSFirstContractYearAcceptanceTest >> testWhatIWillHaveWhenTheContractEnds [
+	"The euros still to come arrive in bolivianos, at the rate the bank paid so far; the euros I hold stay euros"
 
 	| projection |
 	projection := finances projections last.
 	self assert: projection date equals: (Date year: 2027 month: 10 day: 31).
-	self assert: projection income equals: (FSMoney bob: 322196).
-	self assert: projection taxes equals: (FSMoney bob: 80549).
-	self assert: projection expenses equals: (FSMoney bob: 3950 - 200 + (9 * 3950)).
-	self assert: projection netWorth roundedToCents equals: (FSMoney bob: 347346.41s2)
+	self assert: projection income equals: (FSMoneyBag with: (FSMoney bob: 322196)).
+	self assert: projection taxes equals: (FSMoneyBag with: (FSMoney bob: 80549)).
+	self assert: projection expenses equals: (FSMoneyBag with: (FSMoney bob: 3950 - 200 + (9 * 3950))).
+	self assert: projection netWorth equals: (FSMoneyBag withAll: {
+		 (FSMoney bob: 327831).
+		 (FSMoney eur: 1500) })
 ]
 
 { #category : 'tests' }
 FSFirstContractYearAcceptanceTest >> testWhenICanPayTheApartment [
+	"Homes are priced in dollars: every saving counts, converted to dollars at the latest rates, as an estimate"
 
 	| goal |
 	goal := finances apartmentGoal.
 	self assert: goal goal equals: (FSMoney usd: 80000).
 	self assert: goal saved roundedToCents equals: (FSMoney usd: 10367.47s2).
 	self assert: goal monthlyPace roundedToCents equals: (FSMoney usd: 1921.62s2).
-	self assert: goal monthsToReach equals: 37
+	self assert: goal monthsToReach equals: 37.
+	self assert: (goal estimate rates collect: [ :each | each value ] as: Array) equals: #( 13.01027s5 11.70s2 ).
+	self assert: goal estimate date equals: (Date year: 2026 month: 11 day: 30)
 ]

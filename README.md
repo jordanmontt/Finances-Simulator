@@ -3,7 +3,7 @@
 A personal finance app written in Pharo, with a Toplo UI. It answers:
 
 - how much I spend, per month and per category, and which months cost the most;
-- how much I save each month, and what I own (net worth) in bolivianos and dollars;
+- how much I save each month, and what I own (net worth), each currency apart (the boliviano floats, so nothing is converted unless a question needs one currency);
 - how much the bank keeps when it buys my euros, per payment and per year;
 - how much I will have at the end of the year and when my contract ends;
 - how my emergency fund (six months of spending) and my apartment goal are doing;

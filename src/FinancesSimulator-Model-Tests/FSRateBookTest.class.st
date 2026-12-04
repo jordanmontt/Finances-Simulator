@@ -36,6 +36,32 @@ FSRateBookTest >> setUp [
 ]
 
 { #category : 'tests' }
+FSRateBookTest >> testAnEstimateInTheSameCurrencyUsesNoRate [
+
+	| estimate |
+	estimate := book estimate: (FSMoneyBag with: (FSMoney bob: 10)) in: FSCurrency bob on: (Date year: 2026 month: 12 day: 3).
+	self assert: estimate money equals: (FSMoney bob: 10).
+	self assert: estimate rates isEmpty.
+	self deny: estimate isConverted
+]
+
+{ #category : 'tests' }
+FSRateBookTest >> testAnEstimateSaysWhichRatesItUsed [
+
+	| estimate |
+	estimate := book
+		            estimate: (FSMoneyBag withAll: {
+			             (FSMoney bob: 1170).
+			             (FSMoney eur: 117).
+			             (FSMoney usd: 3) })
+		            in: FSCurrency usd
+		            on: (Date year: 2026 month: 12 day: 3).
+	self assert: estimate money equals: (FSMoney usd: 100 + (117 * 13.01027s5 / 11.7s1) + 3).
+	self assert: (estimate rates collect: [ :each | each value ]) asArray equals: #( 13.01027s5 11.7s1 ).
+	self assert: estimate date equals: (Date year: 2026 month: 11 day: 30)
+]
+
+{ #category : 'tests' }
 FSRateBookTest >> testClosestRateInTimeIsUsed [
 
 	self
@@ -52,6 +78,25 @@ FSRateBookTest >> testConversionWithoutDirectRateGoesThroughBolivianos [
 	self
 		assert: (book convert: (FSMoney eur: 117) to: FSCurrency usd on: (Date year: 2026 month: 11 day: 30))
 		equals: (FSMoney usd: 117 * 13.01027s5 / 11.7s1)
+]
+
+{ #category : 'tests' }
+FSRateBookTest >> testConvertsABagCurrencyByCurrency [
+
+	| euroBook bag |
+	euroBook := FSRateBook new.
+	euroBook addRate: (FSRate
+		 on: (Date year: 2026 month: 12 day: 1)
+		 from: FSCurrency eur
+		 to: FSCurrency bob
+		 value: 13).
+	bag := FSMoneyBag withAll: {
+		       (FSMoney bob: 100).
+		       (FSMoney eur: 10) }.
+	self assert: (euroBook convertAll: bag to: FSCurrency bob on: (Date year: 2026 month: 12 day: 3)) equals: (FSMoney bob: 230).
+	self
+		assert: (euroBook convertAll: FSMoneyBag new to: FSCurrency usd on: (Date year: 2026 month: 12 day: 3))
+		equals: (FSMoney usd: 0)
 ]
 
 { #category : 'tests' }

@@ -226,6 +226,12 @@ FSBarChartElement >> tips: aBlock [
 ]
 
 { #category : 'api' }
+FSBarChartElement >> title [
+
+	^ title
+]
+
+{ #category : 'api' }
 FSBarChartElement >> title: aString [
 
 	title := aString.

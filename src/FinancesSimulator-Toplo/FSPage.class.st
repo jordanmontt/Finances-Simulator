@@ -352,10 +352,9 @@ FSPage >> stopListening [
 ]
 
 { #category : 'texts' }
-FSPage >> valueOf: aBlock [
-	"A number that needs a missing exchange rate shows a dash; its detail says which rate"
+FSPage >> wholeStringOf: aMoneyBag [
+	"Each currency apart, rounded to a unit: 200 BOB · 12 EUR, or 0 when there is nothing"
 
-	^ aBlock
-		  on: FSMissingRate
-		  do: [ '—' ]
+	aMoneyBag isZero ifTrue: [ ^ '0' ].
+	^ ' · ' join: (aMoneyBag moneys collect: [ :each | each wholeString ])
 ]

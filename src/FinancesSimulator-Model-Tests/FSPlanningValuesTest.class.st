@@ -31,7 +31,7 @@ FSPlanningValuesTest >> testDefaultSettings [
 FSPlanningValuesTest >> testEmergencyFundProgress [
 
 	| fund |
-	fund := FSEmergencyFund target: (FSMoney bob: 18000) saved: (FSMoney bob: 4500).
+	fund := FSEmergencyFund target: (FSMoney bob: 18000) saved: (FSMoney bob: 4500) estimate: (self unconverted: (FSMoney bob: 4500)).
 	self assert: fund progress equals: 1 / 4.
 	self assert: fund missing equals: (FSMoney bob: 13500).
 	self deny: fund isComplete
@@ -41,7 +41,7 @@ FSPlanningValuesTest >> testEmergencyFundProgress [
 FSPlanningValuesTest >> testEmergencyFundWithoutTargetIsComplete [
 
 	| fund |
-	fund := FSEmergencyFund target: (FSMoney bob: 0) saved: (FSMoney bob: 0).
+	fund := FSEmergencyFund target: (FSMoney bob: 0) saved: (FSMoney bob: 0) estimate: (self unconverted: (FSMoney bob: 0)).
 	self assert: fund progress equals: 1.
 	self assert: fund isComplete
 ]
@@ -50,7 +50,11 @@ FSPlanningValuesTest >> testEmergencyFundWithoutTargetIsComplete [
 FSPlanningValuesTest >> testGoalMissingAndMonthsToReach [
 
 	| progress |
-	progress := FSGoalProgress goal: (FSMoney usd: 80000) saved: (FSMoney usd: 30000) monthlyPace: (FSMoney usd: 1500).
+	progress := FSGoalProgress
+		            goal: (FSMoney usd: 80000)
+		            saved: (FSMoney usd: 30000)
+		            monthlyPace: (FSMoney usd: 1500)
+		            estimate: (self unconverted: (FSMoney usd: 30000)).
 	self assert: progress missing equals: (FSMoney usd: 50000).
 	self assert: progress monthsToReach equals: 34.
 	self assert: progress yearsToReach equals: 34 / 12.
@@ -62,7 +66,11 @@ FSPlanningValuesTest >> testGoalMissingAndMonthsToReach [
 FSPlanningValuesTest >> testGoalWithoutSavingIsNotReachable [
 
 	| progress |
-	progress := FSGoalProgress goal: (FSMoney usd: 80000) saved: (FSMoney usd: 30000) monthlyPace: (FSMoney usd: -10).
+	progress := FSGoalProgress
+		            goal: (FSMoney usd: 80000)
+		            saved: (FSMoney usd: 30000)
+		            monthlyPace: (FSMoney usd: -10)
+		            estimate: (self unconverted: (FSMoney usd: 30000)).
 	self deny: progress isReachable.
 	self should: [ progress monthsToReach ] raise: Error
 ]
@@ -85,7 +93,11 @@ FSPlanningValuesTest >> testProjectionNetWorthAndChange [
 FSPlanningValuesTest >> testReachedGoal [
 
 	| progress |
-	progress := FSGoalProgress goal: (FSMoney usd: 80000) saved: (FSMoney usd: 90000) monthlyPace: (FSMoney usd: -10).
+	progress := FSGoalProgress
+		            goal: (FSMoney usd: 80000)
+		            saved: (FSMoney usd: 90000)
+		            monthlyPace: (FSMoney usd: -10)
+		            estimate: (self unconverted: (FSMoney usd: 90000)).
 	self assert: progress isReached.
 	self assert: progress isReachable.
 	self assert: progress missing isZero.
@@ -104,4 +116,10 @@ FSPlanningValuesTest >> testSettingsKeepTaxCategoriesInLowercaseAndDatesSorted [
 		(Date year: 2027 month: 10 day: 31).
 		(Date year: 2026 month: 12 day: 31) }.
 	self assert: settings projectionDates first equals: (Date year: 2026 month: 12 day: 31)
+]
+
+{ #category : 'running' }
+FSPlanningValuesTest >> unconverted: aMoney [
+
+	^ FSEstimate money: aMoney rates: #(  )
 ]

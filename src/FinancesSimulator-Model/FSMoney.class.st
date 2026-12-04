@@ -169,6 +169,13 @@ FSMoney >> min: aMoney [
 		  ifFalse: [ aMoney ]
 ]
 
+{ #category : 'converting' }
+FSMoney >> moneys [
+	"As an FSMoneyBag answers them, so a bag adds a money as it adds another bag"
+
+	^ { self }
+]
+
 { #category : 'arithmetic' }
 FSMoney >> negated [
 

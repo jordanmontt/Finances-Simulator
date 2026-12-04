@@ -23,24 +23,6 @@ FSMovementsPageTest >> tearDown [
 ]
 
 { #category : 'tests' }
-FSMovementsPageTest >> testAMissingRateIsExplainedInsteadOfANumber [
-
-	| dollars |
-	dollars := self dollarsOnly.
-	dollars addMovement: (FSExpense
-		 on: (Date year: 2027 month: 1 day: 10)
-		 account: dollars accounts first
-		 amount: (FSMoney usd: 20)
-		 category: 'Food').
-	movements stopListening.
-	movements := FSMovementsPage on: dollars.
-	self assert: movements rows size equals: 1.
-	self assert: movements cardValues second equals: '—'.
-	self assert: movements cardDetails second equals: 'No exchange rate converts USD to BOB yet: add it in Settings'.
-	self assert: movements categoryChart barLabels isEmpty
-]
-
-{ #category : 'tests' }
 FSMovementsPageTest >> testAllMovementsNewestFirst [
 
 	movements selectMonthNamed: 'All months'.
@@ -52,6 +34,18 @@ FSMovementsPageTest >> testAllMovementsNewestFirst [
 ]
 
 { #category : 'tests' }
+FSMovementsPageTest >> testCardsAddUpEachCurrencyApart [
+
+	finances addMovement: (FSExpense
+		 on: (Date year: 2027 month: 1 day: 10)
+		 account: euros
+		 amount: (FSMoney eur: 12)
+		 category: 'Web domain').
+	movements selectMonthNamed: 'January 2027'.
+	self assert: movements cardValues second equals: '200 BOB · 12 EUR'
+]
+
+{ #category : 'tests' }
 FSMovementsPageTest >> testCardsAddUpTheShownMovements [
 
 	movements selectMonthNamed: 'All months'.
@@ -59,25 +53,25 @@ FSMovementsPageTest >> testCardsAddUpTheShownMovements [
 	self assert: movements cardValues equals: #( '+138,084 BOB' '11,600 BOB' '0' ).
 	self assert: movements cardDetails equals: #( '1 income' '7 expenses' 'Between your accounts' ).
 	movements selectMonthNamed: 'January 2027'.
-	self assert: movements cardValues equals: #( '0 BOB' '200 BOB' '0' ).
+	self assert: movements cardValues equals: #( '0' '200 BOB' '0' ).
 	self assert: movements cardDetails equals: #( '0 incomes' '1 expense' 'Between your accounts' )
 ]
 
 { #category : 'tests' }
 FSMovementsPageTest >> testCategoryChartFollowsTheMonth [
 
-	self assert: movements categoryChart barLabels equals: #( 'Food' ).
+	self assert: (movements categoryChartIn: FSCurrency bob) barLabels equals: #( 'Food' ).
 	movements selectMonthNamed: 'December 2026'.
-	self assert: movements categoryChart barLabels equals: #( 'Food' 'Rent' ).
+	self assert: (movements categoryChartIn: FSCurrency bob) barLabels equals: #( 'Food' 'Rent' ).
 	movements selectMonthNamed: 'All months'.
-	self assert: movements categoryChart barLabels equals: #( 'Rent' 'Food' )
+	self assert: (movements categoryChartIn: FSCurrency bob) barLabels equals: #( 'Rent' 'Food' )
 ]
 
 { #category : 'tests' }
 FSMovementsPageTest >> testClickingACategoryShowsItsMovements [
 
 	movements selectMonthNamed: 'All months'.
-	movements categoryChart clickBarAt: 2.
+	(movements categoryChartIn: FSCurrency bob) clickBarAt: 2.
 	self assert: movements selectedCategoryName equals: 'Food'.
 	self assert: movements rows size equals: 4
 ]
@@ -153,6 +147,23 @@ FSMovementsPageTest >> testFiltersSurviveAChange [
 ]
 
 { #category : 'tests' }
+FSMovementsPageTest >> testForeignMoneyStaysInItsCurrency [
+
+	| dollars |
+	dollars := self dollarsOnly.
+	dollars addMovement: (FSExpense
+		 on: (Date year: 2027 month: 1 day: 10)
+		 account: dollars accounts first
+		 amount: (FSMoney usd: 20)
+		 category: 'Food').
+	movements stopListening.
+	movements := FSMovementsPage on: dollars.
+	self assert: movements rows size equals: 1.
+	self assert: movements cardValues second equals: '20 USD'.
+	self assert: (movements categoryChartIn: FSCurrency usd) barLabels equals: #( 'Food' )
+]
+
+{ #category : 'tests' }
 FSMovementsPageTest >> testIncomeIsGreenAndBold [
 
 	| income amount |
@@ -163,6 +174,20 @@ FSMovementsPageTest >> testIncomeIsGreenAndBold [
 	amount := movements newAmountLabelOf: income.
 	self assert: amount colorToken equals: #'fs-color-gain'.
 	self assert: amount isBold
+]
+
+{ #category : 'tests' }
+FSMovementsPageTest >> testOneCategoryChartPerCurrencySpentInTheMonth [
+
+	finances addMovement: (FSExpense
+		 on: (Date year: 2027 month: 1 day: 10)
+		 account: euros
+		 amount: (FSMoney eur: 12)
+		 category: 'Web domain').
+	self assert: movements categoryChartTitles equals: #( 'Spent by category, BOB' 'Spent by category, EUR' ).
+	self assert: (movements categoryChartIn: FSCurrency eur) barLabels equals: #( 'Web domain' ).
+	movements selectMonthNamed: 'December 2026'.
+	self assert: movements categoryChartTitles equals: #( 'Spent by category, BOB' )
 ]
 
 { #category : 'tests' }

@@ -22,26 +22,24 @@ FSRateBook >> addRate: aRate [
 { #category : 'converting' }
 FSRateBook >> convert: aMoney to: aCurrency on: aDate [
 
-	| bob |
-	aMoney currency = aCurrency ifTrue: [ ^ aMoney ].
-	^ self
-		  convertDirectly: aMoney
-		  to: aCurrency
-		  on: aDate
-		  ifNone: [
-			  bob := FSCurrency bob.
-			  (aMoney currency = bob or: [ aCurrency = bob ]) ifTrue: [ FSMissingRate signalFrom: aMoney currency to: aCurrency ].
-			  self convert: (self convert: aMoney to: bob on: aDate) to: aCurrency on: aDate ]
+	^ (self ratesFrom: aMoney currency to: aCurrency on: aDate) inject: aMoney into: [ :money :rate | rate convert: money ]
 ]
 
 { #category : 'converting' }
-FSRateBook >> convertDirectly: aMoney to: aCurrency on: aDate ifNone: aBlock [
+FSRateBook >> convertAll: aMoneyBag to: aCurrency on: aDate [
 
-	| candidates |
-	candidates := self rates select: [ :each | each converts: aMoney currency to: aCurrency ].
-	candidates ifEmpty: [ ^ aBlock value ].
-	"The candidates are sorted by date and detectMin: keeps the first minimum, so the earlier rate wins a tie"
-	^ (candidates detectMin: [ :each | each daysFrom: aDate ]) convert: aMoney
+	^ aMoneyBag moneys inject: (FSMoney zero: aCurrency) into: [ :sum :each | sum + (self convert: each to: aCurrency on: aDate) ]
+]
+
+{ #category : 'converting' }
+FSRateBook >> estimate: aMoneyBag in: aCurrency on: aDate [
+
+	| used |
+	used := IdentitySet new.
+	aMoneyBag currencies do: [ :each | used addAll: (self ratesFrom: each to: aCurrency on: aDate) ].
+	^ FSEstimate
+		  money: (self convertAll: aMoneyBag to: aCurrency on: aDate)
+		  rates: (used asArray sort: [ :a :b | a date < b date or: [ a date = b date and: [ a from code <= b from code ] ] ])
 ]
 
 { #category : 'initialization' }
@@ -51,10 +49,36 @@ FSRateBook >> initialize [
 	rates := OrderedCollection new
 ]
 
+{ #category : 'converting' }
+FSRateBook >> rateConverting: aCurrency to: anotherCurrency on: aDate ifNone: aBlock [
+
+	| candidates |
+	candidates := self rates select: [ :each | each converts: aCurrency to: anotherCurrency ].
+	candidates ifEmpty: [ ^ aBlock value ].
+	"The candidates are sorted by date and detectMin: keeps the first minimum, so the earlier rate wins a tie"
+	^ candidates detectMin: [ :each | each daysFrom: aDate ]
+]
+
 { #category : 'accessing' }
 FSRateBook >> rates [
 
 	^ rates asSortedCollection: [ :a :b | a date <= b date ]
+]
+
+{ #category : 'converting' }
+FSRateBook >> ratesFrom: aCurrency to: anotherCurrency on: aDate [
+	"The rates a conversion takes: none in the same currency, a direct one, else two through bolivianos"
+
+	| bob |
+	aCurrency = anotherCurrency ifTrue: [ ^ #(  ) ].
+	^ { (self
+		   rateConverting: aCurrency
+		   to: anotherCurrency
+		   on: aDate
+		   ifNone: [
+			   bob := FSCurrency bob.
+			   (aCurrency = bob or: [ anotherCurrency = bob ]) ifTrue: [ FSMissingRate signalFrom: aCurrency to: anotherCurrency ].
+			   ^ (self ratesFrom: aCurrency to: bob on: aDate) , (self ratesFrom: bob to: anotherCurrency on: aDate) ]) }
 ]
 
 { #category : 'accessing' }

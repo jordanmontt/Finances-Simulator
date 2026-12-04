@@ -1,7 +1,7 @@
 "
-I answer what the charts draw, from the user's finances: bars as label -> amount in bolivianos, in the order to draw them.
+I answer what the charts draw, from the user's finances: bars as label -> amount in one currency, in the order to draw them. There is one chart per currency (#currencies), each with its own scale, and nothing is converted.
 
-A bar that needs an exchange rate not entered yet is left out: the chart is then empty, and its title says which rate to add (see #missingRateText).
+The projections need the rate the bank paid for the euros still to come: without a bank invoice they are left out, and #missingProjectionText says why.
 "
 Class {
 	#name : 'FSChartData',
@@ -29,37 +29,47 @@ FSChartData >> barsOf: aBlock [
 ]
 
 { #category : 'chart data' }
-FSChartData >> categoryBars [
+FSChartData >> categoryBarsIn: aCurrency [
 	"Category -> living expenses since the first movement, the largest first"
 
-	^ self barsOf: [ finances livingExpensesByCategory collect: [ :each | each key -> each value amount ] ]
+	^ (finances livingExpensesByCategoryIn: aCurrency) collect: [ :each | each key -> each value amount ]
 ]
 
 { #category : 'chart data' }
-FSChartData >> livingExpensesBars [
-	"Month -> living expenses, for every month"
+FSChartData >> currencies [
 
-	^ self barsOf: [ finances months collect: [ :each | (self shortNameOf: each start) -> (finances livingExpensesIn: each) amount ] ]
+	^ finances currencies
 ]
 
 { #category : 'chart data' }
-FSChartData >> missingRateText [
-	"Why the net worth cannot be drawn, or nothing when it can"
+FSChartData >> livingExpensesBarsIn: aCurrency [
+
+	^ self monthBarsOf: [ :month | finances livingExpensesIn: month ] in: aCurrency
+]
+
+{ #category : 'chart data' }
+FSChartData >> missingProjectionText [
+	"Why the projections cannot be drawn, or nothing when they can"
 
 	^ [
-		  finances netWorthIn: FSCurrency bob.
+		  finances projections.
 		  '' ]
 		  on: FSMissingRate
-		  do: [ :error | error messageText , ' yet: add it in Settings' ]
+		  do: [ :error | error messageText , ' yet: add a bank invoice on the Exchange page' ]
 ]
 
 { #category : 'chart data' }
-FSChartData >> netWorthBars [
-	"Month -> net worth at the end of the month, or today for this month"
+FSChartData >> monthBarsOf: aBlock in: aCurrency [
+	"Month -> what aBlock answers for it in aCurrency, for every month"
 
-	^ self barsOf: [
-		  finances months collect: [ :each |
-			  (self shortNameOf: each start) -> (finances netWorthIn: FSCurrency bob on: (each end asDate min: finances today)) amount ] ]
+	^ finances months collect: [ :each | (self shortNameOf: each start) -> ((aBlock value: each) at: aCurrency) amount ]
+]
+
+{ #category : 'chart data' }
+FSChartData >> netWorthBarsIn: aCurrency [
+	"At the end of each month, or today for this month"
+
+	^ self monthBarsOf: [ :month | finances netWorthOn: (month end asDate min: finances today) ] in: aCurrency
 ]
 
 { #category : 'chart data' }
@@ -70,10 +80,10 @@ FSChartData >> projectionsToCome [
 ]
 
 { #category : 'chart data' }
-FSChartData >> savingsBars [
-	"Month -> savings, for every month; a loss is negative"
+FSChartData >> savingsBarsIn: aCurrency [
+	"A loss is negative"
 
-	^ self barsOf: [ finances months collect: [ :each | (self shortNameOf: each start) -> (finances savingsIn: each) amount ] ]
+	^ self monthBarsOf: [ :month | finances savingsIn: month ] in: aCurrency
 ]
 
 { #category : 'chart data' }

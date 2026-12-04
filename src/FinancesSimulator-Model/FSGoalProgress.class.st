@@ -1,5 +1,5 @@
 "
-I am the progress towards a saving goal, such as the apartment: the goal, what is saved for it, and the expected savings per month. From them I tell what is missing and how many months reaching it takes at that pace.
+I am the progress towards a saving goal, such as the apartment: the goal, what is saved for it, and the expected savings per month. From them I tell what is missing and how many months reaching it takes at that pace. Savings in other currencies than the goal's count converted: my estimate is the net worth in the goal's currency, with the rates it took.
 "
 Class {
 	#name : 'FSGoalProgress',
@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'goal',
 		'saved',
-		'monthlyPace'
+		'monthlyPace',
+		'estimate'
 	],
 	#category : 'FinancesSimulator-Model-Planning',
 	#package : 'FinancesSimulator-Model',
@@ -15,9 +16,19 @@ Class {
 }
 
 { #category : 'instance creation' }
-FSGoalProgress class >> goal: aMoney saved: savedMoney monthlyPace: paceMoney [
+FSGoalProgress class >> goal: aMoney saved: savedMoney monthlyPace: paceMoney estimate: anEstimate [
 
-	^ self new setGoal: aMoney saved: savedMoney monthlyPace: paceMoney
+	^ self new
+		  setGoal: aMoney
+		  saved: savedMoney
+		  monthlyPace: paceMoney
+		  estimate: anEstimate
+]
+
+{ #category : 'accessing' }
+FSGoalProgress >> estimate [
+
+	^ estimate
 ]
 
 { #category : 'accessing' }
@@ -72,11 +83,12 @@ FSGoalProgress >> saved [
 ]
 
 { #category : 'initialization' }
-FSGoalProgress >> setGoal: aMoney saved: savedMoney monthlyPace: paceMoney [
+FSGoalProgress >> setGoal: aMoney saved: savedMoney monthlyPace: paceMoney estimate: anEstimate [
 
 	goal := aMoney.
 	saved := savedMoney.
-	monthlyPace := paceMoney
+	monthlyPace := paceMoney.
+	estimate := anEstimate
 ]
 
 { #category : 'accessing' }

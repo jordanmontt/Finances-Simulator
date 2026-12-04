@@ -8,13 +8,14 @@ Class {
 		'cards',
 		'emergencyFundGoal',
 		'apartmentGoal',
-		'netWorthChart',
 		'monthsTable',
 		'monthsChart',
 		'chartData',
 		'netWorthExplanationLabel',
 		'monthsTableRows',
-		'expensiveMonthsExplanationLabel'
+		'expensiveMonthsExplanationLabel',
+		'netWorthCharts',
+		'netWorthStack'
 	],
 	#category : 'FinancesSimulator-Toplo-Pages',
 	#package : 'FinancesSimulator-Toplo',
@@ -107,17 +108,16 @@ FSSummaryPage >> expensiveMonthRows [
 	^ self expensiveMonths collect: [ :each |
 		  {
 			  (self monthNameOf: each).
-			  (finances livingExpensesIn: each) wholeAmountString } ]
+			  ((finances livingExpensesIn: each) at: FSCurrency bob) wholeAmountString } ]
 ]
 
 { #category : 'accessing' }
 FSSummaryPage >> expensiveMonths [
-	"The six months that cost the most, the most expensive first; none while a rate they need is missing"
+	"The six months that cost the most in bolivianos, where the living costs are, the most expensive first"
 
 	| months |
-	months := [ finances monthsByLivingExpenses ]
-		          on: FSMissingRate
-		          do: [ ^ #(  ) ].
+	months := (finances monthsByLivingExpensesIn: FSCurrency bob) reject: [ :each |
+		          ((finances livingExpensesIn: each) at: FSCurrency bob) isZero ].
 	^ months first: (months size min: 6)
 ]
 
@@ -154,7 +154,13 @@ FSSummaryPage >> initializeParts [
 		                 title: 'Apartment';
 		                 yourself.
 	netWorthExplanationLabel := FSLabel detail: ''.
-	netWorthChart := FSBarChartElement new.
+	netWorthCharts := Dictionary new.
+	netWorthStack := ToElement new
+		                 layout: (BlLinearLayout horizontal interspace: 12);
+		                 constraintsDo: [ :c |
+			                 c horizontal matchParent.
+			                 c vertical matchParent ];
+		                 yourself.
 	expensiveMonthsExplanationLabel := FSLabel detail: ''.
 	monthsChart := FSBarChartElement new
 		               beHorizontal;
@@ -168,16 +174,22 @@ FSSummaryPage >> initializeParts [
 		(self
 			 section: 'Your net worth, past and projected'
 			 explained: netWorthExplanationLabel
-			 with: (self chartCardOf: netWorthChart height: 240)).
+			 with: (self chartCardOf: netWorthStack height: 240)).
 		(self section: 'Most expensive months' explained: expensiveMonthsExplanationLabel with: (self rowOf: {
 			  self newMonthsTable.
 			  (self chartCardOf: monthsChart height: 200) })) }
 ]
 
 { #category : 'accessing' }
-FSSummaryPage >> netWorthChart [
+FSSummaryPage >> netWorthChartIn: aCurrency [
 
-	^ netWorthChart
+	^ netWorthCharts at: aCurrency
+]
+
+{ #category : 'accessing' }
+FSSummaryPage >> netWorthChartTitles [
+
+	^ netWorthStack children collect: [ :each | each title ] as: Array
 ]
 
 { #category : 'accessing' }
@@ -214,6 +226,35 @@ FSSummaryPage >> newMonthsTable [
 ]
 
 { #category : 'updating' }
+FSSummaryPage >> newNetWorthChartIn: aCurrency projections: projectionsByLabel [
+
+	| projected |
+	projected := chartData projectionsToCome collect: [ :each | (self dayNameOf: each date) -> (each netWorth at: aCurrency) amount ].
+	^ FSBarChartElement new
+		  title: aCurrency code;
+		  constraintsDo: [ :c | c horizontal matchParent ];
+		  colors: [ :bar |
+			  (projectionsByLabel includesKey: bar key)
+				  ifTrue: [ self projectionColor ]
+				  ifFalse: [ self savingColor ] ];
+		  tips: [ :bar |
+			  projectionsByLabel
+				  at: bar key
+				  ifPresent: [ :projection | self tipOfProjection: projection in: aCurrency ]
+				  ifAbsent: [ bar key , ' · ' , (FSMoney amount: bar value currency: aCurrency) wholeString ] ];
+		  bars: (chartData netWorthBarsIn: aCurrency) , projected;
+		  yourself
+]
+
+{ #category : 'goals' }
+FSSummaryPage >> noteOf: anEstimate [
+	"Like · other currencies ≈ at the rates of 30 Nov 2026, or nothing when nothing was converted"
+
+	anEstimate isConverted ifFalse: [ ^ '' ].
+	^ ' · other currencies ≈ at the rates of ' , (self dayNameOf: anEstimate date)
+]
+
+{ #category : 'updating' }
 FSSummaryPage >> refresh [
 
 	self refreshCards.
@@ -240,7 +281,7 @@ FSSummaryPage >> refreshCards [
 				detail: 'No complete month yet' ]
 		ifNotEmpty: [
 			(cards at: 3)
-				value: (self valueOf: [ finances averageMonthlySpend wholeString ]);
+				value: (self wholeStringOf: finances averageMonthlySpend);
 				detail: (self monthNameOf: averaged first) , ' to ' , (self monthNameOf: averaged last) ].
 	(cards at: 4)
 		caption: 'The bank kept';
@@ -253,39 +294,29 @@ FSSummaryPage >> refreshExpensiveMonths [
 
 	| months |
 	months := self expensiveMonths.
-	expensiveMonthsExplanationLabel text: ([
-		 finances monthsByLivingExpenses.
-		 'Living expenses, taxes left out' ]
-			 on: FSMissingRate
-			 do: [ :error | error messageText , ' yet: add it in Settings' ]).
+	expensiveMonthsExplanationLabel text: 'Living expenses in bolivianos, taxes left out'.
 	monthsTableRows
 		removeChildren;
 		addChildren:
 			(self expensiveMonthRows collect: [ :each | self tableRowOf: (FSLabel body: each first) and: (FSLabel body: each second) ]).
-	monthsChart bars: (months collect: [ :each | (self shortNameOf: each) -> (finances livingExpensesIn: each) amount ])
+	monthsChart bars:
+		(months collect: [ :each | (self shortNameOf: each) -> ((finances livingExpensesIn: each) at: FSCurrency bob) amount ])
 ]
 
 { #category : 'updating' }
 FSSummaryPage >> refreshNetWorth [
-	"The months, then the projections still to come in a lighter colour; hovering a projection tells its parts"
+	"One chart per currency: the months, then the projections still to come in a lighter colour; hovering a projection tells its parts"
 
-	| projectionsByLabel projectedBars |
+	| projectionsByLabel |
 	projectionsByLabel := Dictionary new.
 	chartData projectionsToCome do: [ :each | projectionsByLabel at: (self dayNameOf: each date) put: each ].
-	projectedBars := chartData projectionsToCome collect: [ :each | (self dayNameOf: each date) -> each netWorth amount ].
-	netWorthExplanationLabel text: (chartData missingRateText ifEmpty: [
+	netWorthExplanationLabel text: (chartData missingProjectionText ifEmpty: [
 		 'At the end of each month; the lighter bars are what the plan projects. Hover a bar for its parts.' ]).
-	netWorthChart
-		colors: [ :bar |
-			(projectionsByLabel includesKey: bar key)
-				ifTrue: [ self projectionColor ]
-				ifFalse: [ self savingColor ] ];
-		tips: [ :bar |
-			projectionsByLabel
-				at: bar key
-				ifPresent: [ :projection | self tipOfProjection: projection ]
-				ifAbsent: [ bar key , ' · ' , (FSMoney bob: bar value) wholeString ] ];
-		bars: chartData netWorthBars , projectedBars
+	netWorthCharts := Dictionary new.
+	chartData currencies do: [ :each | netWorthCharts at: each put: (self newNetWorthChartIn: each projections: projectionsByLabel) ].
+	netWorthStack
+		removeChildren;
+		addChildren: (chartData currencies collect: [ :each | netWorthCharts at: each ])
 ]
 
 { #category : 'goals' }
@@ -311,7 +342,7 @@ FSSummaryPage >> showApartment [
 			 of: goal goal
 			 missing: goal missing
 			 done: goal isReached);
-		forecast: (self forecastOf: goal)
+		forecast: (self forecastOf: goal) , (self noteOf: goal estimate)
 ]
 
 { #category : 'goals' }
@@ -327,7 +358,8 @@ FSSummaryPage >> showEmergencyFund [
 			 of: fund target
 			 missing: fund missing
 			 done: fund isComplete);
-		forecast: finances settings emergencyFundMonths printString , ' months of average spending'
+		forecast:
+			finances settings emergencyFundMonths printString , ' months of average spending in BOB' , (self noteOf: fund estimate)
 ]
 
 { #category : 'goals' }
@@ -346,45 +378,47 @@ FSSummaryPage >> showGoal: aGoal from: aBlock [
 
 { #category : 'updating' }
 FSSummaryPage >> showNetWorth [
-	"In bolivianos, and about how much in dollars; a missing rate is named instead"
+	"Each currency apart, and about how much in all in bolivianos, at the rates of a date; a missing rate is named instead"
 
 	| card |
 	card := cards at: 1.
-	card caption: 'Net worth'.
+	card
+		caption: 'Net worth';
+		value: (self wholeStringOf: finances netWorth).
 	[
-		card
-			value: (finances netWorthIn: FSCurrency bob) wholeString;
-			detail: '≈ ' , (finances netWorthIn: FSCurrency usd) wholeString ]
+		| estimate |
+		estimate := finances netWorthEstimateIn: FSCurrency bob.
+		card detail: (estimate isConverted
+			 ifTrue: [ '≈ ' , estimate money wholeString , ' at the rates of ' , (self dayNameOf: estimate date) ]
+			 ifFalse: [ 'Only in bolivianos' ]) ]
 		on: FSMissingRate
-		do: [ :error |
-			card
-				value: '—';
-				detail: error messageText , ' yet: add it in Settings' ]
+		do: [ :error | card detail: error messageText , ' yet: add it in Settings' ]
 ]
 
 { #category : 'updating' }
 FSSummaryPage >> showSavingsIn: aMonth [
-	"Money saved is green with a plus, money lost red"
+	"Each currency with its sign: money saved is green with a plus, money lost red, both at once in neither colour"
 
-	| card |
-	card := cards at: 2.
-	[
-		| savings |
-		savings := finances savingsIn: aMonth.
-		card
-			value: (savings amount > 0
-				 ifTrue: [ '+' , savings wholeString ]
-				 ifFalse: [ savings wholeString ]);
-			valueColorToken: (savings amount >= 0
-				 ifTrue: [ #'fs-color-gain' ]
-				 ifFalse: [ #'fs-color-loss' ]);
-			detail: 'Income ' , (finances incomeIn: aMonth) wholeString , ' · spent ' , (finances expensesIn: aMonth) wholeString ]
-		on: FSMissingRate
-		do: [ :error |
-			card
-				value: '—';
-				valueColorToken: #'color-text';
-				detail: error messageText , ' yet: add it in Settings' ]
+	| savings moneys |
+	savings := finances savingsIn: aMonth.
+	moneys := savings moneys.
+	(cards at: 2)
+		value: (savings isZero
+			 ifTrue: [ '0' ]
+			 ifFalse: [
+				 ' · ' join: (moneys collect: [ :each |
+					  (each isPositive
+						   ifTrue: [ '+' ]
+						   ifFalse: [ '' ]) , each wholeString ]) ]);
+		valueColorToken: ((moneys allSatisfy: [ :each | each isNegative ])
+			 ifTrue: [ #'fs-color-loss' ]
+			 ifFalse: [
+				 (moneys allSatisfy: [ :each | each isNegative not ])
+					 ifTrue: [ #'fs-color-gain' ]
+					 ifFalse: [ #'color-text' ] ]);
+		detail:
+			'Income ' , (self wholeStringOf: (finances incomeIn: aMonth)) , ' · spent '
+			, (self wholeStringOf: (finances expensesIn: aMonth))
 ]
 
 { #category : 'goals' }
@@ -414,10 +448,10 @@ FSSummaryPage >> tableRowOf: aLabel and: anAmountLabel [
 ]
 
 { #category : 'updating' }
-FSSummaryPage >> tipOfProjection: aProjection [
+FSSummaryPage >> tipOfProjection: aProjection in: aCurrency [
 	"Like 31 Oct 2027, projected · 312,400 BOB · +280,000 payments · -70,000 taxes · -45,000 spending"
 
-	^ (self dayNameOf: aProjection date) , ', projected · ' , aProjection netWorth wholeString , ' · +'
-	  , aProjection income wholeAmountString , ' payments · -' , aProjection taxes wholeAmountString , ' taxes · -'
-	  , aProjection expenses wholeAmountString , ' spending'
+	^ (self dayNameOf: aProjection date) , ', projected · ' , (aProjection netWorth at: aCurrency) wholeString , ' · +'
+	  , (aProjection income at: aCurrency) wholeAmountString , ' payments · -' , (aProjection taxes at: aCurrency) wholeAmountString
+	  , ' taxes · -' , (aProjection expenses at: aCurrency) wholeAmountString , ' spending'
 ]

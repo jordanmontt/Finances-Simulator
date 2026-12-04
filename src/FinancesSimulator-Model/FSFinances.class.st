@@ -1,7 +1,7 @@
 "
 I am the user's finances: accounts, the movements imported from Money Manager, exchange rates, the bank conversions copied from the bank's invoices, the payments still expected from the contract, and the settings.
 
-I answer what the app shows: balances and net worth, income, expenses and savings per month, the average monthly spend, the emergency fund, the apartment goal and the projections. Amounts per month are in bolivianos.
+I answer what the app shows: balances and net worth, income, expenses and savings per month, the average monthly spend, the emergency fund, the apartment goal and the projections. Amounts stay in their own currency (FSMoneyBag): since the boliviano floats, I convert only to answer a question that needs one currency, the goals and the net worth in one currency, and such an answer is an estimate at the rates of its date (see docs/CURRENCIES.md).
 
 I announce FSFinancesChanged after every change, so the UI and the store can follow me without my knowing them. My clock says what day today is; tests give me a fixed one.
 "
@@ -82,6 +82,13 @@ FSFinances >> addRate: aRate [
 	^ aRate
 ]
 
+{ #category : 'months' }
+FSFinances >> amountsOf: someMovements [
+	"Add up the amounts of incomes or expenses, each currency apart"
+
+	^ someMovements inject: FSMoneyBag new into: [ :sum :each | sum + each amount ]
+]
+
 { #category : 'announcements' }
 FSFinances >> announceChange [
 
@@ -92,12 +99,17 @@ FSFinances >> announceChange [
 FSFinances >> apartmentGoal [
 	"The goal gets the net worth beyond the emergency fund. The pace is the savings per month the last projection expects"
 
-	| goal currency fund saved |
+	| goal currency estimate fund saved |
 	goal := settings apartmentGoal.
 	currency := goal currency.
+	estimate := self netWorthEstimateIn: currency.
 	fund := self rateBook convert: self emergencyFund saved to: currency on: self today.
-	saved := (self netWorthIn: currency) - fund max: (FSMoney zero: currency).
-	^ FSGoalProgress goal: goal saved: saved monthlyPace: (self monthlyPaceIn: currency)
+	saved := estimate money - fund max: (FSMoney zero: currency).
+	^ FSGoalProgress
+		  goal: goal
+		  saved: saved
+		  monthlyPace: (self monthlyPaceIn: currency)
+		  estimate: estimate
 ]
 
 { #category : 'averages' }
@@ -105,8 +117,8 @@ FSFinances >> averageMonthlySpend [
 
 	| months |
 	months := self averagedMonths.
-	months ifEmpty: [ ^ FSMoney zero: FSCurrency bob ].
-	^ (months inject: (FSMoney zero: FSCurrency bob) into: [ :sum :each | sum + (self livingExpensesIn: each) ]) / months size
+	months ifEmpty: [ ^ FSMoneyBag new ].
+	^ (months inject: FSMoneyBag new into: [ :sum :each | sum + (self livingExpensesIn: each) ]) / months size
 ]
 
 { #category : 'averages' }
@@ -139,16 +151,6 @@ FSFinances >> bankCutIn: aYear [
 	^ self totalBankCutOf: (conversions select: [ :each | each date year = aYear ])
 ]
 
-{ #category : 'months' }
-FSFinances >> bolivianosOf: someMovements [
-	"Add up the amounts of incomes or expenses, each converted to bolivianos on its date"
-
-	| book bob |
-	book := self rateBook.
-	bob := FSCurrency bob.
-	^ someMovements inject: (FSMoney zero: bob) into: [ :sum :each | sum + (book convert: each amount to: bob on: each date) ]
-]
-
 { #category : 'settings' }
 FSFinances >> changeSettings: aBlock [
 	"Change the settings in aBlock, then announce one change"
@@ -161,6 +163,15 @@ FSFinances >> changeSettings: aBlock [
 FSFinances >> conversions [
 
 	^ conversions asArray sort: [ :a :b | a date <= b date ]
+]
+
+{ #category : 'accounts' }
+FSFinances >> currencies [
+	"The currencies of the accounts that hold money or that movements use, in the order of their codes: one chart each"
+
+	| used |
+	used := accounts select: [ :each | (self isInUse: each) or: [ each openingBalance isZero not ] ].
+	^ (used collect: [ :each | each currency ] as: Set) asArray sort: [ :a :b | a code <= b code ]
 ]
 
 { #category : 'exchange' }
@@ -176,30 +187,33 @@ FSFinances >> effectiveRateFor: aCurrency [
 
 { #category : 'planning' }
 FSFinances >> emergencyFund [
+	"It covers the spending in bolivianos, where the living costs are; what is saved in other currencies counts at today's rates"
 
-	| target zero saved |
-	target := self averageMonthlySpend * settings emergencyFundMonths.
+	| target zero estimate saved |
+	target := (self averageMonthlySpend at: FSCurrency bob) * settings emergencyFundMonths.
 	zero := FSMoney zero: FSCurrency bob.
-	saved := ((self netWorthIn: FSCurrency bob) max: zero) min: target.
-	^ FSEmergencyFund target: target saved: saved
+	estimate := self netWorthEstimateIn: FSCurrency bob.
+	saved := (estimate money max: zero) min: target.
+	^ FSEmergencyFund target: target saved: saved estimate: estimate
 ]
 
 { #category : 'planning' }
 FSFinances >> expectedSpendUntil: aDate [
-	"What is left of the average spend this month, plus the average spend of every later month up to aDate"
+	"What is left of the average spend this month, plus the average spend of every later month up to aDate, each currency apart"
 
-	| average current zero |
-	zero := FSMoney zero: FSCurrency bob.
-	aDate < self today ifTrue: [ ^ zero ].
+	| average spentThisMonth later |
+	aDate < self today ifTrue: [ ^ FSMoneyBag new ].
 	average := self averageMonthlySpend.
-	current := self today month.
-	^ (average - (self livingExpensesIn: current) max: zero) + (average * (self monthsFromTodayTo: aDate))
+	spentThisMonth := self livingExpensesIn: self today month.
+	later := self monthsFromTodayTo: aDate.
+	^ FSMoneyBag withAll: (average moneys collect: [ :each |
+		   (each - (spentThisMonth at: each currency) max: (FSMoney zero: each currency)) + (each * later) ])
 ]
 
 { #category : 'months' }
 FSFinances >> expensesIn: aMonth [
 
-	^ self bolivianosOf: ((self movementsIn: aMonth) select: [ :each | each isExpense ])
+	^ self amountsOf: ((self movementsIn: aMonth) select: [ :each | each isExpense ])
 ]
 
 { #category : 'accounts' }
@@ -245,7 +259,7 @@ FSFinances >> importBackup: aMoneyManagerBackup [
 { #category : 'months' }
 FSFinances >> incomeIn: aMonth [
 
-	^ self bolivianosOf: ((self movementsIn: aMonth) select: [ :each | each isIncome ])
+	^ self amountsOf: ((self movementsIn: aMonth) select: [ :each | each isIncome ])
 ]
 
 { #category : 'initialization' }
@@ -282,40 +296,36 @@ FSFinances >> isTax: aMovement [
 ]
 
 { #category : 'months' }
-FSFinances >> livingExpensesByCategory [
+FSFinances >> livingExpensesByCategoryIn: aCurrency [
 
-	^ self livingExpensesByCategoryOf: movements
+	^ self livingExpensesByCategoryOf: movements in: aCurrency
 ]
 
 { #category : 'months' }
-FSFinances >> livingExpensesByCategoryIn: aMonth [
-
-	^ self livingExpensesByCategoryOf: (self movementsIn: aMonth)
-]
-
-{ #category : 'months' }
-FSFinances >> livingExpensesByCategoryOf: someMovements [
-	"Answer category -> total associations, the largest first"
+FSFinances >> livingExpensesByCategoryOf: someMovements in: aCurrency [
+	"Answer category -> total associations of the living expenses in aCurrency, the largest first"
 
 	| byCategory |
-	byCategory := (someMovements select: [ :each | self isLivingExpense: each ]) groupedBy: [ :each | each category ].
-	^ (byCategory associations collect: [ :each | each key -> (self bolivianosOf: each value) ]) sort: [ :a :b | a value >= b value ]
+	byCategory := (someMovements select: [ :each | (self isLivingExpense: each) and: [ each amount currency = aCurrency ] ])
+		              groupedBy: [ :each | each category ].
+	^ (byCategory associations collect: [ :each | each key -> ((self amountsOf: each value) at: aCurrency) ]) sort: [ :a :b |
+		  a value >= b value ]
 ]
 
 { #category : 'months' }
 FSFinances >> livingExpensesIn: aMonth [
 
-	^ self bolivianosOf: ((self movementsIn: aMonth) select: [ :each | self isLivingExpense: each ])
+	^ self amountsOf: ((self movementsIn: aMonth) select: [ :each | self isLivingExpense: each ])
 ]
 
 { #category : 'planning' }
 FSFinances >> monthlyPaceIn: aCurrency [
-	"Answer the savings per month that the projection to the last projection date expects"
+	"Answer the savings per month that the projection to the last projection date expects, converted at today's rates"
 
 	| projection months |
 	projection := self projectionOn: settings projectionDates last.
 	months := (self monthsFromTodayTo: projection date) max: 1.
-	^ self rateBook convert: projection change / months to: aCurrency on: self today
+	^ (self rateBook convertAll: projection change to: aCurrency on: self today) / months
 ]
 
 { #category : 'months' }
@@ -333,10 +343,10 @@ FSFinances >> months [
 ]
 
 { #category : 'months' }
-FSFinances >> monthsByLivingExpenses [
+FSFinances >> monthsByLivingExpensesIn: aCurrency [
 
 	| expenses |
-	expenses := self months collect: [ :each | each -> (self livingExpensesIn: each) ].
+	expenses := self months collect: [ :each | each -> ((self livingExpensesIn: each) at: aCurrency) ].
 	^ (expenses asArray sort: [ :a :b | a value >= b value ]) collect: [ :each | each key ]
 ]
 
@@ -362,19 +372,29 @@ FSFinances >> movementsIn: aMonth [
 ]
 
 { #category : 'balances' }
-FSFinances >> netWorthIn: aCurrency [
+FSFinances >> netWorth [
 
-	^ self netWorthIn: aCurrency on: self today
+	^ self netWorthOn: self today
 ]
 
 { #category : 'balances' }
-FSFinances >> netWorthIn: aCurrency on: aDate [
+FSFinances >> netWorthEstimateIn: aCurrency [
+	"Today's net worth converted to aCurrency, with the rates it took"
 
-	| book |
-	book := self rateBook.
-	^ accounts
-		  inject: (FSMoney zero: aCurrency)
-		  into: [ :sum :each | sum + (book convert: (self balanceOf: each on: aDate) to: aCurrency on: aDate) ]
+	^ self rateBook estimate: self netWorth in: aCurrency on: self today
+]
+
+{ #category : 'balances' }
+FSFinances >> netWorthIn: aCurrency [
+
+	^ (self netWorthEstimateIn: aCurrency) money
+]
+
+{ #category : 'balances' }
+FSFinances >> netWorthOn: aDate [
+	"What every account holds on aDate, each currency apart"
+
+	^ accounts inject: FSMoneyBag new into: [ :sum :each | sum + (self balanceOf: each on: aDate) ]
 ]
 
 { #category : 'planning' }
@@ -385,12 +405,13 @@ FSFinances >> plannedPayments [
 
 { #category : 'planning' }
 FSFinances >> projectionOn: aDate [
+	"The euros still to come arrive in bolivianos, as the bank converts them, at the rate it paid so far"
 
 	| today upcoming income taxes |
 	today := self today.
 	upcoming := plannedPayments select: [ :each | each date > today and: [ each date <= aDate ] ].
-	income := FSMoney zero: FSCurrency bob.
-	taxes := FSMoney zero: FSCurrency bob.
+	income := FSMoneyBag new.
+	taxes := FSMoneyBag new.
 	upcoming do: [ :each |
 		| bolivianos |
 		bolivianos := FSMoney bob: each amount amount * (self effectiveRateFor: each currency).
@@ -398,7 +419,7 @@ FSFinances >> projectionOn: aDate [
 		each isInvoiced ifTrue: [ taxes := taxes + (bolivianos * settings maximumTaxRate) ] ].
 	^ FSProjection
 		  on: aDate
-		  startingNetWorth: (self netWorthIn: FSCurrency bob)
+		  startingNetWorth: self netWorth
 		  income: income
 		  taxes: taxes
 		  expenses: (self expectedSpendUntil: aDate)
@@ -491,7 +512,7 @@ FSFinances >> settings [
 { #category : 'months' }
 FSFinances >> taxesIn: aMonth [
 
-	^ self bolivianosOf: ((self movementsIn: aMonth) select: [ :each | self isTax: each ])
+	^ self amountsOf: ((self movementsIn: aMonth) select: [ :each | self isTax: each ])
 ]
 
 { #category : 'accessing' }

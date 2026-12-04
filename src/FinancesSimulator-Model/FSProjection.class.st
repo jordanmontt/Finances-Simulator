@@ -1,5 +1,5 @@
 "
-I am the net worth expected on a future date, in bolivianos: today's net worth, plus the planned payments until then, minus their taxes and the expected spend.
+I am the net worth expected on a future date, each currency apart (FSMoneyBag): today's net worth, plus the planned payments until then, minus their taxes and the expected spend.
 "
 Class {
 	#name : 'FSProjection',

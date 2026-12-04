@@ -1,12 +1,13 @@
 "
-I am the state of the emergency fund: its target (some months of average spend) and how much of the net worth is set aside for it. The fund is filled first, so saved is the net worth up to the target. It is a reserved part of the net worth, not an account.
+I am the state of the emergency fund: its target (some months of the average spend in bolivianos) and how much of the net worth is set aside for it. The fund is filled first, so saved is the net worth up to the target. It is a reserved part of the net worth, not an account. The net worth in other currencies counts converted: my estimate says at which rates.
 "
 Class {
 	#name : 'FSEmergencyFund',
 	#superclass : 'Object',
 	#instVars : [
 		'target',
-		'saved'
+		'saved',
+		'estimate'
 	],
 	#category : 'FinancesSimulator-Model-Planning',
 	#package : 'FinancesSimulator-Model',
@@ -14,9 +15,15 @@ Class {
 }
 
 { #category : 'instance creation' }
-FSEmergencyFund class >> target: aMoney saved: anotherMoney [
+FSEmergencyFund class >> target: aMoney saved: anotherMoney estimate: anEstimate [
 
-	^ self new setTarget: aMoney saved: anotherMoney
+	^ self new setTarget: aMoney saved: anotherMoney estimate: anEstimate
+]
+
+{ #category : 'accessing' }
+FSEmergencyFund >> estimate [
+
+	^ estimate
 ]
 
 { #category : 'testing' }
@@ -46,10 +53,11 @@ FSEmergencyFund >> saved [
 ]
 
 { #category : 'initialization' }
-FSEmergencyFund >> setTarget: aMoney saved: anotherMoney [
+FSEmergencyFund >> setTarget: aMoney saved: anotherMoney estimate: anEstimate [
 
 	target := aMoney.
-	saved := anotherMoney
+	saved := anotherMoney.
+	estimate := anEstimate
 ]
 
 { #category : 'accessing' }

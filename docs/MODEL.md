@@ -1,6 +1,6 @@
 # How the numbers are computed
 
-`FSFinances` holds everything and answers every number the app shows. Amounts per month are in bolivianos (BOB).
+`FSFinances` holds everything and answers every number the app shows. Amounts stay in their own currency (`FSMoneyBag`, one amount per currency): since the boliviano floats, a converted amount would change every day although nothing changed. A question that needs one currency (the goals, the net worth in all) is answered by converting with the rates of a date, as an estimate (`FSEstimate`, which keeps the rates it took). See [CURRENCIES.md](CURRENCIES.md).
 
 ## Data
 
@@ -13,13 +13,14 @@
 
 ## Rules
 
-- **Savings of a month** = incomes − expenses of that month. Transfers between accounts count as neither.
+- **Savings of a month** = incomes − expenses of that month, each currency apart. Transfers between accounts count as neither.
 - **Taxes** are the expenses in the categories "impuesto" and "impuestos" (case does not matter; the list is a setting). They count in savings, but not in the average spend.
-- **Average monthly spend** = the average living expenses (expenses minus taxes) of the averaged months: complete months only, without adaptation months (October 2026).
-- **Net worth** = every account's balance, converted to one currency on the date.
-- **Emergency fund** = 6 × the average monthly spend. It is filled first: it holds the net worth up to its target. It is part of the net worth, not an account.
-- **Apartment goal** ($80,000): what is saved for it is the net worth beyond the emergency fund, in dollars. The monthly pace is the savings per month the projection to the last projection date expects; months to reach the goal = what is missing / pace, rounded up.
-- **Projection** on a date = today's net worth + the planned payments until that date, valued at the effective rate (what the bank actually paid per euro so far) − 25 % taxes on the invoiced ones − the expected spend (what is left of the average this month, plus the average for every later month). The default dates are 31 December 2026 and 31 October 2027, the last month of the contract.
+- **Average monthly spend** = the average living expenses (expenses minus taxes) of the averaged months, each currency apart: complete months only, without adaptation months (October 2026).
+- **Net worth** = every account's balance, each currency apart. In one currency, it is an estimate at today's rates.
+- **Conversion**: for a date, the rate closest in time (see Exchange rates); a pair without a rate of its own goes through bolivianos. An estimate keeps the rates it took and is dated by the oldest of them.
+- **Emergency fund** = 6 × the average monthly spend in bolivianos, where the living costs are (euros are minor expenses). It is filled first: it holds the net worth, estimated in bolivianos, up to its target. It is part of the net worth, not an account.
+- **Apartment goal** ($80,000, the currency homes are priced in): what is saved for it is the net worth beyond the emergency fund, estimated in dollars: every saving counts. The monthly pace is the savings per month the projection to the last projection date expects; months to reach the goal = what is missing / pace, rounded up.
+- **Projection** on a date = today's net worth + the planned payments until that date − 25 % taxes on the invoiced ones − the expected spend (what is left of the average this month, plus the average for every later month), each currency apart. The planned payments are in euros, but the bank converts them on arrival: they are projected in bolivianos at the effective rate (what the bank actually paid per euro so far). The monthly pace of the apartment goal is the projection's change, estimated in dollars. The default dates are 31 December 2026 and 31 October 2027, the last month of the contract.
 - **Bank cut** of a conversion = foreign amount × official rate − total paid. It is added up per year and in total. It is shown for analysis only; the projection already uses what the bank really pays.
 
 ## Loans

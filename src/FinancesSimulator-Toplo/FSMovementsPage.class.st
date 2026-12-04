@@ -13,8 +13,9 @@ Class {
 		'countLabel',
 		'cards',
 		'list',
-		'categoryChart',
-		'rows'
+		'rows',
+		'categoryCharts',
+		'categoryStack'
 	],
 	#category : 'FinancesSimulator-Toplo-Pages',
 	#package : 'FinancesSimulator-Toplo',
@@ -71,9 +72,15 @@ FSMovementsPage >> cardValues [
 ]
 
 { #category : 'accessing' }
-FSMovementsPage >> categoryChart [
+FSMovementsPage >> categoryChartIn: aCurrency [
 
-	^ categoryChart
+	^ categoryCharts at: aCurrency
+]
+
+{ #category : 'accessing' }
+FSMovementsPage >> categoryChartTitles [
+
+	^ categoryStack children collect: [ :each | each title ] as: Array
 ]
 
 { #category : 'accessing' }
@@ -159,18 +166,19 @@ FSMovementsPage >> initializeParts [
 		        useScrollbar: true;
 		        nodeBuilder: [ :node :movement :holder | node addChild: (self newRowOf: movement) ];
 		        yourself.
-	categoryChart := FSBarChartElement new
-		                 beHorizontal;
-		                 title: 'Spent by category, BOB';
-		                 colors: [ :bar | self expenseColor ];
-		                 whenBarClickedDo: [ :bar | self selectCategoryNamed: bar key ];
+	categoryCharts := Dictionary new.
+	categoryStack := ToElement new
+		                 layout: (BlLinearLayout vertical interspace: 8);
+		                 constraintsDo: [ :c |
+			                 c horizontal matchParent.
+			                 c vertical matchParent ];
 		                 yourself.
 	self addChildren: {
 		self newFilterBar.
 		(self rowOf: cards).
 		(self fillingRowOf: {
 			 self newListCard.
-			 (self fillingCardOf: categoryChart weight: 1) }) }
+			 (self fillingCardOf: categoryStack weight: 1) }) }
 ]
 
 { #category : 'accessing' }
@@ -206,6 +214,18 @@ FSMovementsPage >> newAmountLabelOf: aMovement [
 	label := FSLabel text: (self amountTextOf: aMovement) size: 13 colorToken: (self amountColorTokenOf: aMovement).
 	aMovement isIncome ifTrue: [ label bold ].
 	^ label
+]
+
+{ #category : 'initialization' }
+FSMovementsPage >> newCategoryChartIn: aCurrency [
+
+	^ FSBarChartElement new
+		  beHorizontal;
+		  title: 'Spent by category, ' , aCurrency code;
+		  colors: [ :bar | self expenseColor ];
+		  whenBarClickedDo: [ :bar | self selectCategoryNamed: bar key ];
+		  constraintsDo: [ :c | c vertical matchParent ];
+		  yourself
 ]
 
 { #category : 'initialization' }
@@ -316,32 +336,25 @@ FSMovementsPage >> refresh [
 
 { #category : 'updating' }
 FSMovementsPage >> refreshCards [
-	"What the shown movements add up to"
+	"What the shown movements add up to, each currency apart"
 
-	| incomes expenses |
+	| incomes expenses income |
 	incomes := rows select: [ :each | each isIncome ].
 	expenses := rows select: [ :each | each isExpense ].
-	self
-		show: [
-			| income |
-			income := finances bolivianosOf: incomes.
-			(cards at: 1)
-				value: (income isZero
-					 ifTrue: [ income wholeString ]
-					 ifFalse: [ '+' , income wholeString ]);
-				valueColorToken: (income isZero
-					 ifTrue: [ #'color-text' ]
-					 ifFalse: [ #'fs-color-gain' ]);
-				detail: (self count: incomes size of: 'income') ]
-		on: (cards at: 1)
-		captioned: 'Income'.
-	self
-		show: [
-			(cards at: 2)
-				value: (finances bolivianosOf: expenses) wholeString;
-				detail: (self count: expenses size of: 'expense') ]
-		on: (cards at: 2)
-		captioned: 'Spent'.
+	income := finances amountsOf: incomes.
+	(cards at: 1)
+		caption: 'Income';
+		value: (income isZero
+			 ifTrue: [ self wholeStringOf: income ]
+			 ifFalse: [ ' · ' join: (income moneys collect: [ :each | '+' , each wholeString ]) ]);
+		valueColorToken: (income isZero
+			 ifTrue: [ #'color-text' ]
+			 ifFalse: [ #'fs-color-gain' ]);
+		detail: (self count: incomes size of: 'income').
+	(cards at: 2)
+		caption: 'Spent';
+		value: (self wholeStringOf: (finances amountsOf: expenses));
+		detail: (self count: expenses size of: 'expense').
 	(cards at: 3)
 		caption: 'Transfers';
 		value: (rows count: [ :each | each isTransfer ]) printString;
@@ -350,14 +363,18 @@ FSMovementsPage >> refreshCards [
 
 { #category : 'updating' }
 FSMovementsPage >> refreshCategoryChart [
-	"What the chosen month cost by category, whatever the type and category chosen"
+	"What the chosen month cost by category, whatever the type and category chosen: one chart per currency spent in it"
 
-	| month |
-	month := (self choiceOf: monthFilter) value.
-	categoryChart bars:
-		([ (finances livingExpensesByCategoryOf: (finances movements select: month)) collect: [ :each | each key -> each value amount ] ]
-			 on: FSMissingRate
-			 do: [ #(  ) ])
+	| shown currencies |
+	shown := (finances movements select: (self choiceOf: monthFilter) value) select: [ :each | finances isLivingExpense: each ].
+	currencies := (finances amountsOf: shown) currencies ifEmpty: [ { FSCurrency bob } ].
+	categoryCharts := Dictionary new.
+	currencies do: [ :each |
+		categoryCharts at: each put: ((self newCategoryChartIn: each) bars:
+			 ((finances livingExpensesByCategoryOf: shown in: each) collect: [ :category | category key -> category value amount ])) ].
+	categoryStack
+		removeChildren;
+		addChildren: (currencies collect: [ :each | categoryCharts at: each ])
 ]
 
 { #category : 'initialization' }
@@ -425,20 +442,6 @@ FSMovementsPage >> selectedCategoryName [
 FSMovementsPage >> selectedMonthName [
 
 	^ (self choiceOf: monthFilter) key
-]
-
-{ #category : 'updating' }
-FSMovementsPage >> show: aBlock on: aCard captioned: aString [
-	"When an exchange rate is missing, the card says which one"
-
-	aCard caption: aString.
-	aBlock
-		on: FSMissingRate
-		do: [ :error |
-			aCard
-				value: '—';
-				valueColorToken: #'color-text';
-				detail: error messageText , ' yet: add it in Settings' ]
 ]
 
 { #category : 'updating' }

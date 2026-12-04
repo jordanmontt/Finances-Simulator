@@ -20,20 +20,21 @@ The look is a Toplo theme, `FSTheme`: Toplo's raw theme plus the app's colours a
 - **Warnings** (`FSWarningSkin`): an amber box with dark brown text (at least 12:1, `FSThemeTest`), each warning in bold with its explanation below; the rows they are about carry a small amber mark.
 - **Long text** (`FSLabel>>#beWrapped`): explanations, hints and sources go on to the next line at the edge of their card, instead of being cut.
 - **Forms**: a caption above each field (`ToTextField`, or a `ToSingleSelectElement` to choose), the button on the line of the fields, and a message below, in red only for an error.
-- **Charts** (`FSBarChartElement`, Bloc Plotter): bars with a tooltip under the mouse, like `Dec 2026 · 4,400 BOB`.
+- **Charts** (`FSBarChartElement`, Bloc Plotter): bars with a tooltip under the mouse, like `Dec 2026 · 4,400 BOB`. Money is never converted to draw it: a chart shows one currency, and a question asked in several currencies gets one small chart per currency, each with its own scale, only for the currencies that hold or move money (see [CURRENCIES.md](CURRENCIES.md)).
+- **Amounts in several currencies** read `200 BOB · 12 EUR`. An amount converted to one currency is an estimate, `≈`, with the date of its rates.
 
 ## Summary
 
-- Four cards: the net worth (and about how much in dollars), what was saved this month (income and spending), the average monthly spending (and the months it averages), and what the bank kept (and what share of the euros' official value that is).
-- The emergency fund and the apartment goal: a bar filled as far as each goal, its percentage (100 % only once it is done), what is saved of the goal and what is missing, and, for the apartment, how long it takes at the expected monthly pace. A full bar turns green.
-- **Your net worth, past and projected**: a bar per month (its end, or today for this month), then a lighter bar per projection date still to come. Hovering a projection tells its parts: `31 Oct 2027, projected · 312,400 BOB · +280,000 payments · -70,000 taxes · -45,000 spending`.
-- **Most expensive months**: the six months that cost the most, living expenses only (taxes left out), as a table beside their bars.
+- Four cards: the net worth in each currency (`128,484 BOB · 1,500 EUR`, and below about how much in all in bolivianos: `≈ 147,999 BOB at the rates of 30 Nov 2026`), what was saved this month in each currency, with its sign (income and spending), the average monthly spending in each currency (and the months it averages), and what the bank kept (and what share of the euros' official value that is).
+- The emergency fund (months of the spending in bolivianos) and the apartment goal (in dollars): a bar filled as far as each goal, its percentage (100 % only once it is done), what is saved of the goal and what is missing, and, for the apartment, how long it takes at the expected monthly pace. Savings in other currencies count converted: the line says so, `other currencies ≈ at the rates of 30 Nov 2026`. A full bar turns green.
+- **Your net worth, past and projected**: one chart per currency, a bar per month (its end, or today for this month), then a lighter bar per projection date still to come. Hovering a projection tells its parts: `31 Oct 2027, projected · 312,400 BOB · +280,000 payments · -70,000 taxes · -45,000 spending`.
+- **Most expensive months**: the six months that cost the most in bolivianos, living expenses only (taxes left out), as a table beside their bars.
 
-A number that needs an exchange rate not entered yet shows a dash, and its detail says which rate to add.
+The total in bolivianos and the goals need exchange rates: while one is missing, they say which rate to add.
 
 ## Charts
 
-Four charts, in bolivianos, drawn with Bloc Plotter and filling the page:
+Four cards, drawn with Bloc Plotter and filling the page, each with one small chart per currency:
 
 - living expenses per month;
 - savings per month, a loss in red;
@@ -42,17 +43,15 @@ Four charts, in bolivianos, drawn with Bloc Plotter and filling the page:
 
 Hovering a bar shows a tooltip with its month (or category) and amount, like `Dec 2026 · 4,400 BOB` or `Food · 5,100 BOB · 44 % of living expenses`.
 
-When an exchange rate is missing, the net worth chart stays empty and its title says which rate to add.
+The projections need the rate the bank paid for euros: without a bank invoice, the net worth charts show the months only, and their title says so.
 
 ## Movements
 
 The movements imported from Money Manager, newest first, filtered by month, type and category; the number they let through is on the right of the filters. The page opens on the latest month; *All months* is the first option of the month filter.
 
-- Three cards add up what is shown: the income (in bolivianos, green with a plus), what was spent, and how many transfers between accounts.
+- Three cards add up what is shown, each currency apart: the income (green with a plus), what was spent, and how many transfers between accounts.
 - Each movement shows its date, what it is (`Food · Groceries` with its subcategory, `Transfer` for a transfer), below it in grey the account (`BISA → Cash` for a transfer) and the note, and on the right the amount: an income reads `+138,084.00 BOB` in bold green, an expense `-94.00 BOB`, and a transfer its amount in grey (`1,300.00 BOB → 100.00 EUR` between currencies).
-- Beside them, **Spent by category, BOB**: what the chosen month cost by category, living expenses only, whatever type and category are chosen. Clicking a category shows its movements.
-
-A total that needs an exchange rate not entered yet shows a dash, and its detail says which rate to add.
+- Beside them, **Spent by category, BOB** (one chart per currency spent in the month): what the chosen month cost by category, living expenses only, whatever type and category are chosen. Clicking a category shows its movements.
 
 ## Exchange
 
