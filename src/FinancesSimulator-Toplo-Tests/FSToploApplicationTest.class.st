@@ -13,6 +13,13 @@ Class {
 }
 
 { #category : 'tests' }
+FSToploApplicationTest >> ratesFile: aString [
+
+	folder ensureCreateDirectory.
+	folder / 'bcb-rates.csv' writeStreamDo: [ :stream | stream nextPutAll: aString ]
+]
+
+{ #category : 'tests' }
 FSToploApplicationTest >> saveFinancesWithAnAccount [
 
 	| finances |
@@ -34,6 +41,7 @@ FSToploApplicationTest >> setUp [
 	folder := FileSystem memory root / 'data'.
 	application := (FSToploApplication onFolder: folder)
 		               host: BlHeadlessHost default;
+		               ratesDownload: FSBcbRatesDownloadStub offline;
 		               yourself
 ]
 
@@ -42,6 +50,24 @@ FSToploApplicationTest >> tearDown [
 
 	application close.
 	super tearDown
+]
+
+{ #category : 'tests' }
+FSToploApplicationTest >> testClosingStopsTheDownload [
+
+	| processes waiting |
+	self saveFinancesWithAnAccount.
+	waiting := Semaphore new.
+	application ratesDownload: (FSBcbRatesDownloadStub answering: [
+		 waiting wait.
+		 'date,currency,bob_per_unit
+' ]).
+	processes := self runningProcesses.
+	[
+		application run.
+		self waitFor: [ application isOpen ] ] ensure: [ application close ].
+	self waitFor: [ application isOpen not ].
+	self assertNoProcessLeftSince: processes
 ]
 
 { #category : 'tests' }
@@ -62,6 +88,42 @@ FSToploApplicationTest >> testOpenAndCloseLeaveNothingBehind [
 	finances addAccount: (FSAccount named: 'Card' openingBalance: (FSMoney bob: 0)).
 	self assert: self savedAccountNames equals: #( 'BISA' 'Cash' ).
 	self assertNoProcessLeftSince: processes
+]
+
+{ #category : 'tests' }
+FSToploApplicationTest >> testOpeningDownloadsTheNewRatesAndKeepsThem [
+
+	| csv |
+	self saveFinancesWithAnAccount.
+	self ratesFile: 'date,currency,bob_per_unit
+2026-12-01,USD,11.91
+'.
+	csv := 'date,currency,bob_per_unit
+2026-12-01,USD,11.91
+2026-12-03,USD,12.03
+'.
+	application ratesDownload: (FSBcbRatesDownloadStub answering: [ csv ]).
+	[
+		application run.
+		self waitFor: [ application ratesDescription = 'BCB rates up to 3 Dec 2026' ].
+		self assert: (folder / 'bcb-rates.csv') contents equals: csv.
+		self assert: (application finances netWorthIn: FSCurrency usd) equals: (FSMoney usd: 2000 / 12.03s2) ] ensure: [
+		application close ]
+]
+
+{ #category : 'tests' }
+FSToploApplicationTest >> testOpeningUsesTheRatesDownloadedBefore [
+
+	self saveFinancesWithAnAccount.
+	self ratesFile: 'date,currency,bob_per_unit
+2026-12-01,USD,11.91
+'.
+	[
+		application run.
+		self assert: (application finances netWorthIn: FSCurrency usd) equals: (FSMoney usd: 2000 / 11.91s2).
+		self waitFor: [ application ratesDescription includesSubstring: 'No connection' ].
+		self assert: application ratesDescription equals: 'BCB rates up to 1 Dec 2026. They could not be updated: No connection' ]
+		ensure: [ application close ]
 ]
 
 { #category : 'tests' }
@@ -100,6 +162,17 @@ FSToploApplicationTest >> testTheWindowSaysWhatItShows [
 
 	self assert: application windowTitle equals: 'FinancesSimulator'.
 	self assert: application savesData
+]
+
+{ #category : 'tests' }
+FSToploApplicationTest >> testWithoutRatesItSaysSo [
+
+	self saveFinancesWithAnAccount.
+	[
+		application run.
+		self waitFor: [ application ratesDescription includesSubstring: 'No connection' ].
+		self assert: application ratesDescription equals: 'No BCB rates yet. They could not be downloaded: No connection' ] ensure: [
+		application close ]
 ]
 
 { #category : 'tests' }

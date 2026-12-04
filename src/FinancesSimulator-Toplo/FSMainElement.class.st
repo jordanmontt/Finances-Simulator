@@ -100,6 +100,13 @@ FSMainElement >> pageTitles [
 	^ pages collect: [ :each | each class title ]
 ]
 
+{ #category : 'pages' }
+FSMainElement >> refreshPages [
+	"After a change that is not one of the finances, such as rates that could not be downloaded"
+
+	pages do: [ :each | each refresh ]
+]
+
 { #category : 'initialization' }
 FSMainElement >> setFinances: aFinances application: anApplication [
 

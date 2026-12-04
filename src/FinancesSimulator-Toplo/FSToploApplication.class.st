@@ -1,6 +1,8 @@
 "
 I am the FinancesSimulator app, drawn with Toplo. I load the user's finances from their data folder, save them after every change while my window is open, and stop when it closes.
 
+When I open, I use the BCB's rates downloaded last time, and download them again in my one background process (ratesUpdater), so the window opens at once even offline; what it downloads comes back to the window's process through the space's tasks. Closing the window stops it.
+
 Open me with: FSToploApplication open. Another folder: (FSToploApplication onFolder: aFileReference) run.
 "
 Class {
@@ -10,7 +12,10 @@ Class {
 		'finances',
 		'store',
 		'space',
-		'main'
+		'main',
+		'ratesDownload',
+		'ratesUpdater',
+		'ratesDescription'
 	],
 	#category : 'FinancesSimulator-Toplo-Application',
 	#package : 'FinancesSimulator-Toplo',
@@ -69,6 +74,13 @@ FSToploApplication >> close [
 	space isOpened ifTrue: [ space close ]
 ]
 
+{ #category : 'rates' }
+FSToploApplication >> dayNameOf: aDate [
+	"Like 3 Dec 2026"
+
+	^ aDate dayOfMonth printString , ' ' , (aDate monthName first: 3) , ' ' , aDate year printString
+]
+
 { #category : 'accessing' }
 FSToploApplication >> exportFolder [
 
@@ -105,7 +117,9 @@ FSToploApplication >> inWindow: aBlock [
 FSToploApplication >> initialize [
 
 	super initialize.
-	space := BlSpace new
+	space := BlSpace new.
+	ratesDownload := FSBcbRatesDownload new.
+	ratesDescription := 'No BCB rates yet'
 ]
 
 { #category : 'accessing' }
@@ -142,13 +156,44 @@ FSToploApplication >> openWindow [
 	space show
 ]
 
+{ #category : 'accessing' }
+FSToploApplication >> ratesDescription [
+	"Up to which day the BCB's rates go, and why they could not be updated"
+
+	^ ratesDescription
+]
+
+{ #category : 'initialization' }
+FSToploApplication >> ratesDownload: aBcbRatesDownload [
+	"Where the BCB's rates come from; tests use one without the network"
+
+	ratesDownload := aBcbRatesDownload
+]
+
+{ #category : 'accessing' }
+FSToploApplication >> ratesFile [
+
+	^ store folder / 'bcb-rates.csv'
+]
+
+{ #category : 'rates' }
+FSToploApplication >> ratesNotUpdated: aString [
+	"Keep the rates of last time, and say why they are not today's"
+
+	ratesDescription := ratesDescription , '. They could not be '
+	                    , (finances referenceRates ifEmpty: [ 'downloaded' ] ifNotEmpty: [ 'updated' ]) , ': ' , aString.
+	main refreshPages
+]
+
 { #category : 'running' }
 FSToploApplication >> run [
-	"Load the finances, save them after every change, and open the window"
+	"Load the finances, save them after every change, open the window, and update the BCB's rates"
 
 	finances := store load.
+	self ratesFile exists ifTrue: [ self useRates: (FSBcbRates ratesIn: self ratesFile contents) ].
 	store follow: finances.
-	self openWindow
+	self openWindow.
+	ratesUpdater := [ self updateRates ] forkAt: Processor userBackgroundPriority named: 'FinancesSimulator: BCB rates'
 ]
 
 { #category : 'accessing' }
@@ -169,10 +214,36 @@ FSToploApplication >> storageDescription [
 	^ 'Your data is saved in ' , store folder fullName
 ]
 
+{ #category : 'rates' }
+FSToploApplication >> updateRates [
+	"In my background process: download the rates, keep them, and give them to the finances in the window's process"
+
+	| contents rates |
+	[
+		contents := ratesDownload contents.
+		rates := FSBcbRates ratesIn: contents ]
+		on: NetworkError , ZnHttpUnsuccessful , FSInvalidInput
+		do: [ :error | ^ space enqueueTask: (BlTaskAction new action: [ self ratesNotUpdated: error messageText ]) ].
+	self ratesFile
+		ensureDelete;
+		writeStreamDo: [ :stream | stream nextPutAll: contents ].
+	space enqueueTask: (BlTaskAction new action: [ self useRates: rates ])
+]
+
+{ #category : 'rates' }
+FSToploApplication >> useRates: someRates [
+
+	ratesDescription := someRates
+		                    ifEmpty: [ 'No BCB rates yet' ]
+		                    ifNotEmpty: [ 'BCB rates up to ' , (self dayNameOf: (someRates detectMax: [ :each | each date ]) date) ].
+	finances referenceRates: someRates
+]
+
 { #category : 'running' }
 FSToploApplication >> windowClosed [
-	"Stop redrawing and saving"
+	"Stop redrawing, saving and downloading"
 
+	ratesUpdater terminate.
 	main stopListening.
 	store stopFollowing: finances
 ]

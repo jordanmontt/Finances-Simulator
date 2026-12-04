@@ -31,6 +31,16 @@ FSRate class >> percentStringOf: aRate [
 	^ (aRate * 100 printShowingDecimalPlaces: 2) , ' %'
 ]
 
+{ #category : 'instance creation' }
+FSRate class >> referenceOn: aDate from: aCurrency to: anotherCurrency value: aNumber [
+
+	^ FSReferenceRate
+		  on: aDate
+		  from: aCurrency
+		  to: anotherCurrency
+		  value: aNumber
+]
+
 { #category : 'printing' }
 FSRate class >> stringOf: aNumber [
 	"Print a rate value with the decimals it was typed with"
@@ -70,6 +80,12 @@ FSRate >> daysFrom: aDate [
 FSRate >> from [
 
 	^ from
+]
+
+{ #category : 'testing' }
+FSRate >> isReference [
+
+	^ false
 ]
 
 { #category : 'printing' }

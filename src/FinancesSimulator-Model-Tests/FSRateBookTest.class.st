@@ -36,6 +36,46 @@ FSRateBookTest >> setUp [
 ]
 
 { #category : 'tests' }
+FSRateBookTest >> testANewerReferenceWinsOverAnOlderTypedRate [
+
+	book := FSRateBook new.
+	book
+		addRate: (FSRate
+			 on: (Date year: 2026 month: 12 day: 1)
+			 from: FSCurrency usd
+			 to: FSCurrency bob
+			 value: 12.50s2);
+		addRate: (FSRate
+			 referenceOn: (Date year: 2026 month: 12 day: 3)
+			 from: FSCurrency usd
+			 to: FSCurrency bob
+			 value: 12.03s2).
+	self
+		assert: (book convert: (FSMoney usd: 100) to: FSCurrency bob on: (Date year: 2026 month: 12 day: 3))
+		equals: (FSMoney bob: 1203)
+]
+
+{ #category : 'tests' }
+FSRateBookTest >> testATypedRateWinsOverTheReferenceOfTheSameDay [
+
+	| day |
+	day := Date year: 2026 month: 12 day: 3.
+	book := FSRateBook new.
+	book
+		addRate: (FSRate
+			 referenceOn: day
+			 from: FSCurrency usd
+			 to: FSCurrency bob
+			 value: 12.03s2);
+		addRate: (FSRate
+			 on: day
+			 from: FSCurrency usd
+			 to: FSCurrency bob
+			 value: 12.50s2).
+	self assert: (book convert: (FSMoney usd: 100) to: FSCurrency bob on: day) equals: (FSMoney bob: 1250)
+]
+
+{ #category : 'tests' }
 FSRateBookTest >> testAnEstimateInTheSameCurrencyUsesNoRate [
 
 	| estimate |

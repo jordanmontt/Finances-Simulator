@@ -26,7 +26,8 @@ Class {
 		'exportButton',
 		'exportMessage',
 		'importButton',
-		'importMessage'
+		'importMessage',
+		'ratesStatusLabel'
 	],
 	#category : 'FinancesSimulator-Toplo-Pages',
 	#package : 'FinancesSimulator-Toplo',
@@ -263,6 +264,7 @@ FSSettingsPage >> initializeParts [
 	addAccountButton addStamp: #primary.
 	removeAccountButton := self newButton: 'Remove selected' doing: [ self removeSelectedAccount ].
 	accountMessage := FSLabel detail: ''.
+	ratesStatusLabel := FSLabel detail: application ratesDescription.
 	ratesList := self newListOf: [ :rate | self newRateRowOf: rate ].
 	rateDateInput := self newInputWithPlaceholder: '30/11/2026'.
 	rateCurrencySelect := self newCurrencySelectOf: {
@@ -382,8 +384,9 @@ FSSettingsPage >> newRatesCard [
 		   (self
 			    headerTitled: 'Exchange rates'
 			    explained:
-				    'Bolivianos for one dollar or euro, typed by hand. The official rates on the bank''s invoices are used too: they are on the Exchange page.'
+				    'Bolivianos for one dollar or euro, typed by hand: what you got. The official rates on the bank''s invoices are used too: they are on the Exchange page. The BCB''s rates are downloaded every time the app opens; on a day you typed a rate, yours wins.'
 			    with: removeRateButton).
+		   ratesStatusLabel.
 		   (self rateRowOf: (#( 'Date' 'Rate' ) collect: [ :each | FSLabel caption: each ])).
 		   ratesList.
 		   (FSLabel heading: 'Add a rate').
@@ -468,6 +471,12 @@ FSSettingsPage >> rateRows [
 	^ rates
 ]
 
+{ #category : 'accessing' }
+FSSettingsPage >> ratesStatus [
+
+	^ ratesStatusLabel string
+]
+
 { #category : 'updating' }
 FSSettingsPage >> refresh [
 	"The rows are new, so nothing stays chosen. The lists apply that later (they announce it with ToListPrimarySelectionChangedEvent), so until then their selection still counts the old rows: the buttons are disabled here, not computed from it"
@@ -481,7 +490,8 @@ FSSettingsPage >> refresh [
 	ratesList dataAccessor addAll: rates.
 	ratesList selecter deselectAll.
 	removeAccountButton enabled: false.
-	removeRateButton enabled: false
+	removeRateButton enabled: false.
+	ratesStatusLabel text: application ratesDescription
 ]
 
 { #category : 'texts' }

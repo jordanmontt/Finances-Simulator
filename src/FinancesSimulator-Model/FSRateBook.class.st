@@ -51,12 +51,16 @@ FSRateBook >> initialize [
 
 { #category : 'converting' }
 FSRateBook >> rateConverting: aCurrency to: anotherCurrency on: aDate ifNone: aBlock [
+	"The rate closest in time; on the same day, a rate the user typed wins over a reference"
 
 	| candidates |
 	candidates := self rates select: [ :each | each converts: aCurrency to: anotherCurrency ].
 	candidates ifEmpty: [ ^ aBlock value ].
 	"The candidates are sorted by date and detectMin: keeps the first minimum, so the earlier rate wins a tie"
-	^ candidates detectMin: [ :each | each daysFrom: aDate ]
+	^ candidates detectMin: [ :each |
+		  (each daysFrom: aDate) * 2 + (each isReference
+			   ifTrue: [ 1 ]
+			   ifFalse: [ 0 ]) ]
 ]
 
 { #category : 'accessing' }

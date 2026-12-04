@@ -80,6 +80,28 @@ FSStoreTest >> testLoadedFinancesStillAnnounceChanges [
 ]
 
 { #category : 'tests' }
+FSStoreTest >> testLoadedFinancesTakeReferenceRates [
+
+	| saved loaded |
+	saved := self sampleFinances.
+	saved referenceRates: { (FSRate
+		 referenceOn: (Date year: 2027 month: 1 day: 14)
+		 from: FSCurrency usd
+		 to: FSCurrency bob
+		 value: 12) }.
+	store save: saved.
+	self deny: ((folder / 'data.ston') contents includesSubstring: 'referenceRates').
+	loaded := store load.
+	self assert: (loaded netWorthIn: FSCurrency bob) equals: (FSMoney bob: 1954.50s2).
+	loaded referenceRates: { (FSRate
+		 referenceOn: (Date year: 2027 month: 1 day: 14)
+		 from: FSCurrency usd
+		 to: FSCurrency bob
+		 value: 12) }.
+	self assert: (loaded netWorthIn: FSCurrency usd) equals: (FSMoney usd: 1954.50s2 / 12)
+]
+
+{ #category : 'tests' }
 FSStoreTest >> testLoadingWithoutAFileGivesEmptyFinances [
 
 	| finances |

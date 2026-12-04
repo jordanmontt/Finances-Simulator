@@ -16,6 +16,12 @@ FSToploDemoApplication >> initialize [
 	finances := FSFinances new
 ]
 
+{ #category : 'accessing' }
+FSToploDemoApplication >> ratesDescription [
+
+	^ 'The demo makes its rates up'
+]
+
 { #category : 'running' }
 FSToploDemoApplication >> run [
 	"Make the data up again, and open the window"

@@ -1,6 +1,6 @@
 # Once a day, adds the BCB's rates of the dollar and the euro to bcb-rates.csv on the `rates`
 # branch, which holds nothing else, so the code's history stays clean. The app downloads that
-# file when it opens. See docs/CURRENCIES.md.
+# file when it opens. See docs/MODEL.md, BCB rates.
 name: BCB rates
 
 on:

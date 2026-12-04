@@ -358,6 +358,16 @@ FSFinancesTest >> testNetWorthConvertsEveryAccount [
 	self assert: (finances netWorthIn: FSCurrency usd) equals: (FSMoney usd: 5000 + 13010.27s2 / 11.7s1)
 ]
 
+{ #category : 'tests - exchange' }
+FSFinancesTest >> testNewReferenceRatesAreAChange [
+
+	| changes |
+	changes := 0.
+	finances whenChangedDo: [ changes := changes + 1 ] for: self.
+	finances referenceRates: #(  ).
+	self assert: changes equals: 1
+]
+
 { #category : 'tests - planning' }
 FSFinancesTest >> testProjectionAddsPlannedPaymentsAndTakesOffTaxesAndSpend [
 
@@ -385,6 +395,19 @@ FSFinancesTest >> testProjectionsForTheSettingsDates [
 	self assert: (finances projections collect: [ :each | each date ]) equals: {
 		(Date year: 2026 month: 12 day: 31).
 		(Date year: 2027 month: 10 day: 31) }
+]
+
+{ #category : 'tests - exchange' }
+FSFinancesTest >> testReferenceRatesConvertButAreNotSaved [
+
+	finances referenceRates: { (FSRate
+		 referenceOn: (Date year: 2027 month: 1 day: 14)
+		 from: FSCurrency eur
+		 to: FSCurrency bob
+		 value: 13) }.
+	self assert: (finances netWorthIn: FSCurrency bob) equals: (FSMoney bob: 5000 + 13000).
+	self assert: finances rates isEmpty.
+	self deny: (FSFinances stonAllInstVarNames includes: #referenceRates)
 ]
 
 { #category : 'tests - changes' }

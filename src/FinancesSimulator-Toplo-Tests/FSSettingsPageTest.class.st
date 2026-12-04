@@ -145,6 +145,15 @@ FSSettingsPageTest >> testRemovingTheLastAccountOfTheListRedrawsWithoutError [
 ]
 
 { #category : 'tests' }
+FSSettingsPageTest >> testSaysUpToWhichDayTheBcbRatesGo [
+
+	| demo |
+	self assert: settings ratesStatus equals: 'No BCB rates yet'.
+	demo := FSSettingsPage on: finances in: FSToploDemoApplication new.
+	[ self assert: demo ratesStatus equals: 'The demo makes its rates up' ] ensure: [ demo stopListening ]
+]
+
+{ #category : 'tests' }
 FSSettingsPageTest >> testShowsTheAccounts [
 	"The amounts say the currency"
 

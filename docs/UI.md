@@ -20,7 +20,7 @@ The look is a Toplo theme, `FSTheme`: Toplo's raw theme plus the app's colours a
 - **Warnings** (`FSWarningSkin`): an amber box with dark brown text (at least 12:1, `FSThemeTest`), each warning in bold with its explanation below; the rows they are about carry a small amber mark.
 - **Long text** (`FSLabel>>#beWrapped`): explanations, hints and sources go on to the next line at the edge of their card, instead of being cut.
 - **Forms**: a caption above each field (`ToTextField`, or a `ToSingleSelectElement` to choose), the button on the line of the fields, and a message below, in red only for an error.
-- **Charts** (`FSBarChartElement`, Bloc Plotter): bars with a tooltip under the mouse, like `Dec 2026 · 4,400 BOB`. Money is never converted to draw it: a chart shows one currency, and a question asked in several currencies gets one small chart per currency, each with its own scale, only for the currencies that hold or move money (see [CURRENCIES.md](CURRENCIES.md)).
+- **Charts** (`FSBarChartElement`, Bloc Plotter): bars with a tooltip under the mouse, like `Dec 2026 · 4,400 BOB`. Money is never converted to draw it: a chart shows one currency, and a question asked in several currencies gets one small chart per currency, each with its own scale, only for the currencies that hold or move money (see [MODEL.md](MODEL.md#currencies)).
 - **Amounts in several currencies** read `200 BOB · 12 EUR`. An amount converted to one currency is an estimate, `≈`, with the date of its rates.
 
 ## Summary
@@ -87,7 +87,7 @@ The rules are in [MODEL.md](MODEL.md#loans) and the researched values in [LOANS.
 Two cards side by side, then the data.
 
 - **Accounts**: named as in Money Manager, with their opening balance (what they held before the first movement) and today's balance. *Remove selected* removes the chosen account, only when no movement uses it. Below, **Add an account**: name, currency (BOB, EUR or USD) and opening balance; the message says the account was added, or in red what is wrong.
-- **Exchange rates**: the bolivianos for one dollar or euro, typed by hand, by date (`1 USD = 11.96 BOB`). The official rates printed on the invoices are used too; they are on the Exchange page. Below, **Add a rate**: date, currency (USD or EUR) and BOB for one unit, more than zero.
+- **Exchange rates**: the bolivianos for one dollar or euro, typed by hand, by date (`1 USD = 11.96 BOB`). Under the title, up to which day the BCB's rates go (`BCB rates up to 3 Dec 2026`), and why when they could not be updated (the last copy is used); a typed rate wins over the BCB's on the same day. The official rates printed on the invoices are used too; they are on the Exchange page. Below, **Add a rate**: date, currency (USD or EUR) and BOB for one unit, more than zero.
 - **Your data**: where the data is saved (the demo says nothing is saved), and two buttons:
   - **Import from Money Manager** reads the newest Money Manager backup (`.mmbak`) in `import/` inside the data folder, and replaces every movement with its own (see [MODEL.md](MODEL.md#importing-from-money-manager)). The message says how many movements and new accounts it brought and from which file, or in red why nothing was imported: no backup there yet, or an account in another currency.
   - **Export to CSV** writes every account, movement, invoice, rate and planned payment to `export/` inside the data folder, and says where.

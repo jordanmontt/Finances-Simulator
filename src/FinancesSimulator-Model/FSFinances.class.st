@@ -1,7 +1,7 @@
 "
 I am the user's finances: accounts, the movements imported from Money Manager, exchange rates, the bank conversions copied from the bank's invoices, the payments still expected from the contract, and the settings.
 
-I answer what the app shows: balances and net worth, income, expenses and savings per month, the average monthly spend, the emergency fund, the apartment goal and the projections. Amounts stay in their own currency (FSMoneyBag): since the boliviano floats, I convert only to answer a question that needs one currency, the goals and the net worth in one currency, and such an answer is an estimate at the rates of its date (see docs/CURRENCIES.md).
+I answer what the app shows: balances and net worth, income, expenses and savings per month, the average monthly spend, the emergency fund, the apartment goal and the projections. Amounts stay in their own currency (FSMoneyBag): since the boliviano floats, I convert only to answer a question that needs one currency, the goals and the net worth in one currency, and such an answer is an estimate at the rates of its date (see docs/MODEL.md, Currencies). The BCB's reference rates are given to me when the app opens and are never saved.
 
 I announce FSFinancesChanged after every change, so the UI and the store can follow me without my knowing them. My clock says what day today is; tests give me a fixed one.
 "
@@ -16,7 +16,8 @@ Class {
 		'plannedPayments',
 		'settings',
 		'clock',
-		'announcer'
+		'announcer',
+		'referenceRates'
 	],
 	#category : 'FinancesSimulator-Model-Core',
 	#package : 'FinancesSimulator-Model',
@@ -25,9 +26,9 @@ Class {
 
 { #category : 'ston persistence' }
 FSFinances class >> stonAllInstVarNames [
-	"The clock and the subscriptions belong to this session, not to the saved data"
+	"The clock and the subscriptions belong to this session, not to the saved data; the BCB's rates are downloaded again"
 
-	^ super stonAllInstVarNames copyWithoutAll: #( #clock #announcer )
+	^ super stonAllInstVarNames copyWithoutAll: #( #clock #announcer #referenceRates )
 ]
 
 { #category : 'instance creation' }
@@ -269,6 +270,7 @@ FSFinances >> initialize [
 	accounts := OrderedCollection new.
 	movements := OrderedCollection new.
 	rates := OrderedCollection new.
+	referenceRates := #(  ).
 	conversions := OrderedCollection new.
 	plannedPayments := OrderedCollection new.
 	settings := FSSettings new.
@@ -433,12 +435,13 @@ FSFinances >> projections [
 
 { #category : 'exchange' }
 FSFinances >> rateBook [
-	"The rates entered by hand, plus the official rates printed on the bank's invoices"
+	"The rates entered by hand, the official rates printed on the bank's invoices, and the BCB's"
 
 	| book |
 	book := FSRateBook new.
 	rates do: [ :each | book addRate: each ].
 	conversions do: [ :each | book addRate: each officialRateEntry ].
+	referenceRates do: [ :each | book addRate: each ].
 	^ book
 ]
 
@@ -446,6 +449,20 @@ FSFinances >> rateBook [
 FSFinances >> rates [
 
 	^ rates asArray sort: [ :a :b | a date <= b date ]
+]
+
+{ #category : 'exchange' }
+FSFinances >> referenceRates [
+
+	^ referenceRates
+]
+
+{ #category : 'exchange' }
+FSFinances >> referenceRates: someRates [
+	"The BCB's rates, downloaded when the app opens: they are not saved with the finances"
+
+	referenceRates := someRates asArray.
+	self announceChange
 ]
 
 { #category : 'accounts' }
