@@ -1,0 +1,55 @@
+# Once a day, adds the BCB's rates of the dollar and the euro to bcb-rates.csv on the `rates`
+# branch, which holds nothing else, so the code's history stays clean. The app downloads that
+# file when it opens. See docs/CURRENCIES.md.
+name: BCB rates
+
+on:
+  schedule:
+    - cron: "0 23 * * *" # 19:00 in Bolivia, after the day's table is out
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bcb-rates
+  cancel-in-progress: false
+
+jobs:
+  rates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test the script
+        run: python3 -I tools/tests/test_bcb_rates.py
+
+      - name: Check out the rates branch, or start it
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          if git fetch --depth=1 origin rates:rates; then
+            echo "The rates branch exists"
+          else
+            git branch rates "$(git commit-tree "$(git hash-object -t tree /dev/null)" -m 'Start the BCB rates')"
+          fi
+          git worktree add rates-branch rates
+
+      - name: Add the new days
+        run: python3 -I tools/bcb_rates.py rates-branch/bcb-rates.csv
+
+      - name: Commit and push
+        working-directory: rates-branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bcb-rates.csv
+          if git diff --cached --quiet; then
+            echo "No new rate"
+          else
+            git commit -m "BCB rates up to $(tail -n 1 bcb-rates.csv | cut -d, -f1)"
+            git push origin rates
+          fi
